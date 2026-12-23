@@ -1,0 +1,33 @@
+[package]
+name = "heed-core"
+version = "0.1.0"
+edition = "2024"
+
+[lints]
+workspace = true
+
+[features]
+local-embeddings = ["dep:fastembed"]
+
+[dependencies]
+base64 = "0.22"
+fastembed = { version = "=7.1.1", optional = true, default-features = false, features = ["ort-download-binaries-native-tls"] }
+imap = "3.0.0-alpha.15"
+imap-proto = "=0.16.7"
+lettre = { version = "=0.11.23", default-features = false, features = ["smtp-transport", "native-tls", "builder"] }
+mail-parser = "0.11"
+quick-xml = "=0.42.0"
+zip = { version = "=9.0.1", default-features = false, features = ["deflate"] }
+native-tls = "0.2"
+rusqlite = { version = "0.40", features = ["bundled", "blob", "hooks"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+socket2 = "=0.6.5"
+uuid = { version = "1", features = ["v4"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+pdf-extract = "=0.12.1"

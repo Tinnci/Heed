@@ -1,0 +1,21 @@
+--- a/src/parser/rfc2971.rs
++++ b/src/parser/rfc2971.rs
+@@ -2,15 +2,15 @@
+ //!
+ //! https://tools.ietf.org/html/rfc2971
+ //!
+-//! The IMAP4 ID extension
++//! The IMAP4 ID extension. Heed patch (2026-09-29): streaming ID parsing.
+ //!
+ 
+ use std::{borrow::Cow, collections::HashMap};
+ 
+ use nom::{
+     branch::alt,
+-    bytes::complete::tag_no_case,
+-    character::complete::{char, space0, space1},
++    bytes::streaming::tag_no_case,
++    character::streaming::{char, space0, space1},
+     combinator::map,
+     multi::many0,
+     sequence::{preceded, separated_pair, tuple},

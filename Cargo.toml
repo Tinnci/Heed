@@ -1,0 +1,17 @@
+[workspace]
+members = ["core", "desktop/src-tauri"]
+resolver = "3"
+
+[workspace.lints.clippy]
+type_complexity = "allow"
+
+# Keep day-to-day builds compact; override DEV/TEST settings when debugging.
+[profile.dev]
+debug = "line-tables-only"
+incremental = false
+
+[patch.crates-io]
+# Same locked release; terminate immediately on a parsed untagged BYE.
+imap = { path = "vendor/imap" }
+# Keep partial ID literals incomplete until their closing syntax arrives.
+imap-proto = { path = "vendor/imap-proto" }

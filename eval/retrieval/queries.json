@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "description": "Independent relevance labels. Grades: 3 directly answers, 1 context only. Do not change judgments to make a model pass. No-match cases report false positives separately.",
+  "queries": [
+    {"id":"literal-acceptance","category":"literal","query":"acceptance","filters":{"account_id":"work","mailbox":"INBOX"},"relevant":{"atlas_acceptance":3,"atlas_standup":1}},
+    {"id":"literal-invoice-id","category":"literal","query":"RN-2026-1105","filters":{"account_id":"work"},"relevant":{"rent_invoice":3}},
+    {"id":"literal-flight-id","category":"literal","query":"K7L9Q2","filters":{"account_id":"work"},"relevant":{"flight_change":3}},
+    {"id":"literal-linker-symbol","category":"literal","query":"JNI_OnLoad","filters":{"account_id":"work"},"relevant":{"build_failure":3}},
+    {"id":"literal-cve-id","category":"literal","query":"CVE-2026-12345","filters":{"account_id":"work"},"relevant":{"dependency_advisory":3}},
+    {"id":"literal-personal-scope","category":"literal","query":"CAR-150","filters":{"account_id":"personal"},"relevant":{"personal_receipt":3}},
+    {"id":"semantic-signoff","category":"paraphrase","query":"When must the customer sign off the delivered project?","filters":{"account_id":"work","mailbox":"INBOX"},"relevant":{"atlas_acceptance":3,"atlas_standup":1}},
+    {"id":"semantic-rent","category":"paraphrase","query":"办公场地的房租最迟什么时候支付？","filters":{"account_id":"work"},"relevant":{"rent_invoice":3}},
+    {"id":"cross-language-acceptance","category":"cross_language","query":"客户验收签字的最终日期","filters":{"account_id":"work","mailbox":"INBOX"},"relevant":{"atlas_acceptance":3}},
+    {"id":"cross-language-credentials","category":"cross_language","query":"Which deployment robot credentials need replacing before they expire?","filters":{"account_id":"work"},"relevant":{"credential_rotation":3}},
+    {"id":"semantic-travel","category":"paraphrase","query":"航班起飞时间被改到了几点？","filters":{"account_id":"work"},"relevant":{"flight_change":3}},
+    {"id":"semantic-linking","category":"paraphrase","query":"为什么原生共享库构建在链接阶段失败？","filters":{"account_id":"work"},"relevant":{"build_failure":3}},
+    {"id":"semantic-benefits","category":"paraphrase","query":"When is the last day to change my health coverage dependents?","filters":{"account_id":"work"},"relevant":{"benefits_enrollment":3}},
+    {"id":"semantic-vulnerability","category":"paraphrase","query":"Which document parsing library must be patched for a security flaw?","filters":{"account_id":"work"},"relevant":{"dependency_advisory":3}},
+    {"id":"archive-filter","category":"literal","query":"superseded","filters":{"account_id":"work","mailbox":"Archive"},"relevant":{"old_atlas_date":3}},
+    {"id":"no-match-identifier","category":"no_match","query":"NONEXISTENT-IDENTIFIER-Z99999","filters":{"account_id":"work"},"relevant":{}}
+  ]
+}

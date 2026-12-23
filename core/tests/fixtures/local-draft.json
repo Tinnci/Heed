@@ -1,0 +1,8 @@
+{
+  "command_id": "greenmail-example-1",
+  "account_id": "greenmail-local",
+  "from": "heed@localhost",
+  "to": ["heed@localhost"],
+  "subject": "Heed local SMTP example",
+  "body": "This message was prepared and sent by the Heed mail core."
+}

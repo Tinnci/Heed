@@ -1,0 +1,67 @@
+# Heed response budget patch, 2026-10-10. Apply after heed-bye.patch.
+--- a/src/client.rs
++++ b/src/client.rs
+@@ -170,9 +170,15 @@
+ 
+     /// Tracks if we have read a greeting.
+     pub greeting_read: bool,
++    // Heed patch (2026-10-10): bound accumulated responses, including unterminated literals/lines.
++    response_limit: Option<usize>,
+ }
+ 
+ impl<T: Read + Write> Connection<T> {
++    /// Limit buffered response bytes. A limit error requires discarding this connection.
++    pub fn set_response_limit(&mut self, bytes: usize) {
++        self.response_limit = Some(bytes);
++    }
+     /// Manually increment the current tag.
+     ///
+     /// If writing a command to the server fails, [`Client`] assumes that the command did not reach
+@@ -349,6 +355,7 @@
+                 tag: INITIAL_TAG,
+                 debug: false,
+                 greeting_read: false,
++                response_limit: None,
+             },
+         }
+     }
+@@ -1652,7 +1659,19 @@
+ 
+     pub(crate) fn readline(&mut self, into: &mut Vec<u8>) -> Result<usize> {
+         use std::io::BufRead;
+-        let read = self.stream.read_until(LF, into)?;
++        let read = if let Some(limit) = self.response_limit {
++            let remaining = limit.saturating_sub(into.len());
++            if remaining == 0 {
++                return Err(std::io::Error::new(std::io::ErrorKind::InvalidData,
++                    super::error::ResponseLimitExceeded).into());
++            }
++            let read = (&mut self.stream).take(remaining as u64).read_until(LF, into)?;
++            if read == remaining && into.last() != Some(&LF) {
++                return Err(std::io::Error::new(std::io::ErrorKind::InvalidData,
++                    super::error::ResponseLimitExceeded).into());
++            }
++            read
++        } else { self.stream.read_until(LF, into)? };
+         if read == 0 {
+             return Err(Error::ConnectionLost);
+         }
+--- a/src/error.rs
++++ b/src/error.rs
+@@ -20,6 +20,16 @@
+ 
+ /// A convenience wrapper around `Result` for `imap::Error`.
+ pub type Result<T> = result::Result<T, Error>;
++
++/// The configured receive budget was exhausted. The connection must be discarded.
++#[derive(Debug)]
++pub struct ResponseLimitExceeded;
++impl fmt::Display for ResponseLimitExceeded {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.write_str("IMAP response exceeds configured byte budget")
++    }
++}
++impl StdError for ResponseLimitExceeded {}
+ 
+ /// A BAD response from the server, which indicates an error message from the server.
+ #[derive(Debug)]

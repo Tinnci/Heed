@@ -1,0 +1,27 @@
+/* Shared production component foundation; no global Tailwind preflight. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./component-tokens.css";
+.heed-components [data-slot] {
+  border-style: solid;
+  line-height: 1.4;
+  font-family: inherit;
+}
+.heed-components [data-slot="button"],
+.heed-components [data-slot="input"] {
+  appearance: none;
+}
+.heed-components [data-variant="outline"],
+.heed-components [data-variant="ghost"] {
+  color: var(--foreground);
+}
+.heed-components [data-slot]:focus {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+.heed-components button {
+  font-size: var(--heed-font-control);
+}
+.heed-components button:disabled {
+  opacity: 0.55;
+}

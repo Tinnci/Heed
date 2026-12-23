@@ -1,0 +1,7230 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "remote_operations": false,
+  "verified": true,
+  "core_sha256": "cc8eeea8f84ba333f8634d23988fdfb3904c978142c1e79d5bd6274b0d55a97b",
+  "model": {
+    "schema_version": 1,
+    "model_id": "c810b571b31b1c090964afcc28534f3fef534d8b4b629f3450c9eca591cc83d3",
+    "identity": {
+      "model_name": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "dimension": 384,
+      "pooling": "mean",
+      "normalization": "l2",
+      "preprocessing": "e5-prefix-window-v1",
+      "max_tokens": 512,
+      "overlap_chars": 64,
+      "files": {
+        "model.onnx": {
+          "sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+          "bytes": 470268510
+        },
+        "tokenizer.json": {
+          "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+          "bytes": 17082730
+        },
+        "config.json": {
+          "sha256": "bbb7c1333fc4b3e27fbc9cd5d2070aabcc1d4dfb99917c3633e772f97545a6b6",
+          "bytes": 653
+        },
+        "special_tokens_map.json": {
+          "sha256": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7",
+          "bytes": 167
+        },
+        "tokenizer_config.json": {
+          "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b",
+          "bytes": 443
+        }
+      }
+    },
+    "source": "https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "license": "MIT"
+  },
+  "host": {
+    "platform": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "logical_cpus": 12,
+    "cpu": "Intel(R) Core(TM) i5-14600K",
+    "memory": "24612320 kB"
+  },
+  "limits": {
+    "messages": 48,
+    "load_seconds": 5,
+    "cold_start_deadline_seconds": 60,
+    "per_cli_deadline_seconds": 90,
+    "cached_read_characters": 512
+  },
+  "limitations": [
+    "Small synthetic corpus, single shared development host, no CPU/memory reservation.",
+    "Persistent framed RPC timings exclude process startup and differ from one-shot CLI measurements.",
+    "Observed backfill progress does not prove starvation bounds; deterministic scheduler tests establish admission invariants.",
+    "No IMAP concurrency, blocked SMTP, battery, thermal, large corpus or native packaged acceptance.",
+    "No production latency/memory SLO asserted."
+  ],
+  "idle": {
+    "cached_read": {
+      "samples": 30,
+      "min_ms": 0.3606349928304553,
+      "median_ms": 0.40081050246953964,
+      "p95_ms": 0.6833219958934933,
+      "max_ms": 0.8906239963835105
+    },
+    "control": {
+      "samples": 30,
+      "min_ms": 0.4173019988229498,
+      "median_ms": 0.4706070030806586,
+      "p95_ms": 0.6243980024009943,
+      "max_ms": 1.0085280082421377
+    }
+  },
+  "cold_start_to_first_publication_seconds": 8.374086344003445,
+  "active": {
+    "elapsed_seconds": 5.011423296993598,
+    "cached_read": {
+      "samples": 411,
+      "min_ms": 0.4069499991601333,
+      "median_ms": 0.657465003314428,
+      "p95_ms": 0.899780003237538,
+      "max_ms": 1.3586020068032667,
+      "p95_ratio_to_idle": 1.3167730713263666
+    },
+    "control": {
+      "samples": 411,
+      "min_ms": 0.6309409945970401,
+      "median_ms": 0.7898909971117973,
+      "p95_ms": 1.0293070081388578,
+      "max_ms": 1.3625819992739707,
+      "p95_ratio_to_idle": 1.6484790216830756
+    },
+    "initial_indexed_chunks": 1,
+    "final_indexed_chunks": 5,
+    "first_jobs": {
+      "queued": 191,
+      "succeeded": 1
+    },
+    "last_jobs": {
+      "queued": 187,
+      "succeeded": 5
+    }
+  },
+  "cold_start_foreground": {
+    "cached_read": {
+      "samples": 373,
+      "min_ms": 0.550893004401587,
+      "median_ms": 0.7719169952906668,
+      "p95_ms": 1.0657710081432015,
+      "max_ms": 1.874833003967069
+    },
+    "control": {
+      "samples": 373,
+      "min_ms": 0.691408000420779,
+      "median_ms": 0.8355250029126182,
+      "p95_ms": 1.1953390057897195,
+      "max_ms": 4.870133998338133
+    }
+  },
+  "pause_ms": 0.6098879966884851,
+  "cancel_ms": 1.7773580038920045,
+  "final_status": {
+    "available_in_binary": true,
+    "dimension": 384,
+    "indexed_chunks": 5,
+    "jobs": {
+      "failed": 187,
+      "succeeded": 5
+    },
+    "model_id": "c810b571b31b1c090964afcc28534f3fef534d8b4b629f3450c9eca591cc83d3",
+    "preprocessing": "e5-prefix-window-v1",
+    "revision": 6,
+    "vectors": 5
+  },
+  "memory": {
+    "sample_interval_seconds": 0.05,
+    "samples": 251,
+    "sampled_peak_aggregate_rss_kib": 1518160,
+    "observed_processes": [
+      "250566",
+      "250694"
+    ],
+    "scope": "Linux /proc owner plus currently observed descendants; sampled aggregate RSS double-counts shared pages and can miss short-lived peaks. Does not include CLI proxies or unrelated processes."
+  },
+  "samples": {
+    "cold_start": [
+      {
+        "read_ms": 0.7665809971513227,
+        "control_ms": 0.8121510036289692,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 192
+        }
+      },
+      {
+        "read_ms": 0.7908940024208277,
+        "control_ms": 0.8378979982808232,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 192
+        }
+      },
+      {
+        "read_ms": 1.4720799954375252,
+        "control_ms": 1.3982810050947592,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 192
+        }
+      },
+      {
+        "read_ms": 0.8979460108093917,
+        "control_ms": 1.0899640037678182,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 192
+        }
+      },
+      {
+        "read_ms": 1.692820995231159,
+        "control_ms": 1.67053600307554,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 192
+        }
+      },
+      {
+        "read_ms": 0.7758790015941486,
+        "control_ms": 1.0163270053453743,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 192
+        }
+      },
+      {
+        "read_ms": 0.7186639995779842,
+        "control_ms": 0.9347690065624192,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.5835269985254854,
+        "control_ms": 0.7794620032655075,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6981720071053132,
+        "control_ms": 0.805599003797397,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6766190053895116,
+        "control_ms": 0.7841750048100948,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.5703329952666536,
+        "control_ms": 0.7001369958743453,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7309699867619202,
+        "control_ms": 0.8212569955503568,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7271200011018664,
+        "control_ms": 0.8259120077127591,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8090859919320792,
+        "control_ms": 0.9110239916481078,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.794499006588012,
+        "control_ms": 0.8469360036542639,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6910840020282194,
+        "control_ms": 0.7595159986522049,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8866270072758198,
+        "control_ms": 0.9409829945070669,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6247380079003051,
+        "control_ms": 0.7860729965614155,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6815189990447834,
+        "control_ms": 0.8550029888283461,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7305089966394007,
+        "control_ms": 0.8236439898610115,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8684929925948381,
+        "control_ms": 0.7516670011682436,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.769242993555963,
+        "control_ms": 0.7801559986546636,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.578639010200277,
+        "control_ms": 0.7253689982462674,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7222819986054674,
+        "control_ms": 0.7962939998833463,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6361240084515885,
+        "control_ms": 0.7495229947380722,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7069290004437789,
+        "control_ms": 0.7911459979368374,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8620729931863025,
+        "control_ms": 0.776132001192309,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6846909964224324,
+        "control_ms": 0.8020710083656013,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7041000062599778,
+        "control_ms": 0.7563649996882305,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8215609996113926,
+        "control_ms": 0.9941360040102154,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7646669982932508,
+        "control_ms": 0.8095270022749901,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7164600101532415,
+        "control_ms": 0.807487012934871,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.712132008629851,
+        "control_ms": 1.2175609881523997,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7313550013350323,
+        "control_ms": 0.8347340044565499,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7760220032650977,
+        "control_ms": 0.8191570086637512,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6849670025985688,
+        "control_ms": 0.7366170029854402,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8602089947089553,
+        "control_ms": 0.8942950080381706,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7643319986527786,
+        "control_ms": 0.8558539993828163,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8144610037561506,
+        "control_ms": 0.8575379906687886,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7646539888810366,
+        "control_ms": 0.8327120012836531,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6226859986782074,
+        "control_ms": 0.7318569987546653,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.697801006026566,
+        "control_ms": 0.7674110092921183,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7919250056147575,
+        "control_ms": 0.9401740098837763,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6875870021758601,
+        "control_ms": 0.720647003618069,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7362040050793439,
+        "control_ms": 0.7721400033915415,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0772579989861697,
+        "control_ms": 1.0769860091386363,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.74388699431438,
+        "control_ms": 0.7221120031317696,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7143419934436679,
+        "control_ms": 0.7393370033241808,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7172859914135188,
+        "control_ms": 0.8097050013020635,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8012739999685436,
+        "control_ms": 0.751477011363022,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7032529974821955,
+        "control_ms": 0.79588100197725,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7784509944031015,
+        "control_ms": 0.8385649998672307,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7651239866390824,
+        "control_ms": 0.7884000078774989,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.809536999440752,
+        "control_ms": 0.780411995947361,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7797449943609536,
+        "control_ms": 0.7729450007900596,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7947929989313707,
+        "control_ms": 0.7389050006167963,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9644559904700145,
+        "control_ms": 1.2796070077456534,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8477000083075836,
+        "control_ms": 0.8377729973290116,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9619949996704236,
+        "control_ms": 1.1107199970865622,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8003160037333146,
+        "control_ms": 0.794235005741939,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7410370017169043,
+        "control_ms": 0.9428519988432527,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9061639866558835,
+        "control_ms": 0.8267820085166022,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6956869910936803,
+        "control_ms": 0.8337699982803315,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7427719974657521,
+        "control_ms": 0.8056490041781217,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8533189975423738,
+        "control_ms": 0.8174359973054379,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8842410024954006,
+        "control_ms": 0.8875730127329007,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7634729990968481,
+        "control_ms": 0.8259750029537827,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8304130024043843,
+        "control_ms": 0.8103540021693334,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7358529983321205,
+        "control_ms": 0.7557419885415584,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7438830070896074,
+        "control_ms": 0.8360149950021878,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8527360041625798,
+        "control_ms": 0.9244690008927137,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7117229979485273,
+        "control_ms": 0.7887169922469184,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7115210028132424,
+        "control_ms": 0.802980997832492,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.723632998415269,
+        "control_ms": 0.9649860003264621,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8132660004775971,
+        "control_ms": 0.8045060094445944,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7488760020351037,
+        "control_ms": 0.8034909988055006,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8149790082825348,
+        "control_ms": 1.0706089960876852,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6969579990254715,
+        "control_ms": 0.7860090117901564,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6626279937336221,
+        "control_ms": 0.9176799940178171,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7450770062860101,
+        "control_ms": 0.8331639983225614,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9616229945095256,
+        "control_ms": 0.8869799930835143,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7089870050549507,
+        "control_ms": 0.8317140018334612,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7174899947131053,
+        "control_ms": 0.7940089999465272,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9516729915048927,
+        "control_ms": 0.9880500001600012,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7494150049751624,
+        "control_ms": 0.8298510074382648,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9574160067131743,
+        "control_ms": 0.8792389999143779,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9041349985636771,
+        "control_ms": 0.878553997608833,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7382230105577037,
+        "control_ms": 0.8667810034239665,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8394420001422986,
+        "control_ms": 0.8035479986574501,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0243809956591576,
+        "control_ms": 0.986780010862276,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6740989920217544,
+        "control_ms": 0.7621889963047579,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7000690093263984,
+        "control_ms": 0.7885329978307709,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.894173004780896,
+        "control_ms": 0.8370370051125064,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7857830059947446,
+        "control_ms": 0.8128750050673261,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7398029993055388,
+        "control_ms": 0.8068530005402863,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7919030031189322,
+        "control_ms": 1.170581002952531,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8309179975185543,
+        "control_ms": 0.9976050059776753,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.723094999557361,
+        "control_ms": 0.7893630099715665,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6527820078190416,
+        "control_ms": 0.8240640017902479,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7317639974644408,
+        "control_ms": 0.816243002191186,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7019159966148436,
+        "control_ms": 0.8272650011349469,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7662270072614774,
+        "control_ms": 0.8464049897156656,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7330679945880547,
+        "control_ms": 0.7722979935351759,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7758399879094213,
+        "control_ms": 0.9473859972786158,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6896160048199818,
+        "control_ms": 0.7635039946762845,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6861829897388816,
+        "control_ms": 0.7767310016788542,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7903889927547425,
+        "control_ms": 0.8516980014974251,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.800403009634465,
+        "control_ms": 0.8957500103861094,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8120510028675199,
+        "control_ms": 0.7844750070944428,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7889489934314042,
+        "control_ms": 0.8430829911958426,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8023150003282353,
+        "control_ms": 0.8996679971460253,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8032100013224408,
+        "control_ms": 0.8299960027216002,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7051069987937808,
+        "control_ms": 0.8320799970533699,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7155470084398985,
+        "control_ms": 0.85021200357005,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8575750107411295,
+        "control_ms": 0.9938919974956661,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8244109922088683,
+        "control_ms": 0.8831599989207461,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7110919978003949,
+        "control_ms": 0.7690259953960776,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9181720088236034,
+        "control_ms": 1.0110040020663291,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.722926008165814,
+        "control_ms": 0.7644930010428652,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6725050043314695,
+        "control_ms": 0.7532949966844171,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.854132988024503,
+        "control_ms": 0.9148829994956031,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8795110043138266,
+        "control_ms": 0.899942999240011,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6665310065727681,
+        "control_ms": 0.7588449952891096,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8161599980667233,
+        "control_ms": 1.1710739927366376,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9213650046149269,
+        "control_ms": 0.9212259901687503,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6999420002102852,
+        "control_ms": 0.8430099987890571,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6924519984750077,
+        "control_ms": 1.0438919998705387,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7163239934016019,
+        "control_ms": 0.7825380016583949,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7337279967032373,
+        "control_ms": 0.7644639990758151,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.774155996623449,
+        "control_ms": 0.7826609944459051,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7249140035128221,
+        "control_ms": 0.8085449953796342,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7326900085899979,
+        "control_ms": 0.7885340019129217,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6782280106563121,
+        "control_ms": 1.1277730081928894,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8422050013905391,
+        "control_ms": 0.8403979882132262,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7007720123510808,
+        "control_ms": 0.7795679994160309,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6927089998498559,
+        "control_ms": 0.7604440033901483,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6211410072864965,
+        "control_ms": 0.8282539929496124,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7481599895982072,
+        "control_ms": 0.798941997345537,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6937069993000478,
+        "control_ms": 0.7878469914430752,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8743210055399686,
+        "control_ms": 1.1889360030181706,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7544450054410845,
+        "control_ms": 0.7697080000070855,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7768249924993142,
+        "control_ms": 0.9839030099101365,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6763790006516501,
+        "control_ms": 0.7688080077059567,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7106240082066506,
+        "control_ms": 0.8709350076969713,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6320350075839087,
+        "control_ms": 0.798439999925904,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.550893004401587,
+        "control_ms": 0.7917059992905706,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.741195006412454,
+        "control_ms": 0.7918110059108585,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6406640022760257,
+        "control_ms": 0.7867169915698469,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.72843799716793,
+        "control_ms": 0.7652460044482723,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8959789993241429,
+        "control_ms": 0.7374870037892833,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.5522909923456609,
+        "control_ms": 0.7015209994278848,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7808730006217957,
+        "control_ms": 0.846905997605063,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7810649985913187,
+        "control_ms": 1.0456390009494498,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6304319977061823,
+        "control_ms": 0.7201890111900866,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.666450010612607,
+        "control_ms": 0.7571509922854602,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.5998170090606436,
+        "control_ms": 0.7742050074739382,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.628932990366593,
+        "control_ms": 0.7729780045337975,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6868130003567785,
+        "control_ms": 0.734753004508093,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7390969985863194,
+        "control_ms": 0.8019590022740886,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.67883099836763,
+        "control_ms": 0.754910011892207,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7022389909252524,
+        "control_ms": 0.8244729979196563,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.672184003633447,
+        "control_ms": 0.7728159980615601,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7115610060282052,
+        "control_ms": 1.0678740072762594,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8033339981921017,
+        "control_ms": 0.77129399869591,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.780507005401887,
+        "control_ms": 0.9190659911837429,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.690341999870725,
+        "control_ms": 0.8478849922539666,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7456110033672303,
+        "control_ms": 0.8867480064509436,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7482710061594844,
+        "control_ms": 0.7983399991644546,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6938419974176213,
+        "control_ms": 0.8004230039659888,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8017680083867162,
+        "control_ms": 0.8330130076501518,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7201410044217482,
+        "control_ms": 0.7729499920969829,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6618019979214296,
+        "control_ms": 0.8074000070337206,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.957428987021558,
+        "control_ms": 0.8589070057496428,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9072870016098022,
+        "control_ms": 0.839821994304657,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7352919928962365,
+        "control_ms": 0.8359980129171163,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.714442998287268,
+        "control_ms": 0.7769749936414883,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9496470011072233,
+        "control_ms": 0.7876020099502057,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.73448900366202,
+        "control_ms": 0.8184080070350319,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7406710064969957,
+        "control_ms": 0.836574996355921,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7778230065014213,
+        "control_ms": 0.7949849969008937,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8935740042943507,
+        "control_ms": 0.8222199976444244,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6610889977309853,
+        "control_ms": 0.8032740006456152,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7626549922861159,
+        "control_ms": 0.8094119984889403,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.724626996088773,
+        "control_ms": 0.8821049996186048,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7088139973348007,
+        "control_ms": 0.842980996822007,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7933429878903553,
+        "control_ms": 0.840737993712537,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7562800019513816,
+        "control_ms": 0.7909870037110522,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8532589999958873,
+        "control_ms": 0.7606770086567849,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7818960002623498,
+        "control_ms": 0.9204350062645972,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7562039972981438,
+        "control_ms": 0.7791349926264957,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7860510086175054,
+        "control_ms": 0.8357479964615777,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.970962006249465,
+        "control_ms": 0.9136559965554625,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7857770106056705,
+        "control_ms": 0.826243995106779,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7241749990498647,
+        "control_ms": 0.7852699927752838,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9202390065183863,
+        "control_ms": 1.0995320044457912,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.959601005888544,
+        "control_ms": 0.9613660076865926,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.1763630027417094,
+        "control_ms": 1.0368640068918467,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.1537550017237663,
+        "control_ms": 0.9178460022667423,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8028709999052808,
+        "control_ms": 1.5082359896041453,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9914789989124984,
+        "control_ms": 1.3650210021296516,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9329970052931458,
+        "control_ms": 1.3285309978527948,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8931320044212043,
+        "control_ms": 0.944972998695448,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6334240024443716,
+        "control_ms": 0.7885639934102073,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7719169952906668,
+        "control_ms": 0.7950309955049306,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7830469985492527,
+        "control_ms": 0.7854709983803332,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7060619973344728,
+        "control_ms": 0.8216140122385696,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8204179903259501,
+        "control_ms": 0.9548340021865442,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7489119889214635,
+        "control_ms": 0.8691830007592216,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.695747003192082,
+        "control_ms": 0.7611449982505292,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0884640068979934,
+        "control_ms": 1.121103996410966,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8095790108200163,
+        "control_ms": 2.8175490006105974,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.6354340041289106,
+        "control_ms": 2.0263429905753583,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0207329905824736,
+        "control_ms": 1.086369011318311,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8656230056658387,
+        "control_ms": 1.119979002396576,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.4202349993865937,
+        "control_ms": 1.0458829929120839,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.5224529925035313,
+        "control_ms": 1.4378129999386147,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7781089952914044,
+        "control_ms": 0.8271730039268732,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.874833003967069,
+        "control_ms": 4.870133998338133,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0714150121202692,
+        "control_ms": 1.020873009110801,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7224299915833399,
+        "control_ms": 0.8992579969344661,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9944339981302619,
+        "control_ms": 0.9634150046622381,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7327720086323097,
+        "control_ms": 0.7434279978042468,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.81000299542211,
+        "control_ms": 1.0399049933766946,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7884730002842844,
+        "control_ms": 0.8738030010135844,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6471539963968098,
+        "control_ms": 0.691408000420779,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7712529913987964,
+        "control_ms": 0.8164530008798465,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6564000068465248,
+        "control_ms": 0.8311980054713786,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7338160066865385,
+        "control_ms": 0.8182390010915697,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7043689984129742,
+        "control_ms": 0.7947420090204105,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9235290053766221,
+        "control_ms": 1.0010989935835823,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8381849911529571,
+        "control_ms": 1.1448379955254495,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8807969861663878,
+        "control_ms": 0.9616640018066391,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9382830030517653,
+        "control_ms": 1.0176849900744855,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0326720075681806,
+        "control_ms": 0.8435530035058036,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8046010043472052,
+        "control_ms": 0.9012819937197492,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9394920052727684,
+        "control_ms": 1.3365040067583323,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7764789916109294,
+        "control_ms": 0.8057960076257586,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6917120044818148,
+        "control_ms": 0.7992299942998216,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8464470010949299,
+        "control_ms": 0.7855370058678091,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6964690110180527,
+        "control_ms": 0.7726089970674366,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.760869006626308,
+        "control_ms": 0.8128860063152388,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9644439996918663,
+        "control_ms": 0.8920679974835366,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7959820068208501,
+        "control_ms": 0.8350639982381836,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7936559995869175,
+        "control_ms": 0.8227829966926947,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.2173760042060167,
+        "control_ms": 1.2295680062379688,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7238230027724057,
+        "control_ms": 0.8472299959976226,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0720649879658595,
+        "control_ms": 0.9183640067931265,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8345859969267622,
+        "control_ms": 0.862709988723509,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7332620007218793,
+        "control_ms": 0.7575769996037707,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7052599976304919,
+        "control_ms": 0.7617009978275746,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6914410041645169,
+        "control_ms": 0.8362799999304116,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7463799993274733,
+        "control_ms": 0.7563660037703812,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7212880009319633,
+        "control_ms": 0.7380349998129532,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7363110053120181,
+        "control_ms": 0.7955629989737645,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7085169927449897,
+        "control_ms": 0.7219050021376461,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6701800011796877,
+        "control_ms": 0.8732349961064756,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7112019957276061,
+        "control_ms": 1.1026110005332157,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7588979933643714,
+        "control_ms": 0.8253230043919757,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8301939960801974,
+        "control_ms": 0.7619819953106344,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6351089978124946,
+        "control_ms": 0.765953998779878,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7449269905919209,
+        "control_ms": 0.7862810016376898,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7193780038505793,
+        "control_ms": 0.7195380021585152,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7117140048649162,
+        "control_ms": 0.7169260061345994,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6775039946660399,
+        "control_ms": 0.7769520016154274,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7247989997267723,
+        "control_ms": 0.7998179935384542,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7949310092953965,
+        "control_ms": 0.8630009979242459,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9227470000041649,
+        "control_ms": 0.9153239952865988,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.004947000183165,
+        "control_ms": 1.0237289970973507,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6898690044181421,
+        "control_ms": 0.7938149938127026,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7573979964945465,
+        "control_ms": 1.2031389924231917,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7475159945897758,
+        "control_ms": 0.8388470014324412,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6668510031886399,
+        "control_ms": 0.7098880014382303,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7266659958986565,
+        "control_ms": 0.7792179967509583,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.869790994329378,
+        "control_ms": 0.811014004284516,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7286260079126805,
+        "control_ms": 0.787030003266409,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7793379918439314,
+        "control_ms": 0.8526739984517917,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7921040087239817,
+        "control_ms": 0.8169969951268286,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7933099986985326,
+        "control_ms": 0.8584570023231208,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8079130057012662,
+        "control_ms": 0.8163160091498867,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7691320060985163,
+        "control_ms": 0.79040699347388,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6822099967394024,
+        "control_ms": 0.8214289991883561,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7680630078539252,
+        "control_ms": 0.7456969906343147,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9396430104970932,
+        "control_ms": 0.9688790014479309,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7401970069622621,
+        "control_ms": 0.7846630032872781,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7642860000487417,
+        "control_ms": 0.8415219926973805,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9551239927532151,
+        "control_ms": 0.9040310105774552,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.838514999486506,
+        "control_ms": 0.9142700000666082,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0634389909682795,
+        "control_ms": 0.9210860007442534,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9091680112760514,
+        "control_ms": 0.9978510061046109,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.869042007252574,
+        "control_ms": 1.1504350113682449,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8262129995273426,
+        "control_ms": 0.899999009561725,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8540840062778443,
+        "control_ms": 1.2765759893227369,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7650399929843843,
+        "control_ms": 0.9421770082553849,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7874760049162433,
+        "control_ms": 0.9014730021590367,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0997109930031002,
+        "control_ms": 0.9596129966666922,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7972710009198636,
+        "control_ms": 0.9658819908509031,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8393179887207225,
+        "control_ms": 0.9725569980219007,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8696709992364049,
+        "control_ms": 0.9566880034981295,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7520629878854379,
+        "control_ms": 1.3584219996118918,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6973290001042187,
+        "control_ms": 0.8833690080791712,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8533549989806488,
+        "control_ms": 0.9251089941244572,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9500390005996451,
+        "control_ms": 1.04509100492578,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8151830115821213,
+        "control_ms": 0.8922560082282871,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8801289950497448,
+        "control_ms": 0.877024998771958,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8327039977302775,
+        "control_ms": 0.8328249969054013,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8362609951291233,
+        "control_ms": 0.8675860008224845,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8442169928457588,
+        "control_ms": 1.0172390029765666,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8336850005434826,
+        "control_ms": 0.8866949938237667,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0038580076070502,
+        "control_ms": 1.0066270042443648,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.7682589968899265,
+        "control_ms": 1.1371019936632365,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7972480088938028,
+        "control_ms": 0.8771940047154203,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8090589981293306,
+        "control_ms": 0.8985909953480586,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0657710081432015,
+        "control_ms": 1.231585003552027,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8421410020673648,
+        "control_ms": 0.878574006492272,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8027709991438314,
+        "control_ms": 0.8355250029126182,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9969030070351437,
+        "control_ms": 0.9828430047491565,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7775170088279992,
+        "control_ms": 1.0199639946222305,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7831409893697128,
+        "control_ms": 0.8474689966533333,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8422919927397743,
+        "control_ms": 0.8880350069375709,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8282660128315911,
+        "control_ms": 0.8875500061549246,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8735160081414506,
+        "control_ms": 1.0354110127082095,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9581140038790181,
+        "control_ms": 0.9867530025076121,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9256589983124286,
+        "control_ms": 0.8760769997024909,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7512700103688985,
+        "control_ms": 0.8531039929948747,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8352159929927438,
+        "control_ms": 0.9812609932851046,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.730714004021138,
+        "control_ms": 0.8694870048202574,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7950050057843328,
+        "control_ms": 0.7830389949958771,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.227450993610546,
+        "control_ms": 0.9748020092956722,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7629929896211252,
+        "control_ms": 0.8975590026238933,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9013469971250743,
+        "control_ms": 0.8819050126476213,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8421109960181639,
+        "control_ms": 0.9055600094143301,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7738040003459901,
+        "control_ms": 0.9361470001749694,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0910009877989069,
+        "control_ms": 1.0090249998029321,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0243739961879328,
+        "control_ms": 1.0143520048586652,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8872409962350503,
+        "control_ms": 0.8302540081785992,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7761980086797848,
+        "control_ms": 0.900204002391547,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.987717998214066,
+        "control_ms": 0.9378309914609417,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6898059946252033,
+        "control_ms": 0.8765940001467243,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9150889964075759,
+        "control_ms": 0.8590450015617535,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7588590087834746,
+        "control_ms": 1.1777769977925345,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7072239968692884,
+        "control_ms": 0.8061950065894052,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8538300025975332,
+        "control_ms": 0.8554650121368468,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7833590061636642,
+        "control_ms": 0.9258810023311526,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8168159984052181,
+        "control_ms": 0.8236280118580908,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8914679929148406,
+        "control_ms": 0.9482599998591468,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7714210078120232,
+        "control_ms": 0.8905889990273863,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.288545987335965,
+        "control_ms": 1.10077099816408,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7375220011454076,
+        "control_ms": 0.8450510067632422,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6813159998273477,
+        "control_ms": 0.8884649869287387,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7105940021574497,
+        "control_ms": 0.7361979951383546,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7046539976727217,
+        "control_ms": 0.7643190037924796,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7415790023515001,
+        "control_ms": 0.7903869991423562,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6876559928059578,
+        "control_ms": 0.7218929968075827,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.738207992981188,
+        "control_ms": 0.8078960090642795,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8192170062102377,
+        "control_ms": 0.905477994820103,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 1.0614310012897477,
+        "control_ms": 0.8393480093218386,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8725349907763302,
+        "control_ms": 0.7974390027811751,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6891990051371977,
+        "control_ms": 0.73691998841241,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.942931990721263,
+        "control_ms": 0.8030939934542403,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7908979896456003,
+        "control_ms": 0.7761650049360469,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7414729916490614,
+        "control_ms": 0.7781750027788803,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7571300084237009,
+        "control_ms": 0.9112539992202073,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7480429921997711,
+        "control_ms": 0.7782659959048033,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.8046979928622022,
+        "control_ms": 0.7852389971958473,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7671300118090585,
+        "control_ms": 0.9141810005530715,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.728209997760132,
+        "control_ms": 0.8182699966710061,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7018269971013069,
+        "control_ms": 0.7847630040487275,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.7285739993676543,
+        "control_ms": 0.7706570031587034,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.6883099995320663,
+        "control_ms": 0.8403579995501786,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9353939967695624,
+        "control_ms": 1.2261369993211702,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.806479001767002,
+        "control_ms": 0.807131000328809,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.9523620101390406,
+        "control_ms": 1.1953390057897195,
+        "indexed_chunks": 0,
+        "jobs": {
+          "queued": 191,
+          "running": 1
+        }
+      },
+      {
+        "read_ms": 0.692101995809935,
+        "control_ms": 0.7772120006848127,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      }
+    ],
+    "active": [
+      {
+        "read_ms": 0.4495960019994527,
+        "control_ms": 0.6493120017694309,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6587669922737405,
+        "control_ms": 0.918739999178797,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.4338889993960038,
+        "control_ms": 0.6896480044815689,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5168719944776967,
+        "control_ms": 0.7145099953049794,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5029460007790476,
+        "control_ms": 0.686266997945495,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5223039916018024,
+        "control_ms": 0.7683479925617576,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5410209996625781,
+        "control_ms": 0.7244870066642761,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6917479913681746,
+        "control_ms": 0.8153620001394302,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7709329947829247,
+        "control_ms": 0.8246599900303409,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5542619910556823,
+        "control_ms": 0.8762729994487017,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.4750929947476834,
+        "control_ms": 0.7136109925340861,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6470849912147969,
+        "control_ms": 0.7597270014230162,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.48133199743460864,
+        "control_ms": 0.7377839938271791,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5233629926806316,
+        "control_ms": 0.7367130019702017,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6540670001413673,
+        "control_ms": 0.8853040053509176,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.8171829977072775,
+        "control_ms": 0.8672170079080388,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6445900071412325,
+        "control_ms": 0.8100330014713109,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6666929984930903,
+        "control_ms": 0.7456190069206059,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5100269918330014,
+        "control_ms": 0.7056690083118156,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5557380063692108,
+        "control_ms": 0.7703099981881678,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.4964059917256236,
+        "control_ms": 0.6688689900329337,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.721935008186847,
+        "control_ms": 0.754256994696334,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.746090998291038,
+        "control_ms": 0.8167780033545569,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7095230103004724,
+        "control_ms": 0.8813199965516105,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5410259909695014,
+        "control_ms": 0.7511050062021241,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5987600015942007,
+        "control_ms": 0.7313660025829449,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5495609948411584,
+        "control_ms": 0.7463980000466108,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6007699994370341,
+        "control_ms": 0.7433120044879615,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.584099005209282,
+        "control_ms": 0.8895149949239567,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6640259962296113,
+        "control_ms": 0.8345389942405745,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5248419911367819,
+        "control_ms": 0.7423279894283041,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7139509980333969,
+        "control_ms": 0.8009489974938333,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5650259990943596,
+        "control_ms": 0.7143039983930066,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5526080058189109,
+        "control_ms": 0.8025480055948719,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.42091100476682186,
+        "control_ms": 0.6730140012223274,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5301880009938031,
+        "control_ms": 0.6927419890416786,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.598238009843044,
+        "control_ms": 0.855798993143253,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5441720131784678,
+        "control_ms": 0.7278659904841334,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.607470006798394,
+        "control_ms": 0.9767330047907308,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6723240076098591,
+        "control_ms": 0.738192000426352,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7559610094176605,
+        "control_ms": 0.8571299986215308,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6068299990147352,
+        "control_ms": 0.7554120093118399,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5627450009342283,
+        "control_ms": 0.7139310037018731,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.47048399574123323,
+        "control_ms": 0.6927880021976307,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.43505099893081933,
+        "control_ms": 0.6754189962521195,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7244550070026889,
+        "control_ms": 0.8925120055209845,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6025829934515059,
+        "control_ms": 0.7232509960886091,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6871579971630126,
+        "control_ms": 0.8249470120063052,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.4592760087689385,
+        "control_ms": 0.6594020087504759,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7507720001740381,
+        "control_ms": 0.8579319983255118,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7811499963281676,
+        "control_ms": 0.79780699161347,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7963019888848066,
+        "control_ms": 0.7818769954610616,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6587240059161559,
+        "control_ms": 0.721361007890664,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7377330039162189,
+        "control_ms": 0.7683759904466569,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7037699979264289,
+        "control_ms": 0.749881990486756,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.754142994992435,
+        "control_ms": 0.827420997666195,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5654840060742572,
+        "control_ms": 0.7296039984794334,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.42324900277890265,
+        "control_ms": 0.6309409945970401,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6301060057012364,
+        "control_ms": 0.7212810014607385,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7340669981203973,
+        "control_ms": 0.8142040023813024,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6561000045621768,
+        "control_ms": 0.794608989963308,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.8595420076744631,
+        "control_ms": 1.1211310047656298,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.4869539989158511,
+        "control_ms": 0.7473330042557791,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7579299999633804,
+        "control_ms": 0.9200210042763501,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7788510120008141,
+        "control_ms": 0.8534450025763363,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5215210112510249,
+        "control_ms": 0.7274080126080662,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5524360021809116,
+        "control_ms": 0.868615010404028,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.8014899940462783,
+        "control_ms": 0.7800679886713624,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5403959949035197,
+        "control_ms": 0.7231539930216968,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6828609912190586,
+        "control_ms": 0.7410980033455417,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.9542399930069223,
+        "control_ms": 0.8358080085599795,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.5239099991740659,
+        "control_ms": 0.7213329954538494,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.601783991442062,
+        "control_ms": 0.7775150006636977,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7946080004330724,
+        "control_ms": 0.7893589936429635,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.719358999049291,
+        "control_ms": 0.7759980071568862,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7656319939997047,
+        "control_ms": 0.979050004389137,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.4766189958900213,
+        "control_ms": 0.6966099899727851,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6925230118213221,
+        "control_ms": 0.7857610034989193,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7440709887305275,
+        "control_ms": 0.9590590052539483,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.625051005044952,
+        "control_ms": 0.8511600026395172,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6147849926492199,
+        "control_ms": 0.864444999024272,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7335489935940132,
+        "control_ms": 0.7850319962017238,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 191,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.4546120035229251,
+        "control_ms": 0.6897689891047776,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 190,
+          "running": 1,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.6878839922137558,
+        "control_ms": 0.7999539957381785,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 190,
+          "running": 1,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.8330629934789613,
+        "control_ms": 0.7910509884823114,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 190,
+          "running": 1,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7362320029642433,
+        "control_ms": 0.7918920018710196,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 190,
+          "running": 1,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 1.0961570078507066,
+        "control_ms": 0.912348012207076,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 190,
+          "running": 1,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.7002670026849955,
+        "control_ms": 0.7220419938676059,
+        "indexed_chunks": 1,
+        "jobs": {
+          "queued": 190,
+          "running": 1,
+          "succeeded": 1
+        }
+      },
+      {
+        "read_ms": 0.4691909998655319,
+        "control_ms": 0.6807739991927519,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6138850003480911,
+        "control_ms": 0.8565930038457736,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4409539978951216,
+        "control_ms": 0.7105690019670874,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6517010042443871,
+        "control_ms": 0.7838330056983978,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6906689959578216,
+        "control_ms": 0.7708030025241897,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5055899964645505,
+        "control_ms": 0.6639160128543153,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4814389976672828,
+        "control_ms": 0.6891950033605099,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7475159945897758,
+        "control_ms": 0.8190679945982993,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7061060023261234,
+        "control_ms": 0.7914099987829104,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5003800033591688,
+        "control_ms": 0.6984349893173203,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6691960006719455,
+        "control_ms": 0.8282530034193769,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.732936998247169,
+        "control_ms": 0.8008680015336722,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.8879060042090714,
+        "control_ms": 0.8251140097854659,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5667869991157204,
+        "control_ms": 0.7188470044638962,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.859417996252887,
+        "control_ms": 0.9486429917160422,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.792949998867698,
+        "control_ms": 0.8767469989834353,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4258190019754693,
+        "control_ms": 0.8505040023010224,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6975110009079799,
+        "control_ms": 0.8988549961941317,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5211429961491376,
+        "control_ms": 0.7560320082120597,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.8072119962889701,
+        "control_ms": 0.7826410001143813,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4674030060414225,
+        "control_ms": 0.7030159904388711,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7827960071153939,
+        "control_ms": 0.7847829983802512,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.8058929961407557,
+        "control_ms": 0.872985998285003,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4791950050275773,
+        "control_ms": 0.7727030024398118,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5260739999357611,
+        "control_ms": 0.6802270072512329,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.684272003127262,
+        "control_ms": 0.836496998090297,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7889349944889545,
+        "control_ms": 0.8051799959503114,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6324729911284521,
+        "control_ms": 0.9151840058621019,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.655759999062866,
+        "control_ms": 0.7780349988024682,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7231780036818236,
+        "control_ms": 0.9023470047395676,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5806020053569227,
+        "control_ms": 0.8534559892723337,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6120699981693178,
+        "control_ms": 0.7601649995194748,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.47740199079271406,
+        "control_ms": 0.6987139931879938,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 1.0511069995118305,
+        "control_ms": 0.8474509959341958,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4294599930290133,
+        "control_ms": 0.6913970137247816,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7195640064310282,
+        "control_ms": 0.805506992037408,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.8564090094296262,
+        "control_ms": 0.8931600023061037,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6774710054742172,
+        "control_ms": 0.907785986782983,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5496579979080707,
+        "control_ms": 0.6817599933128804,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.8095109951682389,
+        "control_ms": 0.7899269985500723,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.47460300265811384,
+        "control_ms": 0.6700719968648627,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5699500034097582,
+        "control_ms": 0.6839450070401654,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6866729963803664,
+        "control_ms": 0.7026859966572374,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7674180087633431,
+        "control_ms": 0.8015700004762039,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7713430095463991,
+        "control_ms": 1.0023159993579611,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5520429986063391,
+        "control_ms": 0.7747549971099943,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6931060052011162,
+        "control_ms": 0.7982779934536666,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6085950008127838,
+        "control_ms": 0.8256470027845353,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.506298994878307,
+        "control_ms": 0.7135039923014119,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.9476580016780645,
+        "control_ms": 1.0411590046714991,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4367019864730537,
+        "control_ms": 0.6673369935015216,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7721129950368777,
+        "control_ms": 0.8598300046287477,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5259390018181875,
+        "control_ms": 0.7004520011832938,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6338030070764944,
+        "control_ms": 0.746802004869096,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6479229923570529,
+        "control_ms": 0.7945449906401336,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5252609989838675,
+        "control_ms": 0.7022159988991916,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4844509967369959,
+        "control_ms": 0.6587590032722801,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.8029370073927566,
+        "control_ms": 0.867027003550902,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5599260039161891,
+        "control_ms": 0.9086659993045032,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6788260070607066,
+        "control_ms": 0.8155359973898157,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7533829921158031,
+        "control_ms": 0.8654089906485751,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7163960108300671,
+        "control_ms": 0.7904189988039434,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4671569913625717,
+        "control_ms": 0.7008889951976016,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6868899945402518,
+        "control_ms": 0.7712340011494234,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4627940070349723,
+        "control_ms": 0.7437449967255816,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6074020056985319,
+        "control_ms": 0.771206003264524,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5070370098110288,
+        "control_ms": 0.7138999935705215,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5107759934617206,
+        "control_ms": 0.6321050022961572,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.8172249945346266,
+        "control_ms": 0.8070149924606085,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5094829975860193,
+        "control_ms": 0.7431490084854886,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4295620019547641,
+        "control_ms": 1.1747749958885834,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7212030031951144,
+        "control_ms": 0.9108839876716956,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4568919976009056,
+        "control_ms": 0.6838950066594407,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5460140091599897,
+        "control_ms": 0.714352005161345,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7841720071155578,
+        "control_ms": 0.8256170112872496,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6243130046641454,
+        "control_ms": 0.9820499981287867,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5343480006558821,
+        "control_ms": 0.7143099937820807,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7556189957540482,
+        "control_ms": 0.7953590102260932,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5396190099418163,
+        "control_ms": 0.746282996260561,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5727489915443584,
+        "control_ms": 0.7790340023348108,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5717699968954548,
+        "control_ms": 0.7880590128479525,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.4988569999113679,
+        "control_ms": 0.6901059969095513,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.8559580019209534,
+        "control_ms": 1.0861340124392882,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 190,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6491789972642437,
+        "control_ms": 0.8367480040760711,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 189,
+          "running": 1,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.6794779910705984,
+        "control_ms": 1.062744006048888,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 189,
+          "running": 1,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.7809569942764938,
+        "control_ms": 0.8531789935659617,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 189,
+          "running": 1,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.637338001979515,
+        "control_ms": 0.7366709905909374,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 189,
+          "running": 1,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.5878340016352013,
+        "control_ms": 0.765074000810273,
+        "indexed_chunks": 2,
+        "jobs": {
+          "queued": 189,
+          "running": 1,
+          "succeeded": 2
+        }
+      },
+      {
+        "read_ms": 0.660042991512455,
+        "control_ms": 0.7992399914655834,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.4488050035433844,
+        "control_ms": 0.7336300041060895,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5640619929181412,
+        "control_ms": 0.7870340050430968,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7146300049498677,
+        "control_ms": 0.7602109981235117,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5500389961525798,
+        "control_ms": 0.7454550068359822,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7084850076353177,
+        "control_ms": 0.8376449986826628,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.47964400437194854,
+        "control_ms": 0.706880004145205,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.42206999205518514,
+        "control_ms": 0.6427330081351101,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.8871879981597885,
+        "control_ms": 0.8764190133661032,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5703570059267804,
+        "control_ms": 0.6859709974378347,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5136779946042225,
+        "control_ms": 0.7248430047184229,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7183940033428371,
+        "control_ms": 0.8427749999100342,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.566831004107371,
+        "control_ms": 0.723995006410405,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5552369984798133,
+        "control_ms": 0.71672500052955,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6759050011169165,
+        "control_ms": 0.808569006039761,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.40848499338608235,
+        "control_ms": 0.6539159949170426,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5041480035288259,
+        "control_ms": 0.9223800007021055,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7209820032585412,
+        "control_ms": 0.8107309986371547,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.47682599688414484,
+        "control_ms": 0.7499369967263192,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5333400040399283,
+        "control_ms": 0.9687900019343942,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7420850015478209,
+        "control_ms": 0.7673869986319914,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5234049895079806,
+        "control_ms": 0.7398649904644117,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7953509921208024,
+        "control_ms": 0.8494950016029179,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.4951029986841604,
+        "control_ms": 0.707958999555558,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.45256198791321367,
+        "control_ms": 0.6894709949847311,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7114550098776817,
+        "control_ms": 0.8065369911491871,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.564233007025905,
+        "control_ms": 0.7407340017380193,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6885350012453273,
+        "control_ms": 1.039166992995888,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6196180038386956,
+        "control_ms": 1.0293070081388578,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5711599951609969,
+        "control_ms": 0.7782020111335441,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6545169890159741,
+        "control_ms": 0.7897329924162477,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6535110005643219,
+        "control_ms": 0.8173809910658747,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.44221199641469866,
+        "control_ms": 0.6683709943899885,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5699310131603852,
+        "control_ms": 0.7664069999009371,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.9440050052944571,
+        "control_ms": 0.8225089986808598,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7890470005804673,
+        "control_ms": 0.7579530065413564,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.721208009053953,
+        "control_ms": 0.8764119993429631,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.4420000041136518,
+        "control_ms": 0.8308960095746443,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7365589990513399,
+        "control_ms": 0.7951139996293932,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6724700069753453,
+        "control_ms": 0.7913110021036118,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5419530061772093,
+        "control_ms": 0.7898909971117973,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5385999975260347,
+        "control_ms": 0.7755609985906631,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6597330066142604,
+        "control_ms": 0.7892190042184666,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5898480012547225,
+        "control_ms": 0.7455579907400534,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6731149915140122,
+        "control_ms": 0.7870650006225333,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6454270042013377,
+        "control_ms": 0.7915570022305474,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5594870017375797,
+        "control_ms": 0.7112599996617064,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5315099988365546,
+        "control_ms": 0.7079019997036085,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.633193994872272,
+        "control_ms": 0.8688320085639134,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.8110839989967644,
+        "control_ms": 1.064138996298425,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.8621669985586777,
+        "control_ms": 0.8203719917219132,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.49146500532515347,
+        "control_ms": 0.8388529968215153,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5025240097893402,
+        "control_ms": 0.7165110000642017,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7717679982306436,
+        "control_ms": 0.8720890036784112,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.654957999358885,
+        "control_ms": 0.8390509901801124,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6921249878359959,
+        "control_ms": 0.8516390080330893,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7982019888004288,
+        "control_ms": 1.054001011652872,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7056739996187389,
+        "control_ms": 0.8154939860105515,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6518459995277226,
+        "control_ms": 0.784411997301504,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7202729902928695,
+        "control_ms": 0.8187269995687529,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5474870122270659,
+        "control_ms": 0.7727680058451369,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6851020007161424,
+        "control_ms": 0.8690920076332986,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7085280085448176,
+        "control_ms": 0.8834969921736047,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7489090057788417,
+        "control_ms": 0.899927006685175,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7410319958580658,
+        "control_ms": 0.82181699690409,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.557731997105293,
+        "control_ms": 0.724161000107415,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6694220064673573,
+        "control_ms": 0.7391149993054569,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6078239966882393,
+        "control_ms": 0.7727219926891848,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6494239933090284,
+        "control_ms": 0.7876080053392798,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7082869997248054,
+        "control_ms": 0.802921989816241,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6553659914061427,
+        "control_ms": 0.9891929948935285,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6798370013711974,
+        "control_ms": 0.8090430055744946,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.8014359918888658,
+        "control_ms": 0.8339880005223677,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6861130095785484,
+        "control_ms": 0.7785570051055402,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6339500105241314,
+        "control_ms": 0.8133499941322953,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.8719500037841499,
+        "control_ms": 0.9062009921763092,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6172059947857633,
+        "control_ms": 0.7581279933219776,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6784860015613958,
+        "control_ms": 0.75352999556344,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5813200114062056,
+        "control_ms": 0.7452470017597079,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5814340111101046,
+        "control_ms": 0.7852319977246225,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.4202580021228641,
+        "control_ms": 0.6585730006918311,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6966360087972134,
+        "control_ms": 0.7461719942511991,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.639265010249801,
+        "control_ms": 0.7541880040662363,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 189,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5551100039156154,
+        "control_ms": 0.7255070086102933,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 188,
+          "running": 1,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7346439961111173,
+        "control_ms": 0.8453820046270266,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 188,
+          "running": 1,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.6125709915068,
+        "control_ms": 1.2188679975224659,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 188,
+          "running": 1,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.784147996455431,
+        "control_ms": 0.8923409914132208,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 188,
+          "running": 1,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.80178800271824,
+        "control_ms": 0.9081199968932196,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 188,
+          "running": 1,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.7437309977831319,
+        "control_ms": 0.7692049985053018,
+        "indexed_chunks": 3,
+        "jobs": {
+          "queued": 188,
+          "running": 1,
+          "succeeded": 3
+        }
+      },
+      {
+        "read_ms": 0.5775900062872097,
+        "control_ms": 0.8187480125343427,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6033710087649524,
+        "control_ms": 0.6863320013508201,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7510680006816983,
+        "control_ms": 0.8626320050098002,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.8517940004821867,
+        "control_ms": 0.8335189922945574,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.8133579976856709,
+        "control_ms": 0.8489959873259068,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.9525610075797886,
+        "control_ms": 1.3534940080717206,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7034019945422187,
+        "control_ms": 0.8062760025495663,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7502469961764291,
+        "control_ms": 0.8540699927834794,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6771689950255677,
+        "control_ms": 0.8434919873252511,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.8292569982586429,
+        "control_ms": 1.0388530063210055,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.716574999387376,
+        "control_ms": 0.8260250033345073,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7670430059079081,
+        "control_ms": 0.8805840043351054,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.8378930069738999,
+        "control_ms": 1.1146309989271685,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7381850009551272,
+        "control_ms": 0.8524280128767714,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.895627003046684,
+        "control_ms": 1.0228400060441345,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.701480996212922,
+        "control_ms": 0.9166649979306385,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 1.321421004831791,
+        "control_ms": 1.1311540001770481,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.82114600809291,
+        "control_ms": 0.9555299911880866,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.8889660093700513,
+        "control_ms": 1.052353996783495,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.9856279939413071,
+        "control_ms": 1.0576069907983765,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.9000079880934209,
+        "control_ms": 0.9048089996213093,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.8558930130675435,
+        "control_ms": 1.2224560050526634,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.901537001482211,
+        "control_ms": 0.9450539946556091,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.8838710054988042,
+        "control_ms": 1.0505020036362112,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 1.0892610007431358,
+        "control_ms": 1.3625819992739707,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7037569885142148,
+        "control_ms": 0.890284005436115,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.950297006056644,
+        "control_ms": 0.9497979917796329,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 1.0060509957838804,
+        "control_ms": 0.9925800113705918,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.8206820057239383,
+        "control_ms": 0.9688290010672063,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 1.1103249998996034,
+        "control_ms": 0.9273150062654167,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7209139876067638,
+        "control_ms": 0.969596003415063,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 1.099815999623388,
+        "control_ms": 1.0484159865882248,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 1.3586020068032667,
+        "control_ms": 1.1799229978350922,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.8496779919369146,
+        "control_ms": 0.872129006893374,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.8143240120261908,
+        "control_ms": 0.8176739938789979,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7784100016579032,
+        "control_ms": 0.8329130068887025,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 1.1438959918450564,
+        "control_ms": 0.8185930055333301,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.710517997504212,
+        "control_ms": 0.7965959957800806,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6141119956737384,
+        "control_ms": 0.7293249946087599,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6426269974326715,
+        "control_ms": 0.7701579888816923,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6677019991911948,
+        "control_ms": 0.7861920021241531,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5718259926652536,
+        "control_ms": 0.7537269993918017,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.49117699381895363,
+        "control_ms": 0.7233630021801218,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6008089985698462,
+        "control_ms": 0.6987859960645437,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.4527319979388267,
+        "control_ms": 0.6761109980288893,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7070610008668154,
+        "control_ms": 0.7629180036019534,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6130550027592108,
+        "control_ms": 0.7745939947199076,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.49946599756367505,
+        "control_ms": 0.7471989956684411,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6514089909614995,
+        "control_ms": 0.8231969986809418,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5136929976288229,
+        "control_ms": 0.7178249943535775,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6250680016819388,
+        "control_ms": 0.7849670073483139,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6795710069127381,
+        "control_ms": 0.7660330011276528,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5137669941177592,
+        "control_ms": 0.7830200047465041,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.46031900274101645,
+        "control_ms": 0.6643500091740862,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5513340001925826,
+        "control_ms": 0.7297010015463457,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7861750054871663,
+        "control_ms": 0.9343099955003709,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6946229987079278,
+        "control_ms": 0.7669409969821572,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5701819900423288,
+        "control_ms": 0.7509610004490241,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6224370008567348,
+        "control_ms": 0.6953499978408217,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.710106993210502,
+        "control_ms": 0.7954620086820796,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.693149006110616,
+        "control_ms": 0.7910950080258772,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.4745740006910637,
+        "control_ms": 0.7063610100885853,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6820139969931915,
+        "control_ms": 0.7973860047059134,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5945610027993098,
+        "control_ms": 0.8800680079730228,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6353940116241574,
+        "control_ms": 0.7829280075384304,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7277589902514592,
+        "control_ms": 0.758406997192651,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5883460107725114,
+        "control_ms": 0.6874319951748475,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5712210113415495,
+        "control_ms": 0.8833290048642084,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7806959911249578,
+        "control_ms": 0.9554930002195761,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6725760031258687,
+        "control_ms": 0.8093810029095039,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6436839903471991,
+        "control_ms": 0.7418430031975731,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.4898160113953054,
+        "control_ms": 0.6910980009706691,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5690399993909523,
+        "control_ms": 0.6869939970783889,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.657465003314428,
+        "control_ms": 0.7611019973410293,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6299069937085733,
+        "control_ms": 0.7189550087787211,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5306539969751611,
+        "control_ms": 0.7120319933164865,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5823610117658973,
+        "control_ms": 0.7284650055225939,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7441889902111143,
+        "control_ms": 0.9297829965362325,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5603350000455976,
+        "control_ms": 0.7456379971699789,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.6902439927216619,
+        "control_ms": 0.7712249935138971,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.538792010047473,
+        "control_ms": 0.8722500060684979,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 188,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5372779996832833,
+        "control_ms": 0.9079449955606833,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 187,
+          "running": 1,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5887500010430813,
+        "control_ms": 0.7619099924340844,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 187,
+          "running": 1,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.685224003973417,
+        "control_ms": 0.799355999333784,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 187,
+          "running": 1,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.7883030048105866,
+        "control_ms": 0.8514749933965504,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 187,
+          "running": 1,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.8039139938773587,
+        "control_ms": 0.8787959959590808,
+        "indexed_chunks": 4,
+        "jobs": {
+          "queued": 187,
+          "running": 1,
+          "succeeded": 4
+        }
+      },
+      {
+        "read_ms": 0.5432519974419847,
+        "control_ms": 0.7345810008700937,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6746209983248264,
+        "control_ms": 0.7852390117477626,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.57991300127469,
+        "control_ms": 0.816866013337858,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.41674700332805514,
+        "control_ms": 0.8555670065106824,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.5359729984775186,
+        "control_ms": 0.750018996768631,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7051269931253046,
+        "control_ms": 0.8153219969244674,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6760770047549158,
+        "control_ms": 0.8759989868849516,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6386360037140548,
+        "control_ms": 0.7865840016165748,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6883340101921931,
+        "control_ms": 0.7506410038331524,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6114150019129738,
+        "control_ms": 0.7367620128206909,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.5959529953543097,
+        "control_ms": 0.760944007197395,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.5772739968961105,
+        "control_ms": 0.775270993472077,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.728978993720375,
+        "control_ms": 0.8091409981716424,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7440449990099296,
+        "control_ms": 0.819381995825097,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.47827299567870796,
+        "control_ms": 0.6841309950686991,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6968950037844479,
+        "control_ms": 0.8305950032081455,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.5411880119936541,
+        "control_ms": 0.7241129933390766,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.4069499991601333,
+        "control_ms": 0.8068960014497861,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.5345509998733178,
+        "control_ms": 0.680818993714638,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.5711879930458963,
+        "control_ms": 0.7662840071134269,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7326650083996356,
+        "control_ms": 0.8346180111402646,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6018519925419241,
+        "control_ms": 0.7830130052752793,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6433689995901659,
+        "control_ms": 0.7333940011449158,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.649768000585027,
+        "control_ms": 0.7884530059527606,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.5360639916034415,
+        "control_ms": 0.7424469949910417,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6867390038678423,
+        "control_ms": 0.7767249917378649,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6439110002247617,
+        "control_ms": 0.9026199986692518,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 1.1716379958670586,
+        "control_ms": 0.8475159993395209,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6032459932612255,
+        "control_ms": 0.7332390086958185,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7303479942493141,
+        "control_ms": 0.8142110018525273,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7815249991836026,
+        "control_ms": 0.9126299992203712,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.5394170002546161,
+        "control_ms": 0.8703409985173494,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.780357004259713,
+        "control_ms": 0.8180290024029091,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.8059310057433322,
+        "control_ms": 0.7955670007504523,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7685269956709817,
+        "control_ms": 0.793751998571679,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.8022010006243363,
+        "control_ms": 0.7992640021257102,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6686779961455613,
+        "control_ms": 0.7335109985433519,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7245099986903369,
+        "control_ms": 0.8016520005185157,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 1.3517660117940977,
+        "control_ms": 0.9701670060167089,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7403549971058965,
+        "control_ms": 0.7937170012155548,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7448940014000982,
+        "control_ms": 0.8237529982579872,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.73260698991362,
+        "control_ms": 0.7843999919714406,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6486280035460368,
+        "control_ms": 0.9437440021429211,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7526449917349964,
+        "control_ms": 0.809482007753104,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7369489903794602,
+        "control_ms": 0.7665720040677115,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.899780003237538,
+        "control_ms": 0.8111919887596741,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.5588029889622703,
+        "control_ms": 0.7189570023911074,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.8320199995068833,
+        "control_ms": 0.784150994149968,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7945700053824112,
+        "control_ms": 0.8563089941162616,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.9079019946511835,
+        "control_ms": 0.8296760061057284,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.4600910033332184,
+        "control_ms": 0.6992639973759651,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7505550020141527,
+        "control_ms": 0.7337550050579011,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7179690001066774,
+        "control_ms": 0.8005420095287263,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.47621800331398845,
+        "control_ms": 0.9035469993250445,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.6962869956623763,
+        "control_ms": 0.7521679945057258,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7052209984976798,
+        "control_ms": 0.7540209917351604,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.7985330012161285,
+        "control_ms": 0.8070780022535473,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.5458619998535141,
+        "control_ms": 0.7159930100897327,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.713677000021562,
+        "control_ms": 0.7623900019098073,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      },
+      {
+        "read_ms": 0.704929989296943,
+        "control_ms": 0.8051619952311739,
+        "indexed_chunks": 5,
+        "jobs": {
+          "queued": 187,
+          "succeeded": 5
+        }
+      }
+    ]
+  }
+}

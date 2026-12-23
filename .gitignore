@@ -1,0 +1,12 @@
+/target/
+/.cache/
+/desktop/node_modules/
+/desktop/dist/
+/desktop/src-tauri/binaries/
+/scripts/__pycache__/
+
+# Generated Python bytecode (including copied diagnostic workspaces).
+__pycache__/
+*.py[cod]
+/.venv/
+/.ruff_cache/

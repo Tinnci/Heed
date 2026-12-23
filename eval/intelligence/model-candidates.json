@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-10-11",
+  "qualification": "integration smoke candidate only; email summary quality not established",
+  "engine": {
+    "repository": "https://github.com/ggml-org/llama.cpp",
+    "revision": "23b0202a189c44a54625aadcb37a946dd1d6278d",
+    "license": "MIT",
+    "binary": "llama-completion",
+    "integrity": "explicit trusted local build copied and SHA-256 bound in local manifest; no vendor signature claim",
+    "documentation": "https://github.com/ggml-org/llama.cpp/blob/23b0202a189c44a54625aadcb37a946dd1d6278d/tools/completion/README.md"
+  },
+  "models": [{
+    "repository": "Qwen/Qwen3-0.6B-GGUF",
+    "revision": "23749fefcc72300e3a2ad315e1317431b06b590a",
+    "file": "Qwen3-0.6B-Q8_0.gguf",
+    "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+    "bytes": 639446688,
+    "license": "Apache-2.0",
+    "source": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf",
+    "metadata_source": "https://huggingface.co/api/models/Qwen/Qwen3-0.6B-GGUF?blobs=true",
+    "template": "qwen3-chatml-no-think-v1"
+  }],
+  "runtime": {
+    "platform": "Linux only; bubblewrap user/mount/network/PID namespaces required and fail closed",
+    "filesystem": "read-only verified engine/model and system library trees; private proc/dev/tmp; no profile mount",
+    "network": "isolated network namespace",
+    "credentials": "environment cleared; no inherited provider credentials",
+    "limits": "4096 context,512 output tokens,2 threads,120 second overall deadline,64 KiB stdout,16 KiB stderr,3 GiB address-space",
+    "remaining": ["Native packaging", "model output entailment and multilingual quality evaluation", "model asset/build authenticity independent of local configuration", "cgroup RSS/thermal budgets"]
+  }
+}

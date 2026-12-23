@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Exact CSS viewport fixture</title>
+<style>body { margin: 0; } iframe { display: block; border: 0; }</style>
+<iframe title="Production page with synthetic RPC"></iframe>
+<script type="module">
+  // MiniBrowser's native toolbar enforces a minimum width. A same-origin frame
+  // gives DOM layout tests an exact CSS viewport without scaling product text.
+  // Native page zoom and OS input remain separate packaged-GUI tests.
+  const width = Number(new URLSearchParams(location.search).get('narrow'));
+  if (![360, 719, 720, 721, 1100].includes(width)) throw new Error('Unknown viewport');
+  const frame = document.querySelector('iframe');
+  frame.style.width = `${width}px`;
+  frame.style.height = `${width === 360 ? 250 : 760}px`;
+  frame.src = `./?${new URLSearchParams(location.search)}`;
+</script>
+</html>

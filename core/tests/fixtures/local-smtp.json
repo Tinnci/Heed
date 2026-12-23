@@ -1,0 +1,6 @@
+{
+  "account_id": "greenmail-local",
+  "host": "127.0.0.1",
+  "port": 3025,
+  "transport": "local_plaintext"
+}

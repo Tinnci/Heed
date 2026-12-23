@@ -1,0 +1,255 @@
+@import "./component-base.css";
+
+.reader-pane {
+  position: relative;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--background);
+  color: var(--foreground);
+}
+.reader-pane .reader-empty {
+  display: grid;
+  place-content: center;
+  min-height: 100%;
+  padding: 20px;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+.reader-pane .empty-symbol {
+  font-size: 38px;
+}
+.reader-pane .reader-empty h2 {
+  margin: 12px 0 0;
+  font-size: var(--heed-font-title);
+}
+.reader-pane .reader-empty p {
+  font-size: var(--heed-font-control);
+  line-height: 1.6;
+}
+.reader-pane .reader {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+}
+.reader-pane .reader-header {
+  position: relative;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.reader-pane .reader-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.reader-pane .reader-tools button {
+  flex-shrink: 0;
+}
+.reader-pane .reader-header h2 {
+  margin: 0 0 8px;
+  font-size: var(--heed-font-title);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.reader-pane .reader-sender {
+  margin: 0 0 4px;
+  font-size: var(--heed-font-control);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reader-pane .reader-header time {
+  color: var(--muted-foreground);
+  font-size: var(--heed-font-meta);
+}
+.reader-pane .reader-details summary {
+  cursor: pointer;
+  font-size: var(--heed-font-control);
+  padding: 6px 2px;
+  color: var(--muted-foreground);
+}
+.reader-pane .reader-details-panel {
+  position: absolute;
+  z-index: 4;
+  top: 36px;
+  right: 0;
+  width: 100%;
+  max-height: min(360px, calc(100vh - 220px));
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--heed-radius-panel);
+  box-shadow: 0 8px 28px var(--shadow-ink);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font-size: var(--heed-font-control);
+  line-height: 1.6;
+}
+.reader-pane .reader-details-panel dl {
+  margin: 0;
+}
+.reader-pane .reader-details-panel dt {
+  color: var(--muted-foreground);
+}
+.reader-pane .reader-details-panel dd {
+  margin: 4px 0 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.reader-pane .reader-details-panel dd:last-child {
+  margin-bottom: 0;
+}
+.reader-pane .operation-state {
+  margin: 12px 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--heed-font-meta);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.reader-pane .reader-body {
+  max-width: 72ch;
+  margin-top: var(--heed-space-4);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  font-size: var(--heed-font-body);
+  color: var(--foreground);
+}
+.reader-pane .reader-body:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+.reader-pane summary:focus-visible,
+.reader-pane .reader-details-panel:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+@media (max-width: 840px) {
+  .reader-pane .reader {
+    padding: 16px 20px 40px;
+  }
+}
+@media (max-width: 719px) {
+  .reader-pane .reader-details-panel {
+    max-height: min(360px, calc(100vh - 100px));
+  }
+}
+.reader-pane .reader-continuation {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.reader-pane .reader-continuation p {
+  color: var(--muted-foreground);
+  font-size: var(--heed-font-control);
+}
+.reader-pane .reader-evidence-option {
+  display: flex;
+  align-items: center;
+  gap: var(--heed-space-2);
+  padding-block: var(--heed-space-1);
+  font-size: var(--heed-font-control);
+  color: var(--foreground);
+}
+.reader-pane .reader-source-text {
+  margin-block: var(--heed-space-2);
+  padding: var(--heed-space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--heed-radius-control);
+  background: var(--muted);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--heed-font-control);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reader-pane .reader-draft-panel {
+  margin-block-start: var(--heed-space-5);
+  padding-block-start: var(--heed-space-4);
+  border-top: 1px solid var(--border);
+}
+.reader-pane .reader-draft-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--heed-space-2);
+}
+.reader-pane .reader-draft-header h3 {
+  margin: 0;
+  font-size: var(--heed-font-control);
+  font-weight: 600;
+}
+.reader-pane .reader-draft-form {
+  display: grid;
+  gap: var(--heed-space-3);
+  margin-block-start: var(--heed-space-3);
+}
+.reader-pane .reader-draft-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--heed-space-2);
+}
+.reader-pane .reader-draft-form label {
+  display: grid;
+  gap: var(--heed-space-1);
+  color: var(--muted-foreground);
+  font-size: var(--heed-font-meta);
+  font-weight: 600;
+}
+.reader-pane .reader-draft-note,
+.reader-pane .reader-draft-status {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--heed-font-meta);
+  line-height: 1.5;
+}
+.reader-pane .reader-draft-textarea {
+  width: 100%;
+  min-height: 112px;
+  padding: var(--heed-space-2) var(--heed-space-3);
+  border: 1px solid var(--input);
+  border-radius: var(--heed-radius-control);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--heed-font-control);
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+.reader-pane .reader-draft-textarea:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+.reader-pane .reader-draft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--heed-space-2);
+}
+.reader-pane .reader-draft-receipt {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--heed-space-1) var(--heed-space-3);
+  margin: 0;
+  padding: var(--heed-space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--heed-radius-control);
+  background: var(--muted);
+  font-size: var(--heed-font-meta);
+}
+.reader-pane .reader-draft-receipt dt {
+  color: var(--muted-foreground);
+}
+.reader-pane .reader-draft-receipt dd {
+  margin: 0;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,319 @@
+{
+  "description": "Shared CLI/desktop envelope and recovery-field acceptance corpus. Synthetic values only.",
+  "id": 7,
+  "cases": [
+    {
+      "name": "success-null",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": null
+      },
+      "expected": "result",
+      "result": null
+    },
+    {
+      "name": "success-receipt",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "status": "outcome_unknown"
+        }
+      },
+      "expected": "result",
+      "result": {
+        "status": "outcome_unknown"
+      }
+    },
+    {
+      "name": "legacy-error",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": -32602,
+          "message": "invalid params"
+        }
+      },
+      "expected": "application",
+      "code": "CORE_ERROR",
+      "retryable": false
+    },
+    {
+      "name": "typed-error",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": -32602,
+          "message": "different intent",
+          "data": {
+            "code": "IDEMPOTENCY_CONFLICT",
+            "retryable": false,
+            "suggested_action": "Read receipt."
+          }
+        }
+      },
+      "expected": "application",
+      "code": "IDEMPOTENCY_CONFLICT",
+      "retryable": false
+    },
+    {
+      "name": "null",
+      "reply": null,
+      "expected": "protocol"
+    },
+    {
+      "name": "array",
+      "reply": [],
+      "expected": "protocol"
+    },
+    {
+      "name": "string",
+      "reply": "bad",
+      "expected": "protocol"
+    },
+    {
+      "name": "missing-version",
+      "reply": {
+        "id": 7,
+        "result": null
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "wrong-version",
+      "reply": {
+        "jsonrpc": "1.0",
+        "id": 7,
+        "result": null
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "wrong-id",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": null
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "string-id",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": "7",
+        "result": null
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "bool-id",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": true,
+        "result": null
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "float-id",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7.0,
+        "result": null
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "missing-payload",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "both-payloads",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": null,
+        "error": null
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "null-error",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": null
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "array-error",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": []
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "missing-code",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "message": "bad"
+        }
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "fractional-code",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": 1.5,
+          "message": "bad"
+        }
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "bool-code",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": true,
+          "message": "bad"
+        }
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "non-string-message",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": -1,
+          "message": false
+        }
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "null-data",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": -1,
+          "message": "bad",
+          "data": null
+        }
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "array-data",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": -1,
+          "message": "bad",
+          "data": []
+        }
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "missing-retry",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": -1,
+          "message": "bad",
+          "data": {
+            "code": "X",
+            "suggested_action": "read"
+          }
+        }
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "string-retry",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": -1,
+          "message": "bad",
+          "data": {
+            "code": "X",
+            "retryable": "true",
+            "suggested_action": "read"
+          }
+        }
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "empty-code",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": -1,
+          "message": "bad",
+          "data": {
+            "code": "",
+            "retryable": false,
+            "suggested_action": "read"
+          }
+        }
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "non-string-action",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": -1,
+          "message": "bad",
+          "data": {
+            "code": "X",
+            "retryable": false,
+            "suggested_action": false
+          }
+        }
+      },
+      "expected": "protocol"
+    },
+    {
+      "name": "out-of-range-error-code",
+      "reply": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": 9223372036854775808,
+          "message": "bad"
+        }
+      },
+      "expected": "protocol"
+    }
+  ]
+}

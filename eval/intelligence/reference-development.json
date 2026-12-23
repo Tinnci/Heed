@@ -1,0 +1,2387 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "remote_operations": false,
+  "corpus_sha256": "c0f076b940847c2960403b1861ad11f7bdd909d27c27a972228063e521a48899",
+  "queries_sha256": "f3fd50d993df5699b8e4b9b5904535a9fd5e8bbd89e22237eb47d7f8f5e53007",
+  "core_sha256": "051c51b68032ca7612e5154b9bf10149cb0ade48ee82a76647b2688599777500",
+  "aggregation": "deduplicate chunks by mailbox entry, retain first rank; grades frozen in queries.json",
+  "cutoffs": [
+    1,
+    3,
+    10
+  ],
+  "modes": {
+    "lexical": {
+      "queries": [
+        {
+          "id": "q-000",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 62.632,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-001",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-001": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 59.569,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-002",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-002": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 49.528,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-003",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-003": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 66.014,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-004",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-004": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.733,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-005",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 44.769,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-006",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-006": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 37.899,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-007",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-007": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 37.887,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-008",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-008": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 39.806,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-009",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-009": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.423,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-010",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 52.17,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-011",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-011": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 74.48,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-012",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-012": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.22,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-013",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-013": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.917,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-014",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-014": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 37.256,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-015",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 39.353,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-016",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-016": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 89.942,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-017",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-017": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.74,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-018",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-018": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 37.179,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-019",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-019": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 37.534,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-020",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 37.364,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-021",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-021": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.487,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-022",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-022": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.981,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-023",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-023": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.975,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-024",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-024": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.094,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-025",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 35.947,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-026",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-026": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.431,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-027",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-027": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.067,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-028",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-028": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 37.624,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-029",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-029": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.196,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-030",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 35.7,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-031",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-031": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 37.566,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-032",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-032": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.013,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-033",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-033": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 41.315,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-034",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-034": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 42.781,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-035",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 35.263,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-036",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-036": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.087,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-037",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-037": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.517,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-038",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-038": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 34.248,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-039",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-039": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.393,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-040",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 35.695,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-041",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-041": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.836,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-042",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-042": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 34.581,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-043",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-043": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.21,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-044",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-044": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.273,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-045",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 40.591,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-046",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-046": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 45.76,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-047",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-047": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 52.921,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-048",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-048": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.966,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-049",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-049": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.399,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-050",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 36.228,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-051",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-051": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.701,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-052",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-052": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.013,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-053",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-053": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.608,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-054",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-054": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.689,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-055",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 35.986,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-056",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-056": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.519,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-057",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-057": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.518,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-058",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-058": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.851,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-059",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-059": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.737,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-060",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 35.98,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-061",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-061": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 34.743,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-062",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-062": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 34.817,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-063",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-063": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.858,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-064",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-064": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.067,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-065",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 35.834,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-066",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-066": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.923,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-067",
+          "category": "cross_language",
+          "ranked": [],
+          "expected": {
+            "mail-067": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.329,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-068",
+          "category": "body",
+          "ranked": [],
+          "expected": {
+            "mail-068": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.52,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-069",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-069": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 36.757,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        },
+        {
+          "id": "q-070",
+          "category": "unanswerable",
+          "ranked": [],
+          "expected": {},
+          "chunk_count": 0,
+          "latency_ms": 36.482,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "3": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            },
+            "10": {
+              "recall": null,
+              "mrr": null,
+              "ndcg": null,
+              "false_positive": false
+            }
+          }
+        },
+        {
+          "id": "q-071",
+          "category": "attachment",
+          "ranked": [],
+          "expected": {
+            "mail-071": 3
+          },
+          "chunk_count": 0,
+          "latency_ms": 35.762,
+          "output_bytes": 554,
+          "metrics": {
+            "1": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "3": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            },
+            "10": {
+              "recall": 0.0,
+              "mrr": 0,
+              "ndcg": 0.0,
+              "false_positive": null
+            }
+          }
+        }
+      ],
+      "aggregate": {
+        "all": {
+          "1": {
+            "recall": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "false_positive": 0.0
+          },
+          "3": {
+            "recall": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "false_positive": 0.0
+          },
+          "10": {
+            "recall": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "false_positive": 0.0
+          }
+        },
+        "attachment": {
+          "1": {
+            "recall": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "false_positive": null
+          },
+          "3": {
+            "recall": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "false_positive": null
+          },
+          "10": {
+            "recall": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "false_positive": null
+          }
+        },
+        "body": {
+          "1": {
+            "recall": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "false_positive": null
+          },
+          "3": {
+            "recall": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "false_positive": null
+          },
+          "10": {
+            "recall": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "false_positive": null
+          }
+        },
+        "cross_language": {
+          "1": {
+            "recall": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "false_positive": null
+          },
+          "3": {
+            "recall": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "false_positive": null
+          },
+          "10": {
+            "recall": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "false_positive": null
+          }
+        },
+        "unanswerable": {
+          "1": {
+            "recall": null,
+            "mrr": null,
+            "ndcg": null,
+            "false_positive": 0.0
+          },
+          "3": {
+            "recall": null,
+            "mrr": null,
+            "ndcg": null,
+            "false_positive": 0.0
+          },
+          "10": {
+            "recall": null,
+            "mrr": null,
+            "ndcg": null,
+            "false_positive": 0.0
+          }
+        }
+      },
+      "latency_summary_ms": {
+        "median": 36.077,
+        "p95": 62.632,
+        "max": 89.942
+      }
+    }
+  },
+  "verified": true,
+  "intelligence_baseline": {
+    "harness_probe": {
+      "verified": true,
+      "excluded_from_quality_metrics": true
+    },
+    "identity": "heed-intelligence-synthetic-v1",
+    "frozen_manifest_sha256": "faa918ff028042417a1282142160064160206601489e6c6ca2df34432fc89db9",
+    "dataset_hashes": {
+      "corpus.json": "28991e78bcdaee8a256cd4ac280dca1a1a6c78da633c7b7fdd655eb1efc70baf",
+      "queries.json": "b3153783226827357c470f23ddc18ca79008e4f0efebd8895c2607d64fde511b",
+      "summaries.json": "b52b479b39bc281b07d58bc1f82ba2e74c86f25ded0645719e3e4ff37c254420"
+    },
+    "full_counts": {
+      "messages": 120,
+      "documents": 240,
+      "queries": 120,
+      "summary_cases": 100,
+      "source_families": 40,
+      "english_query_non_english_source_cases": 16
+    },
+    "split": "development",
+    "measured_messages": 72,
+    "measured_queries": 72,
+    "host": {
+      "platform": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+      "cpu": "Intel(R) Core(TM) i5-14600K",
+      "logical_cpus": 12,
+      "memory": "24612320 kB",
+      "python": "3.13.5",
+      "isolation": "Shared development host; no exclusive CPU/memory reservation"
+    },
+    "wall_seconds": 4.0225066610000795,
+    "resource_measurement": {
+      "max_child_rss": 124496,
+      "rss_unit": "KiB on Linux; bytes on macOS",
+      "user_cpu_seconds": 2.8623149999999997,
+      "system_cpu_seconds": 1.5240719999999999
+    },
+    "limits": {
+      "harness_wall_seconds": 900,
+      "individual_cli_timeout_seconds": 90
+    },
+    "measurement_scope": "Resource child maximum includes the preceding harness probe; CLI wall latency includes Python/core startup and IPC; getrusage maximum child RSS is not aggregate concurrent memory and does not reliably account for detached shared-owner/inference workers. Synthetic small corpus on this host; no production SLO asserted.",
+    "remaining_gates": [
+      "Real offline semantic/hybrid comparison and model lifecycle measurements.",
+      "Generated-summary inference, two-reviewer claim/abstention evaluation and disagreement counts.",
+      "Cached read/queue/control responsiveness during concurrent backfill.",
+      "Large corpus, native Windows/macOS, packaged and battery/thermal qualification."
+    ],
+    "limitations": [
+      "Synthetic repeated scenario patterns are not representative of real inboxes.",
+      "Source-family separation prevents direct family leakage, not shared-template leakage.",
+      "Coverage fault cases specify summary expectations; they do not qualify parser failure handling.",
+      "Locked evaluation must not be used to choose models or thresholds.",
+      "The nominal cross_language category contains 24 English paraphrases: 16 non-English source cases and 8 English controls. Report the actual language count separately."
+    ]
+  }
+}

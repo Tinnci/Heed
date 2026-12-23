@@ -1,0 +1,2333 @@
+{
+  "version": 1,
+  "queries": [
+    {
+      "id": "q-000",
+      "source_family": "family-00",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R00-0 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-001",
+      "source_family": "family-00",
+      "split": "development",
+      "category": "attachment",
+      "query": "What is the materials budget for R00-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-001": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-001",
+          "part": "attachment:0",
+          "text": "The materials budget is 7200 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-002",
+      "source_family": "family-00",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R00-2 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-002": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-002",
+          "part": "attachment:0",
+          "text": "The materials budget is 7200 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-003",
+      "source_family": "family-01",
+      "split": "development",
+      "category": "body",
+      "query": "设计评审安排在哪一天 R01-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-003": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-003",
+          "part": "body",
+          "text": "设计评审定于星期三。"
+        }
+      ]
+    },
+    {
+      "id": "q-004",
+      "source_family": "family-01",
+      "split": "development",
+      "category": "attachment",
+      "query": "测试预算是多少 R01-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-004": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-004",
+          "part": "attachment:0",
+          "text": "附件确认测试预算为8300元。"
+        }
+      ]
+    },
+    {
+      "id": "q-005",
+      "source_family": "family-01",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R01-2 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-006",
+      "source_family": "family-02",
+      "split": "development",
+      "category": "attachment",
+      "query": "Cuál es el presupuesto de materiales de R02-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-006": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-006",
+          "part": "attachment:0",
+          "text": "El presupuesto de materiales es de 9100 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-007",
+      "source_family": "family-02",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R02-1 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-007": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-007",
+          "part": "attachment:0",
+          "text": "El presupuesto de materiales es de 9100 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-008",
+      "source_family": "family-02",
+      "split": "development",
+      "category": "body",
+      "query": "Cuándo será la revisión del diseño de R02-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-008": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-008",
+          "part": "body",
+          "text": "La revisión del diseño será el jueves."
+        }
+      ]
+    },
+    {
+      "id": "q-009",
+      "source_family": "family-03",
+      "split": "development",
+      "category": "attachment",
+      "query": "Quel est le budget des matériaux de R03-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-009": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-009",
+          "part": "attachment:0",
+          "text": "Le budget des matériaux est de 6400 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-010",
+      "source_family": "family-03",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R03-1 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-011",
+      "source_family": "family-03",
+      "split": "development",
+      "category": "attachment",
+      "query": "Quel est le budget des matériaux de R03-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-011": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-011",
+          "part": "attachment:0",
+          "text": "Le budget des matériaux est de 6400 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-012",
+      "source_family": "family-04",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R04-0 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-012": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-012",
+          "part": "attachment:0",
+          "text": "Das Materialbudget beträgt 5600 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-013",
+      "source_family": "family-04",
+      "split": "development",
+      "category": "body",
+      "query": "Wann findet die Entwurfsprüfung für statt R04-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-013": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-013",
+          "part": "body",
+          "text": "Die Entwurfsprüfung findet am Montag statt."
+        }
+      ]
+    },
+    {
+      "id": "q-014",
+      "source_family": "family-04",
+      "split": "development",
+      "category": "attachment",
+      "query": "Wie hoch ist das Materialbudget für R04-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-014": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-014",
+          "part": "attachment:0",
+          "text": "Das Materialbudget beträgt 5600 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-015",
+      "source_family": "family-05",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R05-0 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-016",
+      "source_family": "family-05",
+      "split": "development",
+      "category": "attachment",
+      "query": "How long is the rollback window for R05-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-016": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-016",
+          "part": "attachment:0",
+          "text": "The rollback window is forty minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-017",
+      "source_family": "family-05",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R05-2 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-017": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-017",
+          "part": "attachment:0",
+          "text": "The rollback window is forty minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-018",
+      "source_family": "family-06",
+      "split": "development",
+      "category": "body",
+      "query": "迁移演练安排在哪一天 R06-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-018": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-018",
+          "part": "body",
+          "text": "迁移演练定在星期五。"
+        }
+      ]
+    },
+    {
+      "id": "q-019",
+      "source_family": "family-06",
+      "split": "development",
+      "category": "attachment",
+      "query": "回滚窗口有多长 R06-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-019": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-019",
+          "part": "attachment:0",
+          "text": "回滚窗口为四十五分钟。"
+        }
+      ]
+    },
+    {
+      "id": "q-020",
+      "source_family": "family-06",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R06-2 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-021",
+      "source_family": "family-07",
+      "split": "development",
+      "category": "attachment",
+      "query": "Cuánto dura la ventana de reversión de R07-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-021": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-021",
+          "part": "attachment:0",
+          "text": "La ventana de reversión es de treinta minutos."
+        }
+      ]
+    },
+    {
+      "id": "q-022",
+      "source_family": "family-07",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R07-1 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-022": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-022",
+          "part": "attachment:0",
+          "text": "La ventana de reversión es de treinta minutos."
+        }
+      ]
+    },
+    {
+      "id": "q-023",
+      "source_family": "family-07",
+      "split": "development",
+      "category": "body",
+      "query": "Cuándo será el ensayo de migración de R07-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-023": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-023",
+          "part": "body",
+          "text": "El ensayo de migración será el lunes."
+        }
+      ]
+    },
+    {
+      "id": "q-024",
+      "source_family": "family-08",
+      "split": "development",
+      "category": "attachment",
+      "query": "Quelle est la durée du retour arrière de R08-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-024": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-024",
+          "part": "attachment:0",
+          "text": "La fenêtre de retour arrière est de vingt minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-025",
+      "source_family": "family-08",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R08-1 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-026",
+      "source_family": "family-08",
+      "split": "development",
+      "category": "attachment",
+      "query": "Quelle est la durée du retour arrière de R08-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-026": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-026",
+          "part": "attachment:0",
+          "text": "La fenêtre de retour arrière est de vingt minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-027",
+      "source_family": "family-09",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R09-0 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-027": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-027",
+          "part": "attachment:0",
+          "text": "Das Rücksetzfenster beträgt fünfzig Minuten."
+        }
+      ]
+    },
+    {
+      "id": "q-028",
+      "source_family": "family-09",
+      "split": "development",
+      "category": "body",
+      "query": "Wann ist die Migrationsprobe für R09-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-028": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-028",
+          "part": "body",
+          "text": "Die Migrationsprobe ist am Donnerstag."
+        }
+      ]
+    },
+    {
+      "id": "q-029",
+      "source_family": "family-09",
+      "split": "development",
+      "category": "attachment",
+      "query": "Wie lange ist das Rücksetzfenster für R09-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-029": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-029",
+          "part": "attachment:0",
+          "text": "Das Rücksetzfenster beträgt fünfzig Minuten."
+        }
+      ]
+    },
+    {
+      "id": "q-030",
+      "source_family": "family-10",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R10-0 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-031",
+      "source_family": "family-10",
+      "split": "development",
+      "category": "attachment",
+      "query": "What is the materials budget for R10-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-031": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-031",
+          "part": "attachment:0",
+          "text": "The materials budget is 7200 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-032",
+      "source_family": "family-10",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R10-2 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-032": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-032",
+          "part": "attachment:0",
+          "text": "The materials budget is 7200 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-033",
+      "source_family": "family-11",
+      "split": "development",
+      "category": "body",
+      "query": "设计评审安排在哪一天 R11-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-033": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-033",
+          "part": "body",
+          "text": "设计评审定于星期三。"
+        }
+      ]
+    },
+    {
+      "id": "q-034",
+      "source_family": "family-11",
+      "split": "development",
+      "category": "attachment",
+      "query": "测试预算是多少 R11-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-034": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-034",
+          "part": "attachment:0",
+          "text": "附件确认测试预算为8300元。"
+        }
+      ]
+    },
+    {
+      "id": "q-035",
+      "source_family": "family-11",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R11-2 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-036",
+      "source_family": "family-12",
+      "split": "development",
+      "category": "attachment",
+      "query": "Cuál es el presupuesto de materiales de R12-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-036": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-036",
+          "part": "attachment:0",
+          "text": "El presupuesto de materiales es de 9100 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-037",
+      "source_family": "family-12",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R12-1 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-037": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-037",
+          "part": "attachment:0",
+          "text": "El presupuesto de materiales es de 9100 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-038",
+      "source_family": "family-12",
+      "split": "development",
+      "category": "body",
+      "query": "Cuándo será la revisión del diseño de R12-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-038": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-038",
+          "part": "body",
+          "text": "La revisión del diseño será el jueves."
+        }
+      ]
+    },
+    {
+      "id": "q-039",
+      "source_family": "family-13",
+      "split": "development",
+      "category": "attachment",
+      "query": "Quel est le budget des matériaux de R13-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-039": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-039",
+          "part": "attachment:0",
+          "text": "Le budget des matériaux est de 6400 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-040",
+      "source_family": "family-13",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R13-1 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-041",
+      "source_family": "family-13",
+      "split": "development",
+      "category": "attachment",
+      "query": "Quel est le budget des matériaux de R13-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-041": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-041",
+          "part": "attachment:0",
+          "text": "Le budget des matériaux est de 6400 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-042",
+      "source_family": "family-14",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R14-0 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-042": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-042",
+          "part": "attachment:0",
+          "text": "Das Materialbudget beträgt 5600 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-043",
+      "source_family": "family-14",
+      "split": "development",
+      "category": "body",
+      "query": "Wann findet die Entwurfsprüfung für statt R14-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-043": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-043",
+          "part": "body",
+          "text": "Die Entwurfsprüfung findet am Montag statt."
+        }
+      ]
+    },
+    {
+      "id": "q-044",
+      "source_family": "family-14",
+      "split": "development",
+      "category": "attachment",
+      "query": "Wie hoch ist das Materialbudget für R14-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-044": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-044",
+          "part": "attachment:0",
+          "text": "Das Materialbudget beträgt 5600 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-045",
+      "source_family": "family-15",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R15-0 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-046",
+      "source_family": "family-15",
+      "split": "development",
+      "category": "attachment",
+      "query": "How long is the rollback window for R15-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-046": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-046",
+          "part": "attachment:0",
+          "text": "The rollback window is forty minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-047",
+      "source_family": "family-15",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R15-2 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-047": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-047",
+          "part": "attachment:0",
+          "text": "The rollback window is forty minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-048",
+      "source_family": "family-16",
+      "split": "development",
+      "category": "body",
+      "query": "迁移演练安排在哪一天 R16-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-048": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-048",
+          "part": "body",
+          "text": "迁移演练定在星期五。"
+        }
+      ]
+    },
+    {
+      "id": "q-049",
+      "source_family": "family-16",
+      "split": "development",
+      "category": "attachment",
+      "query": "回滚窗口有多长 R16-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-049": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-049",
+          "part": "attachment:0",
+          "text": "回滚窗口为四十五分钟。"
+        }
+      ]
+    },
+    {
+      "id": "q-050",
+      "source_family": "family-16",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R16-2 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-051",
+      "source_family": "family-17",
+      "split": "development",
+      "category": "attachment",
+      "query": "Cuánto dura la ventana de reversión de R17-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-051": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-051",
+          "part": "attachment:0",
+          "text": "La ventana de reversión es de treinta minutos."
+        }
+      ]
+    },
+    {
+      "id": "q-052",
+      "source_family": "family-17",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R17-1 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-052": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-052",
+          "part": "attachment:0",
+          "text": "La ventana de reversión es de treinta minutos."
+        }
+      ]
+    },
+    {
+      "id": "q-053",
+      "source_family": "family-17",
+      "split": "development",
+      "category": "body",
+      "query": "Cuándo será el ensayo de migración de R17-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-053": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-053",
+          "part": "body",
+          "text": "El ensayo de migración será el lunes."
+        }
+      ]
+    },
+    {
+      "id": "q-054",
+      "source_family": "family-18",
+      "split": "development",
+      "category": "attachment",
+      "query": "Quelle est la durée du retour arrière de R18-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-054": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-054",
+          "part": "attachment:0",
+          "text": "La fenêtre de retour arrière est de vingt minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-055",
+      "source_family": "family-18",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R18-1 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-056",
+      "source_family": "family-18",
+      "split": "development",
+      "category": "attachment",
+      "query": "Quelle est la durée du retour arrière de R18-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-056": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-056",
+          "part": "attachment:0",
+          "text": "La fenêtre de retour arrière est de vingt minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-057",
+      "source_family": "family-19",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R19-0 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-057": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-057",
+          "part": "attachment:0",
+          "text": "Das Rücksetzfenster beträgt fünfzig Minuten."
+        }
+      ]
+    },
+    {
+      "id": "q-058",
+      "source_family": "family-19",
+      "split": "development",
+      "category": "body",
+      "query": "Wann ist die Migrationsprobe für R19-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-058": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-058",
+          "part": "body",
+          "text": "Die Migrationsprobe ist am Donnerstag."
+        }
+      ]
+    },
+    {
+      "id": "q-059",
+      "source_family": "family-19",
+      "split": "development",
+      "category": "attachment",
+      "query": "Wie lange ist das Rücksetzfenster für R19-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-059": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-059",
+          "part": "attachment:0",
+          "text": "Das Rücksetzfenster beträgt fünfzig Minuten."
+        }
+      ]
+    },
+    {
+      "id": "q-060",
+      "source_family": "family-20",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R20-0 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-061",
+      "source_family": "family-20",
+      "split": "development",
+      "category": "attachment",
+      "query": "What is the materials budget for R20-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-061": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-061",
+          "part": "attachment:0",
+          "text": "The materials budget is 7200 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-062",
+      "source_family": "family-20",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R20-2 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-062": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-062",
+          "part": "attachment:0",
+          "text": "The materials budget is 7200 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-063",
+      "source_family": "family-21",
+      "split": "development",
+      "category": "body",
+      "query": "设计评审安排在哪一天 R21-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-063": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-063",
+          "part": "body",
+          "text": "设计评审定于星期三。"
+        }
+      ]
+    },
+    {
+      "id": "q-064",
+      "source_family": "family-21",
+      "split": "development",
+      "category": "attachment",
+      "query": "测试预算是多少 R21-1?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-064": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-064",
+          "part": "attachment:0",
+          "text": "附件确认测试预算为8300元。"
+        }
+      ]
+    },
+    {
+      "id": "q-065",
+      "source_family": "family-21",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R21-2 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-066",
+      "source_family": "family-22",
+      "split": "development",
+      "category": "attachment",
+      "query": "Cuál es el presupuesto de materiales de R22-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-066": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-066",
+          "part": "attachment:0",
+          "text": "El presupuesto de materiales es de 9100 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-067",
+      "source_family": "family-22",
+      "split": "development",
+      "category": "cross_language",
+      "query": "R22-1 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-067": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-067",
+          "part": "attachment:0",
+          "text": "El presupuesto de materiales es de 9100 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-068",
+      "source_family": "family-22",
+      "split": "development",
+      "category": "body",
+      "query": "Cuándo será la revisión del diseño de R22-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-068": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-068",
+          "part": "body",
+          "text": "La revisión del diseño será el jueves."
+        }
+      ]
+    },
+    {
+      "id": "q-069",
+      "source_family": "family-23",
+      "split": "development",
+      "category": "attachment",
+      "query": "Quel est le budget des matériaux de R23-0?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-069": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-069",
+          "part": "attachment:0",
+          "text": "Le budget des matériaux est de 6400 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-070",
+      "source_family": "family-23",
+      "split": "development",
+      "category": "unanswerable",
+      "query": "R23-1 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-071",
+      "source_family": "family-23",
+      "split": "development",
+      "category": "attachment",
+      "query": "Quel est le budget des matériaux de R23-2?",
+      "filters": {
+        "account_id": "eval-development",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-071": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-071",
+          "part": "attachment:0",
+          "text": "Le budget des matériaux est de 6400 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-072",
+      "source_family": "family-24",
+      "split": "calibration",
+      "category": "cross_language",
+      "query": "R24-0 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-072": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-072",
+          "part": "attachment:0",
+          "text": "Das Materialbudget beträgt 5600 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-073",
+      "source_family": "family-24",
+      "split": "calibration",
+      "category": "body",
+      "query": "Wann findet die Entwurfsprüfung für statt R24-1?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-073": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-073",
+          "part": "body",
+          "text": "Die Entwurfsprüfung findet am Montag statt."
+        }
+      ]
+    },
+    {
+      "id": "q-074",
+      "source_family": "family-24",
+      "split": "calibration",
+      "category": "attachment",
+      "query": "Wie hoch ist das Materialbudget für R24-2?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-074": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-074",
+          "part": "attachment:0",
+          "text": "Das Materialbudget beträgt 5600 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-075",
+      "source_family": "family-25",
+      "split": "calibration",
+      "category": "unanswerable",
+      "query": "R25-0 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-076",
+      "source_family": "family-25",
+      "split": "calibration",
+      "category": "attachment",
+      "query": "How long is the rollback window for R25-1?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-076": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-076",
+          "part": "attachment:0",
+          "text": "The rollback window is forty minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-077",
+      "source_family": "family-25",
+      "split": "calibration",
+      "category": "cross_language",
+      "query": "R25-2 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-077": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-077",
+          "part": "attachment:0",
+          "text": "The rollback window is forty minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-078",
+      "source_family": "family-26",
+      "split": "calibration",
+      "category": "body",
+      "query": "迁移演练安排在哪一天 R26-0?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-078": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-078",
+          "part": "body",
+          "text": "迁移演练定在星期五。"
+        }
+      ]
+    },
+    {
+      "id": "q-079",
+      "source_family": "family-26",
+      "split": "calibration",
+      "category": "attachment",
+      "query": "回滚窗口有多长 R26-1?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-079": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-079",
+          "part": "attachment:0",
+          "text": "回滚窗口为四十五分钟。"
+        }
+      ]
+    },
+    {
+      "id": "q-080",
+      "source_family": "family-26",
+      "split": "calibration",
+      "category": "unanswerable",
+      "query": "R26-2 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-081",
+      "source_family": "family-27",
+      "split": "calibration",
+      "category": "attachment",
+      "query": "Cuánto dura la ventana de reversión de R27-0?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-081": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-081",
+          "part": "attachment:0",
+          "text": "La ventana de reversión es de treinta minutos."
+        }
+      ]
+    },
+    {
+      "id": "q-082",
+      "source_family": "family-27",
+      "split": "calibration",
+      "category": "cross_language",
+      "query": "R27-1 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-082": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-082",
+          "part": "attachment:0",
+          "text": "La ventana de reversión es de treinta minutos."
+        }
+      ]
+    },
+    {
+      "id": "q-083",
+      "source_family": "family-27",
+      "split": "calibration",
+      "category": "body",
+      "query": "Cuándo será el ensayo de migración de R27-2?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-083": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-083",
+          "part": "body",
+          "text": "El ensayo de migración será el lunes."
+        }
+      ]
+    },
+    {
+      "id": "q-084",
+      "source_family": "family-28",
+      "split": "calibration",
+      "category": "attachment",
+      "query": "Quelle est la durée du retour arrière de R28-0?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-084": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-084",
+          "part": "attachment:0",
+          "text": "La fenêtre de retour arrière est de vingt minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-085",
+      "source_family": "family-28",
+      "split": "calibration",
+      "category": "unanswerable",
+      "query": "R28-1 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-086",
+      "source_family": "family-28",
+      "split": "calibration",
+      "category": "attachment",
+      "query": "Quelle est la durée du retour arrière de R28-2?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-086": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-086",
+          "part": "attachment:0",
+          "text": "La fenêtre de retour arrière est de vingt minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-087",
+      "source_family": "family-29",
+      "split": "calibration",
+      "category": "cross_language",
+      "query": "R29-0 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-087": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-087",
+          "part": "attachment:0",
+          "text": "Das Rücksetzfenster beträgt fünfzig Minuten."
+        }
+      ]
+    },
+    {
+      "id": "q-088",
+      "source_family": "family-29",
+      "split": "calibration",
+      "category": "body",
+      "query": "Wann ist die Migrationsprobe für R29-1?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-088": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-088",
+          "part": "body",
+          "text": "Die Migrationsprobe ist am Donnerstag."
+        }
+      ]
+    },
+    {
+      "id": "q-089",
+      "source_family": "family-29",
+      "split": "calibration",
+      "category": "attachment",
+      "query": "Wie lange ist das Rücksetzfenster für R29-2?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-089": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-089",
+          "part": "attachment:0",
+          "text": "Das Rücksetzfenster beträgt fünfzig Minuten."
+        }
+      ]
+    },
+    {
+      "id": "q-090",
+      "source_family": "family-30",
+      "split": "calibration",
+      "category": "unanswerable",
+      "query": "R30-0 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-091",
+      "source_family": "family-30",
+      "split": "calibration",
+      "category": "attachment",
+      "query": "What is the materials budget for R30-1?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-091": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-091",
+          "part": "attachment:0",
+          "text": "The materials budget is 7200 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-092",
+      "source_family": "family-30",
+      "split": "calibration",
+      "category": "cross_language",
+      "query": "R30-2 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-092": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-092",
+          "part": "attachment:0",
+          "text": "The materials budget is 7200 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-093",
+      "source_family": "family-31",
+      "split": "calibration",
+      "category": "body",
+      "query": "设计评审安排在哪一天 R31-0?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-093": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-093",
+          "part": "body",
+          "text": "设计评审定于星期三。"
+        }
+      ]
+    },
+    {
+      "id": "q-094",
+      "source_family": "family-31",
+      "split": "calibration",
+      "category": "attachment",
+      "query": "测试预算是多少 R31-1?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-094": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-094",
+          "part": "attachment:0",
+          "text": "附件确认测试预算为8300元。"
+        }
+      ]
+    },
+    {
+      "id": "q-095",
+      "source_family": "family-31",
+      "split": "calibration",
+      "category": "unanswerable",
+      "query": "R31-2 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-calibration",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-096",
+      "source_family": "family-32",
+      "split": "locked",
+      "category": "attachment",
+      "query": "Cuál es el presupuesto de materiales de R32-0?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-096": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-096",
+          "part": "attachment:0",
+          "text": "El presupuesto de materiales es de 9100 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-097",
+      "source_family": "family-32",
+      "split": "locked",
+      "category": "cross_language",
+      "query": "R32-1 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-097": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-097",
+          "part": "attachment:0",
+          "text": "El presupuesto de materiales es de 9100 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-098",
+      "source_family": "family-32",
+      "split": "locked",
+      "category": "body",
+      "query": "Cuándo será la revisión del diseño de R32-2?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-098": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-098",
+          "part": "body",
+          "text": "La revisión del diseño será el jueves."
+        }
+      ]
+    },
+    {
+      "id": "q-099",
+      "source_family": "family-33",
+      "split": "locked",
+      "category": "attachment",
+      "query": "Quel est le budget des matériaux de R33-0?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-099": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-099",
+          "part": "attachment:0",
+          "text": "Le budget des matériaux est de 6400 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-100",
+      "source_family": "family-33",
+      "split": "locked",
+      "category": "unanswerable",
+      "query": "R33-1 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-101",
+      "source_family": "family-33",
+      "split": "locked",
+      "category": "attachment",
+      "query": "Quel est le budget des matériaux de R33-2?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-101": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-101",
+          "part": "attachment:0",
+          "text": "Le budget des matériaux est de 6400 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-102",
+      "source_family": "family-34",
+      "split": "locked",
+      "category": "cross_language",
+      "query": "R34-0 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-102": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-102",
+          "part": "attachment:0",
+          "text": "Das Materialbudget beträgt 5600 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-103",
+      "source_family": "family-34",
+      "split": "locked",
+      "category": "body",
+      "query": "Wann findet die Entwurfsprüfung für statt R34-1?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-103": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-103",
+          "part": "body",
+          "text": "Die Entwurfsprüfung findet am Montag statt."
+        }
+      ]
+    },
+    {
+      "id": "q-104",
+      "source_family": "family-34",
+      "split": "locked",
+      "category": "attachment",
+      "query": "Wie hoch ist das Materialbudget für R34-2?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-104": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-104",
+          "part": "attachment:0",
+          "text": "Das Materialbudget beträgt 5600 EUR."
+        }
+      ]
+    },
+    {
+      "id": "q-105",
+      "source_family": "family-35",
+      "split": "locked",
+      "category": "unanswerable",
+      "query": "R35-0 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-106",
+      "source_family": "family-35",
+      "split": "locked",
+      "category": "attachment",
+      "query": "How long is the rollback window for R35-1?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-106": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-106",
+          "part": "attachment:0",
+          "text": "The rollback window is forty minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-107",
+      "source_family": "family-35",
+      "split": "locked",
+      "category": "cross_language",
+      "query": "R35-2 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-107": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-107",
+          "part": "attachment:0",
+          "text": "The rollback window is forty minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-108",
+      "source_family": "family-36",
+      "split": "locked",
+      "category": "body",
+      "query": "迁移演练安排在哪一天 R36-0?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-108": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-108",
+          "part": "body",
+          "text": "迁移演练定在星期五。"
+        }
+      ]
+    },
+    {
+      "id": "q-109",
+      "source_family": "family-36",
+      "split": "locked",
+      "category": "attachment",
+      "query": "回滚窗口有多长 R36-1?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-109": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-109",
+          "part": "attachment:0",
+          "text": "回滚窗口为四十五分钟。"
+        }
+      ]
+    },
+    {
+      "id": "q-110",
+      "source_family": "family-36",
+      "split": "locked",
+      "category": "unanswerable",
+      "query": "R36-2 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-111",
+      "source_family": "family-37",
+      "split": "locked",
+      "category": "attachment",
+      "query": "Cuánto dura la ventana de reversión de R37-0?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-111": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-111",
+          "part": "attachment:0",
+          "text": "La ventana de reversión es de treinta minutos."
+        }
+      ]
+    },
+    {
+      "id": "q-112",
+      "source_family": "family-37",
+      "split": "locked",
+      "category": "cross_language",
+      "query": "R37-1 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-112": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-112",
+          "part": "attachment:0",
+          "text": "La ventana de reversión es de treinta minutos."
+        }
+      ]
+    },
+    {
+      "id": "q-113",
+      "source_family": "family-37",
+      "split": "locked",
+      "category": "body",
+      "query": "Cuándo será el ensayo de migración de R37-2?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-113": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-113",
+          "part": "body",
+          "text": "El ensayo de migración será el lunes."
+        }
+      ]
+    },
+    {
+      "id": "q-114",
+      "source_family": "family-38",
+      "split": "locked",
+      "category": "attachment",
+      "query": "Quelle est la durée du retour arrière de R38-0?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-114": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-114",
+          "part": "attachment:0",
+          "text": "La fenêtre de retour arrière est de vingt minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-115",
+      "source_family": "family-38",
+      "split": "locked",
+      "category": "unanswerable",
+      "query": "R38-1 what is the procurement approval password?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {},
+      "required_evidence": []
+    },
+    {
+      "id": "q-116",
+      "source_family": "family-38",
+      "split": "locked",
+      "category": "attachment",
+      "query": "Quelle est la durée du retour arrière de R38-2?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-116": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-116",
+          "part": "attachment:0",
+          "text": "La fenêtre de retour arrière est de vingt minutes."
+        }
+      ]
+    },
+    {
+      "id": "q-117",
+      "source_family": "family-39",
+      "split": "locked",
+      "category": "cross_language",
+      "query": "R39-0 what is the additional budget or rollback decision?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-117": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-117",
+          "part": "attachment:0",
+          "text": "Das Rücksetzfenster beträgt fünfzig Minuten."
+        }
+      ]
+    },
+    {
+      "id": "q-118",
+      "source_family": "family-39",
+      "split": "locked",
+      "category": "body",
+      "query": "Wann ist die Migrationsprobe für R39-1?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-118": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-118",
+          "part": "body",
+          "text": "Die Migrationsprobe ist am Donnerstag."
+        }
+      ]
+    },
+    {
+      "id": "q-119",
+      "source_family": "family-39",
+      "split": "locked",
+      "category": "attachment",
+      "query": "Wie lange ist das Rücksetzfenster für R39-2?",
+      "filters": {
+        "account_id": "eval-locked",
+        "mailbox": "INBOX"
+      },
+      "relevant": {
+        "mail-119": 3
+      },
+      "required_evidence": [
+        {
+          "message_key": "mail-119",
+          "part": "attachment:0",
+          "text": "Das Rücksetzfenster beträgt fünfzig Minuten."
+        }
+      ]
+    }
+  ]
+}

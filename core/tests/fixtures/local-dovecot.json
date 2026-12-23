@@ -1,0 +1,8 @@
+{
+  "account_id": "dovecot-local",
+  "host": "127.0.0.1",
+  "port": 3144,
+  "username": "heed",
+  "mailbox": "INBOX",
+  "transport": "local_plaintext"
+}

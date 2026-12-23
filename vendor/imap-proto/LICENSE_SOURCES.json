@@ -1,0 +1,12 @@
+[
+  {
+    "file": "LICENSE-MIT",
+    "url": "https://raw.githubusercontent.com/djc/tokio-imap/6593414bd66f93b3caa5b5f7f24241e53c3d7da4/LICENSE-MIT",
+    "sha256": "d8ab53f67f8b31421c425bcebd9f78b689bec5712c83b43fad60a997fd7ac61e"
+  },
+  {
+    "file": "LICENSE-APACHE",
+    "url": "https://raw.githubusercontent.com/djc/tokio-imap/6593414bd66f93b3caa5b5f7f24241e53c3d7da4/LICENSE-APACHE",
+    "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+  }
+]

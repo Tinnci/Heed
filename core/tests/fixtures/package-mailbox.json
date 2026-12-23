@@ -1,0 +1,1 @@
+{"account_id":"package-test","mailbox":"INBOX","uidvalidity":7,"uidnext":2,"complete":true,"entries":[{"uid":1,"internal_date":1700000000,"sender":"test@example.test","subject":"Package probe","body":"Cached package restore body","flags":[]}]}

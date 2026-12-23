@@ -1,0 +1,967 @@
+use std::cell::RefCell;
+use std::collections::HashSet;
+use std::error::Error;
+use std::io::{self, Read, Write};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use imap::{ConnectionMode, Session};
+use imap_proto::{Capability, NameAttribute};
+use mail_parser::MessageParser;
+use serde::{Deserialize, Serialize};
+
+use crate::db::{Database, RemoteEntryRef};
+use crate::model::{FixtureEntry, SyncReport};
+use crate::remote_work::{RemoteControl, configured_timeout};
+
+type Result<T> = std::result::Result<T, Box<dyn Error>>;
+
+fn default_control(maximum: u64) -> Result<RemoteControl> {
+    Ok(RemoteControl::new(configured_timeout(
+        Duration::from_secs(maximum),
+    )?))
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Transport {
+    ImplicitTls,
+    StartTls,
+    LocalPlaintext,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ImapConfig {
+    pub account_id: String,
+    pub host: String,
+    pub port: u16,
+    pub username: String,
+    pub mailbox: String,
+    pub transport: Transport,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct MailboxProbe {
+    pub name: String,
+    pub delimiter: Option<String>,
+    pub attributes: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MoveStrategy {
+    NativeMove,
+    CopyExpungeUidplus,
+    Unsupported,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SyncCapabilities {
+    pub native_move: bool,
+    pub uidplus: bool,
+    pub condstore: bool,
+    pub qresync: bool,
+    pub idle: bool,
+    pub special_use: bool,
+    pub move_strategy: MoveStrategy,
+}
+
+impl SyncCapabilities {
+    /// Derives sync and move support solely from server-advertised CAPABILITY tokens.
+    pub fn from_capabilities(capabilities: &[String]) -> Self {
+        let has = |token: &str| {
+            capabilities
+                .iter()
+                .any(|value| value.eq_ignore_ascii_case(token))
+        };
+        let native_move = has("MOVE");
+        let uidplus = has("UIDPLUS");
+        let move_strategy = if native_move {
+            MoveStrategy::NativeMove
+        } else if uidplus {
+            MoveStrategy::CopyExpungeUidplus
+        } else {
+            MoveStrategy::Unsupported
+        };
+        Self {
+            native_move,
+            uidplus,
+            condstore: has("CONDSTORE"),
+            qresync: has("QRESYNC"),
+            idle: has("IDLE"),
+            special_use: has("SPECIAL-USE"),
+            move_strategy,
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub struct ImapProbe {
+    pub account_id: String,
+    pub capabilities: Vec<String>,
+    pub mailboxes: Vec<MailboxProbe>,
+    pub selected_mailbox: String,
+    pub uidvalidity: Option<u32>,
+    pub uidnext: Option<u32>,
+    pub highest_modseq: Option<u64>,
+}
+
+impl ImapProbe {
+    pub fn sync_capabilities(&self) -> SyncCapabilities {
+        SyncCapabilities::from_capabilities(&self.capabilities)
+    }
+
+    /// Returns the single selectable mailbox advertising `\Archive`, if unambiguous.
+    pub fn archive_mailbox(&self) -> Option<&MailboxProbe> {
+        let mut matches = self.mailboxes.iter().filter(|mailbox| {
+            let selectable = !mailbox
+                .attributes
+                .iter()
+                .any(|attr| attr.eq_ignore_ascii_case("\\NoSelect"));
+            selectable
+                && mailbox
+                    .attributes
+                    .iter()
+                    .any(|attr| attr.eq_ignore_ascii_case("\\Archive"))
+        });
+        let first = matches.next()?;
+        if matches.next().is_some() {
+            None
+        } else {
+            Some(first)
+        }
+    }
+}
+
+/// Reports capabilities after authentication, LIST results and the selected
+/// mailbox epoch. This is read-only and makes no assumptions from server brand.
+pub fn probe_imap(config: &ImapConfig, password: &str) -> Result<ImapProbe> {
+    let control = default_control(300)?;
+    control.result(probe_imap_inner(config, password, &control))
+}
+fn probe_imap_inner(
+    config: &ImapConfig,
+    password: &str,
+    control: &RemoteControl,
+) -> Result<ImapProbe> {
+    if config.account_id.is_empty() || config.username.is_empty() || config.mailbox.is_empty() {
+        return Err(
+            io::Error::new(io::ErrorKind::InvalidInput, "missing IMAP config field").into(),
+        );
+    }
+    let mode = connection_mode(config)?;
+    let client = connect_for_commands(config, mode, control)?;
+    let mut session = client
+        .login(&config.username, password)
+        .map_err(|(error, _)| crate::sync_error::login_failure(error))?;
+    let capabilities = crate::imap_identity::identify(&mut session)?;
+    let mut capability_names = capabilities
+        .iter()
+        .flat_map(|capabilities| capabilities.iter())
+        .map(|value| match value {
+            Capability::Imap4rev1 => "IMAP4rev1".to_owned(),
+            Capability::Auth(name) => format!("AUTH={name}"),
+            Capability::Atom(name) => name.to_string(),
+        })
+        .collect::<Vec<_>>();
+    capability_names.sort_unstable();
+    let names = session.list(None, Some("\"*\""))?;
+    let mut mailboxes = names
+        .iter()
+        .map(|name| {
+            let mut attributes = name
+                .attributes()
+                .iter()
+                .map(|value| match value {
+                    NameAttribute::NoInferiors => "\\NoInferiors".to_owned(),
+                    NameAttribute::NoSelect => "\\NoSelect".to_owned(),
+                    NameAttribute::Marked => "\\Marked".to_owned(),
+                    NameAttribute::Unmarked => "\\Unmarked".to_owned(),
+                    NameAttribute::All => "\\All".to_owned(),
+                    NameAttribute::Archive => "\\Archive".to_owned(),
+                    NameAttribute::Drafts => "\\Drafts".to_owned(),
+                    NameAttribute::Flagged => "\\Flagged".to_owned(),
+                    NameAttribute::Junk => "\\Junk".to_owned(),
+                    NameAttribute::Sent => "\\Sent".to_owned(),
+                    NameAttribute::Trash => "\\Trash".to_owned(),
+                    NameAttribute::Extension(value) => value.to_string(),
+                    _ => format!("{value:?}"),
+                })
+                .collect::<Vec<_>>();
+            attributes.sort_unstable();
+            MailboxProbe {
+                name: name.name().to_owned(),
+                delimiter: name.delimiter().map(str::to_owned),
+                attributes,
+            }
+        })
+        .collect::<Vec<_>>();
+    mailboxes.sort_by(|a, b| a.name.cmp(&b.name));
+    let mailbox = session.examine(&config.mailbox)?;
+    let _ = session.logout();
+    Ok(ImapProbe {
+        account_id: config.account_id.clone(),
+        capabilities: capability_names,
+        mailboxes,
+        selected_mailbox: config.mailbox.clone(),
+        uidvalidity: mailbox.uid_validity,
+        uidnext: mailbox.uid_next,
+        highest_modseq: mailbox.highest_mod_seq,
+    })
+}
+
+/// Bound socket reads/writes before greeting/TLS I/O and share one TCP
+/// connection budget across resolved addresses within the operation deadline.
+pub(crate) fn connect_for_commands(
+    config: &ImapConfig,
+    mode: ConnectionMode,
+    control: &RemoteControl,
+) -> Result<imap::Client<imap::Connection>> {
+    let timeout = configured_read_timeout()?;
+    crate::imap_transport::connect_controlled(&config.host, config.port, mode, timeout, control)
+}
+
+pub fn configured_read_timeout() -> Result<Duration> {
+    let seconds = std::env::var("HEED_IMAP_READ_TIMEOUT_SECONDS")
+        .ok()
+        .map(|value| value.parse::<u64>())
+        .transpose()
+        .map_err(|_| crate::error::CoreError::InvalidArgument("invalid IMAP read timeout".into()))?
+        .unwrap_or(30);
+    if !(1..=300).contains(&seconds) {
+        return Err(crate::error::CoreError::InvalidArgument(
+            "IMAP read timeout must be 1..300 seconds".into(),
+        )
+        .into());
+    }
+    Ok(Duration::from_secs(seconds))
+}
+
+pub(crate) fn connection_mode(config: &ImapConfig) -> Result<ConnectionMode> {
+    Ok(match config.transport {
+        Transport::ImplicitTls => ConnectionMode::Tls,
+        Transport::StartTls => ConnectionMode::StartTls,
+        Transport::LocalPlaintext => {
+            if !matches!(config.host.as_str(), "localhost" | "127.0.0.1" | "::1") {
+                return Err(io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    "plaintext IMAP is restricted to loopback test servers",
+                )
+                .into());
+            }
+            ConnectionMode::Plaintext
+        }
+    })
+}
+
+/// Fetch and reconcile complete pages through the synchronization application service.
+pub fn scan_mailbox(
+    config: &ImapConfig,
+    password: &str,
+    database: &mut Database,
+) -> Result<SyncReport> {
+    let control = default_control(300)?;
+    let store = crate::sync_store::DirectSyncStore {
+        database: RefCell::new(database),
+        control: &control,
+    };
+    Ok(crate::sync_service::scan(
+        &store,
+        &ImapSyncRemote {
+            config,
+            password,
+            control: &control,
+        },
+        scope(config),
+    )?)
+}
+pub fn sync_incremental(
+    config: &ImapConfig,
+    password: &str,
+    database: &mut Database,
+) -> Result<SyncReport> {
+    let control = default_control(300)?;
+    let store = crate::sync_store::DirectSyncStore {
+        database: RefCell::new(database),
+        control: &control,
+    };
+    Ok(crate::sync_service::incremental(
+        &store,
+        &ImapSyncRemote {
+            config,
+            password,
+            control: &control,
+        },
+        scope(config),
+    )?)
+}
+pub fn sync_incremental_shared(
+    config: &ImapConfig,
+    password: &str,
+    database: &Arc<Mutex<Database>>,
+) -> Result<SyncReport> {
+    let control = default_control(300)?;
+    sync_incremental_shared_controlled(config, password, database, &control)
+}
+pub fn sync_incremental_shared_controlled(
+    config: &ImapConfig,
+    password: &str,
+    database: &Arc<Mutex<Database>>,
+    control: &RemoteControl,
+) -> Result<SyncReport> {
+    let store = crate::sync_store::SharedSyncStore { database, control };
+    Ok(crate::sync_service::incremental(
+        &store,
+        &ImapSyncRemote {
+            config,
+            password,
+            control,
+        },
+        scope(config),
+    )?)
+}
+fn scope(config: &ImapConfig) -> crate::sync_service::MailboxScope<'_> {
+    crate::sync_service::MailboxScope {
+        account: &config.account_id,
+        mailbox: &config.mailbox,
+    }
+}
+pub struct ImapSyncRemote<'a> {
+    pub config: &'a ImapConfig,
+    pub password: &'a str,
+    pub control: &'a RemoteControl,
+}
+struct ImapMailbox<'a> {
+    session: Session<imap::Connection>,
+    observation: crate::sync_service::MailboxObservation,
+    control: &'a RemoteControl,
+}
+fn finish_imap_timer<T>(
+    timer: crate::runtime_metrics::Timer,
+    control: &RemoteControl,
+    result: Result<T>,
+) -> Result<T> {
+    use crate::remote_work::RemoteFailure;
+    use crate::runtime_metrics::Outcome;
+    let outcome = match (&result, control.check()) {
+        (Ok(_), _) => Outcome::Ok,
+        (Err(_), Err(RemoteFailure::DeadlineExceeded)) => Outcome::Timeout,
+        (Err(_), Err(RemoteFailure::Cancelled)) => Outcome::Cancelled,
+        (Err(_), _) => Outcome::Err,
+    };
+    timer.finish(outcome);
+    result
+}
+
+impl crate::sync_service::MailboxRemote for ImapSyncRemote<'_> {
+    fn open(&self) -> crate::execution::Result<impl crate::sync_service::MailboxSession> {
+        let timer = crate::runtime_metrics::Timer::track("imap_open");
+        let result: Result<_> = (|| {
+            if self.config.account_id.is_empty()
+                || self.config.mailbox.is_empty()
+                || self.config.username.is_empty()
+            {
+                return Err(crate::error::CoreError::InvalidArgument(
+                    "missing IMAP config field".into(),
+                )
+                .into());
+            }
+            let client =
+                connect_for_commands(self.config, connection_mode(self.config)?, self.control)?;
+            let mut session = client
+                .login(&self.config.username, self.password)
+                .map_err(|(e, _)| crate::sync_error::login_failure(e))?;
+            crate::imap_identity::identify(&mut session)?;
+            let mailbox = session.examine(&self.config.mailbox)?;
+            let validity = mailbox.uid_validity.ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidData, "server omitted UIDVALIDITY")
+            })?;
+            Ok(ImapMailbox {
+                session,
+                observation: crate::sync_service::MailboxObservation {
+                    uidvalidity: validity,
+                    uidnext: mailbox.uid_next,
+                    highest_modseq: mailbox.highest_mod_seq,
+                },
+                control: self.control,
+            })
+        })();
+        finish_imap_timer(timer, self.control, result)
+            .map_err(|e| crate::execution::ExecutionError::remote(e, self.control))
+    }
+}
+impl crate::sync_service::MailboxSession for ImapMailbox<'_> {
+    fn observation(&self) -> crate::sync_service::MailboxObservation {
+        self.observation
+    }
+    fn search(
+        &mut self,
+        range: Option<crate::sync_service::UidRange>,
+    ) -> crate::execution::Result<Vec<u32>> {
+        let result: Result<_> = (|| {
+            let query =
+                range.map_or_else(|| "ALL".into(), |r| format!("UID {}:{}", r.first, r.last));
+            let mut uids: Vec<u32> = self.session.uid_search(query)?.into_iter().collect();
+            if range.is_some_and(|r| uids.iter().any(|u| *u < r.first || *u > r.last)) {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "UID SEARCH returned out-of-range UID",
+                )
+                .into());
+            }
+            uids.sort_unstable();
+            Ok(uids)
+        })();
+        result.map_err(|e| crate::execution::ExecutionError::remote(e, self.control))
+    }
+    fn headers(&mut self, uids: &[u32]) -> crate::execution::Result<Vec<FixtureEntry>> {
+        fetch_headers(&mut self.session, uids, &MessageParser::default())
+            .map_err(|e| crate::execution::ExecutionError::remote(e, self.control))
+    }
+    fn flags(&mut self, uids: &[u32]) -> crate::execution::Result<Vec<(u32, Vec<String>)>> {
+        fetch_flags(&mut self.session, uids)
+            .map_err(|e| crate::execution::ExecutionError::remote(e, self.control))
+    }
+    fn close(&mut self) {
+        let _ = self.session.logout();
+    }
+}
+
+const HEADER_FETCH_QUERY: &str =
+    "(UID FLAGS INTERNALDATE BODY.PEEK[HEADER.FIELDS (FROM SUBJECT MESSAGE-ID)])";
+
+fn fetch_headers_into<T: Read + Write>(
+    session: &mut Session<T>,
+    chunk: &[u32],
+    parser: &MessageParser,
+    entries: &mut Vec<FixtureEntry>,
+    received: &mut HashSet<u32>,
+) -> Result<()> {
+    let set = crate::imap_sync_proto::format_uid_set(chunk)
+        .map_err(|msg| io::Error::new(io::ErrorKind::InvalidInput, msg))?;
+    let fetches = session.uid_fetch(set, HEADER_FETCH_QUERY)?;
+    for fetched in fetches.iter() {
+        let uid = fetched.uid.ok_or_else(|| {
+            io::Error::new(io::ErrorKind::InvalidData, "UID FETCH response omitted UID")
+        })?;
+        if chunk.binary_search(&uid).is_err() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "UID FETCH response contained unexpected UID",
+            )
+            .into());
+        }
+        if !received.insert(uid) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "UID FETCH response repeated UID",
+            )
+            .into());
+        }
+        // imap-proto parses HEADER.FIELDS (...) into MessageSection::Header case-insensitively.
+        let header = fetched.header().ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                "UID FETCH response omitted header",
+            )
+        })?;
+        let (sender, subject, rfc_message_id) = if header.iter().all(u8::is_ascii_whitespace) {
+            (String::new(), String::new(), None)
+        } else {
+            let parsed = parser.parse(header).ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidData, "could not parse message header")
+            })?;
+            let sender = parsed
+                .from()
+                .and_then(|address| address.first())
+                .map(|address| match (address.name(), address.address()) {
+                    (Some(name), Some(email)) => format!("{name} <{email}>"),
+                    (_, Some(email)) => email.to_owned(),
+                    _ => String::new(),
+                })
+                .unwrap_or_default();
+            (
+                sender,
+                parsed.subject().unwrap_or_default().to_owned(),
+                parsed.message_id().map(str::to_owned),
+            )
+        };
+        entries.push(FixtureEntry {
+            uid: u64::from(uid),
+            internal_date: fetched.internal_date().map_or(0, |date| date.timestamp()),
+            sender,
+            subject,
+            rfc_message_id,
+            flags: fetched
+                .flags()
+                .iter()
+                .map(ToString::to_string)
+                .filter(|flag| !flag.eq_ignore_ascii_case("\\Recent"))
+                .collect(),
+            body: None,
+        });
+    }
+    Ok(())
+}
+
+fn confirm_missing_uids<T: Read + Write>(
+    session: &mut Session<T>,
+    chunk: &[u32],
+    received: &HashSet<u32>,
+) -> Result<Vec<u32>> {
+    let missing: Vec<u32> = chunk
+        .iter()
+        .copied()
+        .filter(|uid| !received.contains(uid))
+        .collect();
+    let missing_set = crate::imap_sync_proto::format_uid_set(&missing)
+        .map_err(|msg| io::Error::new(io::ErrorKind::InvalidInput, msg))?;
+    let mut still_present: Vec<u32> = session
+        .uid_search(format!("UID {missing_set}"))?
+        .into_iter()
+        .filter(|uid| missing.binary_search(uid).is_ok())
+        .collect();
+    still_present.sort_unstable();
+    still_present.dedup();
+    Ok(still_present)
+}
+
+fn fetch_headers<T: Read + Write>(
+    session: &mut Session<T>,
+    chunk: &[u32],
+    parser: &MessageParser,
+) -> Result<Vec<FixtureEntry>> {
+    let mut entries = Vec::with_capacity(chunk.len());
+    let mut received = HashSet::with_capacity(chunk.len());
+    fetch_headers_into(session, chunk, parser, &mut entries, &mut received)?;
+    // A UID may disappear between SEARCH and FETCH, but an incomplete reply
+    // cannot prove deletion. Confirm missing UIDs with UID SEARCH and retry any
+    // still-live UIDs once before failing this interval.
+    if received.len() != chunk.len() {
+        let still_present = confirm_missing_uids(session, chunk, &received)?;
+        if !still_present.is_empty() {
+            let before = received.len();
+            fetch_headers_into(session, &still_present, parser, &mut entries, &mut received)?;
+            if received.len() - before != still_present.len() {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "UID FETCH response omitted live UID",
+                )
+                .into());
+            }
+        }
+    }
+    Ok(entries)
+}
+
+fn fetch_flags_into<T: Read + Write>(
+    session: &mut Session<T>,
+    chunk: &[u32],
+    entries: &mut Vec<(u32, Vec<String>)>,
+    received: &mut HashSet<u32>,
+) -> Result<()> {
+    let set = crate::imap_sync_proto::format_uid_set(chunk)
+        .map_err(|msg| io::Error::new(io::ErrorKind::InvalidInput, msg))?;
+    let fetches = session.uid_fetch(set, "(UID FLAGS)")?;
+    for fetched in fetches.iter() {
+        let uid = fetched.uid.ok_or_else(|| {
+            io::Error::new(io::ErrorKind::InvalidData, "UID FETCH response omitted UID")
+        })?;
+        if chunk.binary_search(&uid).is_err() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "UID FETCH response contained unexpected UID",
+            )
+            .into());
+        }
+        if !received.insert(uid) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "UID FETCH response repeated UID",
+            )
+            .into());
+        }
+        let flags = fetched
+            .flags()
+            .iter()
+            .map(ToString::to_string)
+            .filter(|flag| !flag.eq_ignore_ascii_case("\\Recent"))
+            .collect();
+        entries.push((uid, flags));
+    }
+    Ok(())
+}
+
+fn fetch_flags<T: Read + Write>(
+    session: &mut Session<T>,
+    chunk: &[u32],
+) -> Result<Vec<(u32, Vec<String>)>> {
+    let mut entries = Vec::with_capacity(chunk.len());
+    let mut received = HashSet::with_capacity(chunk.len());
+    fetch_flags_into(session, chunk, &mut entries, &mut received)?;
+    if received.len() != chunk.len() {
+        let still_present = confirm_missing_uids(session, chunk, &received)?;
+        if !still_present.is_empty() {
+            let before = received.len();
+            fetch_flags_into(session, &still_present, &mut entries, &mut received)?;
+            if received.len() - before != still_present.len() {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "UID FETCH response omitted live UID",
+                )
+                .into());
+            }
+        }
+    }
+    Ok(entries)
+}
+
+/// Fetches one complete MIME message without setting the IMAP Seen flag.
+pub fn fetch_message_body(
+    config: &ImapConfig,
+    password: &str,
+    reference: &RemoteEntryRef,
+) -> Result<Vec<u8>> {
+    let control = default_control(20)?;
+    fetch_message_body_controlled(config, password, reference, &control)
+}
+pub fn fetch_message_body_controlled(
+    config: &ImapConfig,
+    password: &str,
+    reference: &RemoteEntryRef,
+    control: &RemoteControl,
+) -> Result<Vec<u8>> {
+    let timer = crate::runtime_metrics::Timer::track("imap_fetch_body");
+    let result = control.result(fetch_message_body_inner(
+        config, password, reference, control,
+    ));
+    finish_imap_timer(timer, control, result)
+}
+
+fn fetch_message_body_inner(
+    config: &ImapConfig,
+    password: &str,
+    reference: &RemoteEntryRef,
+    control: &RemoteControl,
+) -> Result<Vec<u8>> {
+    if config.mailbox != reference.mailbox {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "config mailbox does not match entry",
+        )
+        .into());
+    }
+    let mode = connection_mode(config)?;
+    let client = connect_for_commands(config, mode, control)?;
+    let mut session = client
+        .login(&config.username, password)
+        .map_err(|(error, _)| crate::sync_error::login_failure(error))?;
+    crate::imap_identity::identify(&mut session)?;
+    let mailbox = session.examine(&reference.mailbox)?;
+    if mailbox.uid_validity.map(u64::from) != Some(reference.uidvalidity) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "mailbox UIDVALIDITY changed; synchronize before fetching",
+        )
+        .into());
+    }
+    let uid = u32::try_from(reference.uid)?;
+    const MAX_MIME: usize = crate::content::MAX_MIME_BYTES;
+    let bounded_error = |error: imap::Error| -> Box<dyn Error> {
+        if matches!(&error, imap::Error::Io(io) if io.get_ref().is_some_and(|source| source.is::<imap::error::ResponseLimitExceeded>()))
+        {
+            crate::error::CoreError::ContentTooLarge.into()
+        } else {
+            error.into()
+        }
+    };
+    session.set_response_limit(65536);
+    let sizes = session
+        .uid_fetch(uid.to_string(), "(UID RFC822.SIZE)")
+        .map_err(bounded_error)?;
+    let size = sizes
+        .iter()
+        .find(|item| item.uid == Some(uid))
+        .and_then(|item| item.size)
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "server omitted message size"))?;
+    if size as usize > MAX_MIME {
+        return Err(crate::error::CoreError::ContentTooLarge.into());
+    }
+    // Ask for at most budget+1; the parser-side budget also handles a noncompliant peer.
+    session.set_response_limit(MAX_MIME + 65536);
+    let fetches = session
+        .uid_fetch(
+            uid.to_string(),
+            format!("(UID BODY.PEEK[]<0.{}>)", MAX_MIME + 1),
+        )
+        .map_err(bounded_error)?;
+    let fetched = fetches
+        .iter()
+        .find(|item| item.uid == Some(uid))
+        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "message UID no longer exists"))?;
+    let raw = fetched
+        .body()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "server omitted message body"))?
+        .to_vec();
+    if raw.len() > MAX_MIME {
+        return Err(crate::error::CoreError::ContentTooLarge.into());
+    }
+    if raw.len() != size as usize {
+        return Err(crate::error::CoreError::ContentChanged.into());
+    }
+    let _ = session.logout();
+    Ok(raw)
+}
+
+pub enum SetSeenOutcome {
+    Confirmed(Vec<String>),
+    Conflict,
+    OutcomeUnknown,
+}
+
+/// Applies one queued desired Seen state, verifying the target UID and reading flags back.
+/// An uncertain prior STORE is never blindly repeated.
+pub fn apply_set_seen(
+    config: &ImapConfig,
+    password: &str,
+    reference: &RemoteEntryRef,
+    desired_seen: bool,
+    was_uncertain: bool,
+    before_store: impl FnOnce() -> Result<()>,
+) -> Result<SetSeenOutcome> {
+    let control = default_control(20)?;
+    apply_set_seen_controlled(
+        config,
+        password,
+        reference,
+        desired_seen,
+        was_uncertain,
+        &control,
+        before_store,
+    )
+}
+pub fn apply_set_seen_controlled(
+    config: &ImapConfig,
+    password: &str,
+    reference: &RemoteEntryRef,
+    desired_seen: bool,
+    was_uncertain: bool,
+    control: &RemoteControl,
+    before_store: impl FnOnce() -> Result<()>,
+) -> Result<SetSeenOutcome> {
+    let timer = crate::runtime_metrics::Timer::track("imap_set_seen");
+    let result = control.result(apply_set_seen_inner(
+        config,
+        password,
+        reference,
+        desired_seen,
+        was_uncertain,
+        control,
+        before_store,
+    ));
+    finish_imap_timer(timer, control, result)
+}
+
+fn apply_set_seen_inner(
+    config: &ImapConfig,
+    password: &str,
+    reference: &RemoteEntryRef,
+    desired_seen: bool,
+    was_uncertain: bool,
+    control: &RemoteControl,
+    before_store: impl FnOnce() -> Result<()>,
+) -> Result<SetSeenOutcome> {
+    if config.mailbox != reference.mailbox {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "config mailbox does not match entry",
+        )
+        .into());
+    }
+    let mode = connection_mode(config)?;
+    let client = connect_for_commands(config, mode, control)?;
+    let mut session = client
+        .login(&config.username, password)
+        .map_err(|(error, _)| crate::sync_error::login_failure(error))?;
+    crate::imap_identity::identify(&mut session)?;
+    let mailbox = session.select(&reference.mailbox)?;
+    if mailbox.uid_validity.map(u64::from) != Some(reference.uidvalidity) {
+        return Ok(SetSeenOutcome::Conflict);
+    }
+    let uid = u32::try_from(reference.uid)?;
+    let uid_str = uid.to_string();
+    let before = session.uid_fetch(&uid_str, "(UID FLAGS)")?;
+    let Some(message) = before.iter().find(|item| item.uid == Some(uid)) else {
+        return Ok(SetSeenOutcome::Conflict);
+    };
+    let flags: Vec<String> = message.flags().iter().map(ToString::to_string).collect();
+    let current_seen = flags.iter().any(|flag| flag.eq_ignore_ascii_case("\\Seen"));
+    if current_seen == desired_seen {
+        let _ = session.logout();
+        return Ok(SetSeenOutcome::Confirmed(flags));
+    }
+    if was_uncertain {
+        return Ok(SetSeenOutcome::Conflict);
+    }
+    let store_query = if desired_seen {
+        "+FLAGS.SILENT (\\Seen)"
+    } else {
+        "-FLAGS.SILENT (\\Seen)"
+    };
+    control.check()?;
+    before_store()?;
+    control.check()?;
+    if session.uid_store(&uid_str, store_query).is_err() {
+        return Ok(SetSeenOutcome::OutcomeUnknown);
+    }
+    let after = match session.uid_fetch(&uid_str, "(UID FLAGS)") {
+        Ok(value) => value,
+        Err(_) => return Ok(SetSeenOutcome::OutcomeUnknown),
+    };
+    let Some(message) = after.iter().find(|item| item.uid == Some(uid)) else {
+        return Ok(SetSeenOutcome::Conflict);
+    };
+    let flags: Vec<String> = message.flags().iter().map(ToString::to_string).collect();
+    let confirmed_seen = flags.iter().any(|flag| flag.eq_ignore_ascii_case("\\Seen"));
+    let _ = session.logout();
+    if confirmed_seen == desired_seen {
+        Ok(SetSeenOutcome::Confirmed(flags))
+    } else {
+        Ok(SetSeenOutcome::Conflict)
+    }
+}
+
+#[cfg(test)]
+mod sync_capability_tests {
+    use super::{ImapProbe, MailboxProbe, MoveStrategy, SyncCapabilities};
+
+    fn probe_with(capabilities: &[&str], mailboxes: Vec<MailboxProbe>) -> ImapProbe {
+        ImapProbe {
+            account_id: "acct".into(),
+            capabilities: capabilities.iter().map(|s| (*s).to_owned()).collect(),
+            mailboxes,
+            selected_mailbox: "INBOX".into(),
+            uidvalidity: Some(1),
+            uidnext: Some(10),
+            highest_modseq: None,
+        }
+    }
+
+    #[test]
+    fn derives_move_strategy_and_sync_flags_from_capabilities() {
+        let full = SyncCapabilities::from_capabilities(&[
+            "imap4rev1".into(),
+            "move".into(),
+            "uidplus".into(),
+            "condstore".into(),
+            "qresync".into(),
+            "idle".into(),
+            "special-use".into(),
+        ]);
+        assert_eq!(full.move_strategy, MoveStrategy::NativeMove);
+        assert!(full.native_move && full.uidplus && full.condstore && full.qresync);
+        assert!(full.idle && full.special_use);
+
+        let uidplus_only =
+            SyncCapabilities::from_capabilities(&["IMAP4rev1".into(), "UIDPLUS".into()]);
+        assert_eq!(uidplus_only.move_strategy, MoveStrategy::CopyExpungeUidplus);
+        assert!(!uidplus_only.native_move);
+
+        let minimal = SyncCapabilities::from_capabilities(&["IMAP4rev1".into()]);
+        assert_eq!(minimal.move_strategy, MoveStrategy::Unsupported);
+        assert!(!minimal.condstore && !minimal.qresync && !minimal.idle && !minimal.special_use);
+    }
+
+    #[test]
+    fn archive_mailbox_requires_single_selectable_special_use_match() {
+        let selectable = MailboxProbe {
+            name: "Archive".into(),
+            delimiter: Some("/".into()),
+            attributes: vec!["\\Archive".into()],
+        };
+        let noselect = MailboxProbe {
+            name: "OldArchive".into(),
+            delimiter: Some("/".into()),
+            attributes: vec!["\\Archive".into(), "\\NoSelect".into()],
+        };
+        let other_archive = MailboxProbe {
+            name: "All Mail".into(),
+            delimiter: Some("/".into()),
+            attributes: vec!["\\archive".into()],
+        };
+
+        let one = probe_with(&["SPECIAL-USE"], vec![selectable.clone(), noselect.clone()]);
+        assert_eq!(
+            one.archive_mailbox().map(|m| m.name.as_str()),
+            Some("Archive")
+        );
+
+        let none = probe_with(&["SPECIAL-USE"], vec![noselect]);
+        assert!(none.archive_mailbox().is_none());
+
+        let ambiguous = probe_with(&["SPECIAL-USE"], vec![selectable, other_archive]);
+        assert!(ambiguous.archive_mailbox().is_none());
+    }
+}
+
+#[cfg(test)]
+mod fetch_headers_tests {
+    use super::fetch_headers;
+    use mail_parser::MessageParser;
+    use std::io::{self, Cursor, Read, Write};
+
+    struct MockWire(Cursor<Vec<u8>>);
+    impl Read for MockWire {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            self.0.read(buf)
+        }
+    }
+    impl Write for MockWire {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    fn logged_in(replies: &str) -> imap::Session<MockWire> {
+        let mut client = imap::Client::new(MockWire(Cursor::new(
+            format!("* OK ready\r\na1 OK logged in\r\n{replies}").into_bytes(),
+        )));
+        client.read_greeting().unwrap();
+        client.login("u", "p").unwrap_or_else(|_| panic!("login"))
+    }
+
+    #[test]
+    fn skips_uid_confirmed_vanished_by_search() {
+        let hdr = "From: a@example.test\r\nSubject: Hi\r\n\r\n";
+        let replies = format!(
+            "* 1 FETCH (UID 10 FLAGS (\\Seen) BODY[HEADER.FIELDS (FROM SUBJECT MESSAGE-ID)] {{{}}}\r\n{hdr})\r\n\
+             a2 OK fetch done\r\n\
+             * SEARCH\r\n\
+             a3 OK search done\r\n",
+            hdr.len()
+        );
+        let mut session = logged_in(&replies);
+        let entries = fetch_headers(&mut session, &[10, 11], &MessageParser::default()).unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].uid, 10);
+    }
+
+    #[test]
+    fn fails_when_live_uid_is_omitted_after_retry() {
+        let hdr = "From: a@example.test\r\nSubject: Hi\r\n\r\n";
+        let replies = format!(
+            "* 1 FETCH (UID 10 FLAGS () BODY[HEADER.FIELDS (FROM SUBJECT MESSAGE-ID)] {{{}}}\r\n{hdr})\r\n\
+             a2 OK fetch done\r\n\
+             * SEARCH 11\r\n\
+             a3 OK search done\r\n\
+             a4 OK retry empty\r\n",
+            hdr.len()
+        );
+        let mut session = logged_in(&replies);
+        let err = fetch_headers(&mut session, &[10, 11], &MessageParser::default()).unwrap_err();
+        assert!(err.to_string().contains("omitted live UID"));
+    }
+}

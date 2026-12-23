@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "identity": "heed-intelligence-synthetic-v1",
+  "frozen_before_execution": true,
+  "limitations": [
+    "Synthetic repeated scenario patterns are not representative of real inboxes.",
+    "Source-family separation prevents direct family leakage, not shared-template leakage.",
+    "Coverage fault cases specify summary expectations; they do not qualify parser failure handling.",
+    "Locked evaluation must not be used to choose models or thresholds."
+  ],
+  "files": {
+    "corpus.json": "28991e78bcdaee8a256cd4ac280dca1a1a6c78da633c7b7fdd655eb1efc70baf",
+    "queries.json": "b3153783226827357c470f23ddc18ca79008e4f0efebd8895c2607d64fde511b",
+    "summaries.json": "b52b479b39bc281b07d58bc1f82ba2e74c86f25ded0645719e3e4ff37c254420"
+  }
+}

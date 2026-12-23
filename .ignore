@@ -1,0 +1,4 @@
+# Immutable review snapshots are tracked, but omit them from routine rg searches.
+# Search explicitly with: rg --no-ignore <pattern> docs/evidence docs/archive
+/docs/evidence/
+/docs/archive/

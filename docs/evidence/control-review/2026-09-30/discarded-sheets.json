@@ -1,0 +1,3362 @@
+[
+  {
+    "cell": "z100-light",
+    "sheet": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-review-20260930-final/z100-light.png",
+    "sha256": "9cd8e1a41548537ac2cfbcb0e9f2b61554e84bebedb8476e791ed3750f14b20e",
+    "size": [
+      658,
+      332
+    ],
+    "resampled": false,
+    "entries": [
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z100-light-search-input-normal.png",
+        "source_sha256": "d8e196084675d07b7c509c654ffb316b0433285259364526c24e2be0acbb6f31",
+        "crop_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "requested_context_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "ring_box": [
+          12,
+          144,
+          321,
+          184
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 301,
+          "left": 16,
+          "right": 317,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          4,
+          46,
+          321,
+          94
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z100-light-search-input-normal.png",
+        "source_sha256": "789926e804a3c95508eb1d4f164e3cfc02e6f6080c991f2faf3e31c9203d8266",
+        "crop_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "requested_context_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "ring_box": [
+          12,
+          144,
+          321,
+          184
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 301,
+          "left": 16,
+          "right": 317,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          333,
+          46,
+          650,
+          94
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z100-light-search-input-focus.png",
+        "source_sha256": "8800528a84b103334a288fd379e9fa2dffdba04072458a24731818b4848bd2b5",
+        "crop_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "requested_context_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "ring_box": [
+          12,
+          144,
+          321,
+          184
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 301,
+          "left": 16,
+          "right": 317,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          4,
+          122,
+          321,
+          170
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z100-light-search-input-focus.png",
+        "source_sha256": "6fe874b37ec2bba0200eddc227d309aae435021f1f9f9f095534ce8b9df606a4",
+        "crop_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "requested_context_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "ring_box": [
+          12,
+          144,
+          321,
+          184
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 301,
+          "left": 16,
+          "right": 317,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          333,
+          122,
+          650,
+          170
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z100-light-more-button-normal.png",
+        "source_sha256": "871ad146b64cdae272b342865fd4964f8708dc80097cb3faf281e1989e0d87e4",
+        "crop_box": [
+          149,
+          716,
+          240,
+          760
+        ],
+        "requested_context_box": [
+          149,
+          716,
+          240,
+          764
+        ],
+        "ring_box": [
+          153,
+          720,
+          236,
+          760
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 157.5,
+          "width": 74,
+          "left": 157.5,
+          "right": 231.5,
+          "top": 724,
+          "height": 32,
+          "y": 724,
+          "bottom": 756
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          4,
+          198,
+          95,
+          242
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z100-light-more-button-normal.png",
+        "source_sha256": "3ceef6296e2cbb201b044f6787dbceae1fce0174873b0ab3477d8db1b7792bea",
+        "crop_box": [
+          149,
+          716,
+          240,
+          760
+        ],
+        "requested_context_box": [
+          149,
+          716,
+          240,
+          764
+        ],
+        "ring_box": [
+          153,
+          720,
+          236,
+          760
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 157.5,
+          "width": 74,
+          "left": 157.5,
+          "right": 231.5,
+          "top": 724,
+          "height": 32,
+          "y": 724,
+          "bottom": 756
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          333,
+          198,
+          424,
+          242
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z100-light-more-button-focus.png",
+        "source_sha256": "1b61054b24ebeee26f2b79209d4947930d7ad37ab7aee180bb9e192a3d3e7e84",
+        "crop_box": [
+          149,
+          716,
+          240,
+          760
+        ],
+        "requested_context_box": [
+          149,
+          716,
+          240,
+          764
+        ],
+        "ring_box": [
+          153,
+          720,
+          236,
+          760
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 157.5,
+          "width": 74,
+          "left": 157.5,
+          "right": 231.5,
+          "top": 724,
+          "height": 32,
+          "y": 724,
+          "bottom": 756
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          4,
+          274,
+          95,
+          318
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z100-light-more-button-focus.png",
+        "source_sha256": "5d42cfa7a48ca69915b92666b884899be7754df06f803345bf8aa8216e5e7037",
+        "crop_box": [
+          149,
+          716,
+          240,
+          760
+        ],
+        "requested_context_box": [
+          149,
+          716,
+          240,
+          764
+        ],
+        "ring_box": [
+          153,
+          720,
+          236,
+          760
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 157.5,
+          "width": 74,
+          "left": 157.5,
+          "right": 231.5,
+          "top": 724,
+          "height": 32,
+          "y": 724,
+          "bottom": 756
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          333,
+          274,
+          424,
+          318
+        ]
+      }
+    ]
+  },
+  {
+    "cell": "z100-dark",
+    "sheet": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-review-20260930-final/z100-dark.png",
+    "sha256": "00b3c5f0f189a9f106862f22860ae5990f85ca3aeeeb5fb1edc2ddea9b13b672",
+    "size": [
+      658,
+      332
+    ],
+    "resampled": false,
+    "entries": [
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z100-dark-search-input-normal.png",
+        "source_sha256": "135e2fdd4e435adde7dc9dbb10ddb50669e88832af06f4ab4f8e706e34f7550f",
+        "crop_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "requested_context_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "ring_box": [
+          12,
+          144,
+          321,
+          184
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 301,
+          "left": 16,
+          "right": 317,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          4,
+          46,
+          321,
+          94
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z100-dark-search-input-normal.png",
+        "source_sha256": "61edf75056db597e7bf37782fe4cf5b6fb3d4c6687af918e25824f3fe63cfcb2",
+        "crop_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "requested_context_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "ring_box": [
+          12,
+          144,
+          321,
+          184
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 301,
+          "left": 16,
+          "right": 317,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          333,
+          46,
+          650,
+          94
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z100-dark-search-input-focus.png",
+        "source_sha256": "fee07402a4af6d8b44a927013e8c9ab2b8430c6ad1e05deea7d4fd7338c99a95",
+        "crop_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "requested_context_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "ring_box": [
+          12,
+          144,
+          321,
+          184
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 301,
+          "left": 16,
+          "right": 317,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          4,
+          122,
+          321,
+          170
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z100-dark-search-input-focus.png",
+        "source_sha256": "9e617f8ad27bfd10e156698e24af8f26b5df551852c4f092bb4c884784afdf7e",
+        "crop_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "requested_context_box": [
+          8,
+          140,
+          325,
+          188
+        ],
+        "ring_box": [
+          12,
+          144,
+          321,
+          184
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 301,
+          "left": 16,
+          "right": 317,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          333,
+          122,
+          650,
+          170
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z100-dark-more-button-normal.png",
+        "source_sha256": "135e2fdd4e435adde7dc9dbb10ddb50669e88832af06f4ab4f8e706e34f7550f",
+        "crop_box": [
+          149,
+          716,
+          240,
+          760
+        ],
+        "requested_context_box": [
+          149,
+          716,
+          240,
+          764
+        ],
+        "ring_box": [
+          153,
+          720,
+          236,
+          760
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 157.5,
+          "width": 74,
+          "left": 157.5,
+          "right": 231.5,
+          "top": 724,
+          "height": 32,
+          "y": 724,
+          "bottom": 756
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          4,
+          198,
+          95,
+          242
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z100-dark-more-button-normal.png",
+        "source_sha256": "61edf75056db597e7bf37782fe4cf5b6fb3d4c6687af918e25824f3fe63cfcb2",
+        "crop_box": [
+          149,
+          716,
+          240,
+          760
+        ],
+        "requested_context_box": [
+          149,
+          716,
+          240,
+          764
+        ],
+        "ring_box": [
+          153,
+          720,
+          236,
+          760
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 157.5,
+          "width": 74,
+          "left": 157.5,
+          "right": 231.5,
+          "top": 724,
+          "height": 32,
+          "y": 724,
+          "bottom": 756
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          333,
+          198,
+          424,
+          242
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z100-dark-more-button-focus.png",
+        "source_sha256": "1ba2de5384396460cd4db201f5aabcccf47a5be170ab289e583246315db64f4f",
+        "crop_box": [
+          149,
+          716,
+          240,
+          760
+        ],
+        "requested_context_box": [
+          149,
+          716,
+          240,
+          764
+        ],
+        "ring_box": [
+          153,
+          720,
+          236,
+          760
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 157.5,
+          "width": 74,
+          "left": 157.5,
+          "right": 231.5,
+          "top": 724,
+          "height": 32,
+          "y": 724,
+          "bottom": 756
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          4,
+          274,
+          95,
+          318
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z100-dark-more-button-focus.png",
+        "source_sha256": "e41c910addf0250cf5eec78142ff5d0cb93f29cd16426ce3b7429da698a82f29",
+        "crop_box": [
+          149,
+          716,
+          240,
+          760
+        ],
+        "requested_context_box": [
+          149,
+          716,
+          240,
+          764
+        ],
+        "ring_box": [
+          153,
+          720,
+          236,
+          760
+        ],
+        "zoom": 1.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 157.5,
+          "width": 74,
+          "left": 157.5,
+          "right": 231.5,
+          "top": 724,
+          "height": 32,
+          "y": 724,
+          "bottom": 756
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 760,
+          "width": 1100
+        },
+        "sheet_box": [
+          333,
+          274,
+          424,
+          318
+        ]
+      }
+    ]
+  },
+  {
+    "cell": "z125-light",
+    "sheet": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-review-20260930-final/z125-light.png",
+    "sha256": "63ed3dab6ec0557f9655fa2bd7c7e9549e22cc7d4f3e5392027024ef0dcd9f08",
+    "size": [
+      820,
+      380
+    ],
+    "resampled": false,
+    "entries": [
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z125-light-search-input-normal.png",
+        "source_sha256": "97c4bf2836636ed6d75d0d3fd15805c87d592da9ab357f80cc66fc1080b0adf8",
+        "crop_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "requested_context_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "ring_box": [
+          15,
+          180,
+          403,
+          230
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 302,
+          "left": 16,
+          "right": 318,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          4,
+          46,
+          402,
+          106
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z125-light-search-input-normal.png",
+        "source_sha256": "c06f501b3342eb400bd8f3e4c1528833bc1fa1ca371fa14c861cb2ff5d64b5c1",
+        "crop_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "requested_context_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "ring_box": [
+          15,
+          180,
+          403,
+          230
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 302,
+          "left": 16,
+          "right": 318,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          414,
+          46,
+          812,
+          106
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z125-light-search-input-focus.png",
+        "source_sha256": "5ef47f09e56a0a36db92c6b245a851310315dc035653f0acf5937eecbb7e1213",
+        "crop_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "requested_context_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "ring_box": [
+          15,
+          180,
+          403,
+          230
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 302,
+          "left": 16,
+          "right": 318,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          4,
+          134,
+          402,
+          194
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z125-light-search-input-focus.png",
+        "source_sha256": "edba88ed82c0dace5b111a486a5e10cc8f3e33f57179a9777775e892aff27709",
+        "crop_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "requested_context_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "ring_box": [
+          15,
+          180,
+          403,
+          230
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 302,
+          "left": 16,
+          "right": 318,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          414,
+          134,
+          812,
+          194
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z125-light-more-button-normal.png",
+        "source_sha256": "97c4bf2836636ed6d75d0d3fd15805c87d592da9ab357f80cc66fc1080b0adf8",
+        "crop_box": [
+          187,
+          705,
+          299,
+          760
+        ],
+        "requested_context_box": [
+          187,
+          705,
+          299,
+          765
+        ],
+        "ring_box": [
+          192,
+          710,
+          294,
+          760
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 158.1999969482422,
+          "width": 72.80000305175781,
+          "left": 158.1999969482422,
+          "right": 231,
+          "top": 572,
+          "height": 32,
+          "y": 572,
+          "bottom": 604
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          4,
+          222,
+          116,
+          277
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z125-light-more-button-normal.png",
+        "source_sha256": "c06f501b3342eb400bd8f3e4c1528833bc1fa1ca371fa14c861cb2ff5d64b5c1",
+        "crop_box": [
+          187,
+          705,
+          299,
+          760
+        ],
+        "requested_context_box": [
+          187,
+          705,
+          299,
+          765
+        ],
+        "ring_box": [
+          192,
+          710,
+          294,
+          760
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 158.1999969482422,
+          "width": 72.80000305175781,
+          "left": 158.1999969482422,
+          "right": 231,
+          "top": 572,
+          "height": 32,
+          "y": 572,
+          "bottom": 604
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          414,
+          222,
+          526,
+          277
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z125-light-more-button-focus.png",
+        "source_sha256": "4ba2b98f1d3d7d6f3bb8d080e7be79cc930fddd93711e07a54724923bbbf6ed8",
+        "crop_box": [
+          187,
+          705,
+          299,
+          760
+        ],
+        "requested_context_box": [
+          187,
+          705,
+          299,
+          765
+        ],
+        "ring_box": [
+          192,
+          710,
+          294,
+          760
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 158.1999969482422,
+          "width": 72.80000305175781,
+          "left": 158.1999969482422,
+          "right": 231,
+          "top": 572,
+          "height": 32,
+          "y": 572,
+          "bottom": 604
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          4,
+          310,
+          116,
+          365
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z125-light-more-button-focus.png",
+        "source_sha256": "93c6ae540b1754e3f87247760507dee7511c6b5159a01ee491c17ddf13124102",
+        "crop_box": [
+          187,
+          705,
+          299,
+          760
+        ],
+        "requested_context_box": [
+          187,
+          705,
+          299,
+          765
+        ],
+        "ring_box": [
+          192,
+          710,
+          294,
+          760
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 158.1999969482422,
+          "width": 72.80000305175781,
+          "left": 158.1999969482422,
+          "right": 231,
+          "top": 572,
+          "height": 32,
+          "y": 572,
+          "bottom": 604
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          414,
+          310,
+          526,
+          365
+        ]
+      }
+    ]
+  },
+  {
+    "cell": "z125-dark",
+    "sheet": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-review-20260930-final/z125-dark.png",
+    "sha256": "122889723f61727cdbb3adf701fdfb4e3837e6a2f39c0cc6636f3211d90d2b34",
+    "size": [
+      820,
+      380
+    ],
+    "resampled": false,
+    "entries": [
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z125-dark-search-input-normal.png",
+        "source_sha256": "060cfbe4c621659ef437aa9afb11c86e6fec1d9229c0950be9d099902fd32517",
+        "crop_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "requested_context_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "ring_box": [
+          15,
+          180,
+          403,
+          230
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 302,
+          "left": 16,
+          "right": 318,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          4,
+          46,
+          402,
+          106
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z125-dark-search-input-normal.png",
+        "source_sha256": "ab8a48b580b6b58fe9c69e2e43b7013f40a631499b2d6a5029d29869d0585ff6",
+        "crop_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "requested_context_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "ring_box": [
+          15,
+          180,
+          403,
+          230
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 302,
+          "left": 16,
+          "right": 318,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          414,
+          46,
+          812,
+          106
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z125-dark-search-input-focus.png",
+        "source_sha256": "e7f1fbeba5ac9a17d721170cccaee9b6bf409e66185833b29cd51474b7d0d406",
+        "crop_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "requested_context_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "ring_box": [
+          15,
+          180,
+          403,
+          230
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 302,
+          "left": 16,
+          "right": 318,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          4,
+          134,
+          402,
+          194
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z125-dark-search-input-focus.png",
+        "source_sha256": "29570be6305d352a63e5dc36d7dab286de36ae7b58c20a86101f97d9285740b5",
+        "crop_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "requested_context_box": [
+          10,
+          175,
+          408,
+          235
+        ],
+        "ring_box": [
+          15,
+          180,
+          403,
+          230
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 302,
+          "left": 16,
+          "right": 318,
+          "top": 148,
+          "height": 32,
+          "y": 148,
+          "bottom": 180
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          414,
+          134,
+          812,
+          194
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z125-dark-more-button-normal.png",
+        "source_sha256": "060cfbe4c621659ef437aa9afb11c86e6fec1d9229c0950be9d099902fd32517",
+        "crop_box": [
+          187,
+          705,
+          299,
+          760
+        ],
+        "requested_context_box": [
+          187,
+          705,
+          299,
+          765
+        ],
+        "ring_box": [
+          192,
+          710,
+          294,
+          760
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 158.1999969482422,
+          "width": 72.80000305175781,
+          "left": 158.1999969482422,
+          "right": 231,
+          "top": 572,
+          "height": 32,
+          "y": 572,
+          "bottom": 604
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          4,
+          222,
+          116,
+          277
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z125-dark-more-button-normal.png",
+        "source_sha256": "ab8a48b580b6b58fe9c69e2e43b7013f40a631499b2d6a5029d29869d0585ff6",
+        "crop_box": [
+          187,
+          705,
+          299,
+          760
+        ],
+        "requested_context_box": [
+          187,
+          705,
+          299,
+          765
+        ],
+        "ring_box": [
+          192,
+          710,
+          294,
+          760
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 158.1999969482422,
+          "width": 72.80000305175781,
+          "left": 158.1999969482422,
+          "right": 231,
+          "top": 572,
+          "height": 32,
+          "y": 572,
+          "bottom": 604
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          414,
+          222,
+          526,
+          277
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z125-dark-more-button-focus.png",
+        "source_sha256": "8090def8be8e6d3253de00f47f4709ef4a68d3d2d9cbe5664a35466f03402bdb",
+        "crop_box": [
+          187,
+          705,
+          299,
+          760
+        ],
+        "requested_context_box": [
+          187,
+          705,
+          299,
+          765
+        ],
+        "ring_box": [
+          192,
+          710,
+          294,
+          760
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 158.1999969482422,
+          "width": 72.80000305175781,
+          "left": 158.1999969482422,
+          "right": 231,
+          "top": 572,
+          "height": 32,
+          "y": 572,
+          "bottom": 604
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          4,
+          310,
+          116,
+          365
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z125-dark-more-button-focus.png",
+        "source_sha256": "6b8187f8c5db79056e1d779b026ba03b4a5ecf89c66bab25db4e3408af3a07e8",
+        "crop_box": [
+          187,
+          705,
+          299,
+          760
+        ],
+        "requested_context_box": [
+          187,
+          705,
+          299,
+          765
+        ],
+        "ring_box": [
+          192,
+          710,
+          294,
+          760
+        ],
+        "zoom": 1.25,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 158.1999969482422,
+          "width": 72.80000305175781,
+          "left": 158.1999969482422,
+          "right": 231,
+          "top": 572,
+          "height": 32,
+          "y": 572,
+          "bottom": 604
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 608,
+          "width": 880
+        },
+        "sheet_box": [
+          414,
+          310,
+          526,
+          365
+        ]
+      }
+    ]
+  },
+  {
+    "cell": "z150-light",
+    "sheet": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-review-20260930-final/z150-light.png",
+    "sha256": "a181e9a9baa8a79bdb51c0014f8e3960034eb3f1b89c73c2888da45f709f3d9d",
+    "size": [
+      768,
+      432
+    ],
+    "resampled": false,
+    "entries": [
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z150-light-search-input-normal.png",
+        "source_sha256": "44528f4fd5997629836ecd890d3dc71895f80e1a477d7f3ade58c27e815dfbc9",
+        "crop_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "requested_context_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "ring_box": [
+          18,
+          217,
+          377,
+          277
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 231.33334350585938,
+          "left": 16,
+          "right": 247.33334350585938,
+          "top": 148.6666717529297,
+          "height": 32,
+          "y": 148.6666717529297,
+          "bottom": 180.6666717529297
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          4,
+          46,
+          376,
+          119
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z150-light-search-input-normal.png",
+        "source_sha256": "b9a3687693849f3e8cc8302f25a43aa4a05a82b4b965b1a3ff77996a609bc433",
+        "crop_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "requested_context_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "ring_box": [
+          18,
+          217,
+          377,
+          277
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 231.33334350585938,
+          "left": 16,
+          "right": 247.33334350585938,
+          "top": 148.6666717529297,
+          "height": 32,
+          "y": 148.6666717529297,
+          "bottom": 180.6666717529297
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          388,
+          46,
+          760,
+          119
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z150-light-search-input-focus.png",
+        "source_sha256": "8cb1cc06d04c68cf42fd6998fada293404ce87cd1f0c81f6d573a7a5fcaf0919",
+        "crop_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "requested_context_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "ring_box": [
+          18,
+          217,
+          377,
+          277
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 231.33334350585938,
+          "left": 16,
+          "right": 247.33334350585938,
+          "top": 148.6666717529297,
+          "height": 32,
+          "y": 148.6666717529297,
+          "bottom": 180.6666717529297
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          4,
+          147,
+          376,
+          220
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z150-light-search-input-focus.png",
+        "source_sha256": "f26c8579c9e887ac17af4615cc8e25814946b0230bd604fe4af12851be70829a",
+        "crop_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "requested_context_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "ring_box": [
+          18,
+          217,
+          377,
+          277
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 231.33334350585938,
+          "left": 16,
+          "right": 247.33334350585938,
+          "top": 148.6666717529297,
+          "height": 32,
+          "y": 148.6666717529297,
+          "bottom": 180.6666717529297
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          388,
+          147,
+          760,
+          220
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z150-light-more-button-normal.png",
+        "source_sha256": "19b2c909b0e324ab06414655f2f76ca6b435afe8d11a5751b0fd57787cf6ad0a",
+        "crop_box": [
+          171,
+          694,
+          308,
+          760
+        ],
+        "requested_context_box": [
+          171,
+          694,
+          308,
+          767
+        ],
+        "ring_box": [
+          177,
+          700,
+          302,
+          760
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 122.33333587646484,
+          "width": 74.66667175292969,
+          "left": 122.33333587646484,
+          "right": 197.00000762939453,
+          "top": 470.66668701171875,
+          "height": 32,
+          "y": 470.66668701171875,
+          "bottom": 502.66668701171875
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          4,
+          248,
+          141,
+          314
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z150-light-more-button-normal.png",
+        "source_sha256": "2030e148af35a61651412c7cb5868da4f36d4284b6b0f929b3ea830d9d074e7f",
+        "crop_box": [
+          171,
+          694,
+          308,
+          760
+        ],
+        "requested_context_box": [
+          171,
+          694,
+          308,
+          767
+        ],
+        "ring_box": [
+          177,
+          700,
+          302,
+          760
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 122.33333587646484,
+          "width": 74.66667175292969,
+          "left": 122.33333587646484,
+          "right": 197.00000762939453,
+          "top": 470.66668701171875,
+          "height": 32,
+          "y": 470.66668701171875,
+          "bottom": 502.66668701171875
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          388,
+          248,
+          525,
+          314
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z150-light-more-button-focus.png",
+        "source_sha256": "0be2993809fd44e6a17cfdcfd051676a3de422714b35580a92bfadc2e40ea9c8",
+        "crop_box": [
+          171,
+          694,
+          308,
+          760
+        ],
+        "requested_context_box": [
+          171,
+          694,
+          308,
+          767
+        ],
+        "ring_box": [
+          177,
+          700,
+          302,
+          760
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 122.33333587646484,
+          "width": 74.66667175292969,
+          "left": 122.33333587646484,
+          "right": 197.00000762939453,
+          "top": 470.66668701171875,
+          "height": 32,
+          "y": 470.66668701171875,
+          "bottom": 502.66668701171875
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          4,
+          349,
+          141,
+          415
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z150-light-more-button-focus.png",
+        "source_sha256": "7642f5fed12dea251775c3920a0dd27c9bfc075165496f34c4346d5b96b3db70",
+        "crop_box": [
+          171,
+          694,
+          308,
+          760
+        ],
+        "requested_context_box": [
+          171,
+          694,
+          308,
+          767
+        ],
+        "ring_box": [
+          177,
+          700,
+          302,
+          760
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 122.33333587646484,
+          "width": 74.66667175292969,
+          "left": 122.33333587646484,
+          "right": 197.00000762939453,
+          "top": 470.66668701171875,
+          "height": 32,
+          "y": 470.66668701171875,
+          "bottom": 502.66668701171875
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          388,
+          349,
+          525,
+          415
+        ]
+      }
+    ]
+  },
+  {
+    "cell": "z150-dark",
+    "sheet": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-review-20260930-final/z150-dark.png",
+    "sha256": "cd14d944e2f555ac00231fb755998dc6dc64da8d9b2bf894435f4c9ac770bc6e",
+    "size": [
+      768,
+      432
+    ],
+    "resampled": false,
+    "entries": [
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z150-dark-search-input-normal.png",
+        "source_sha256": "1e1387cf484607e792953fae107efac447434af36faab86c716363c451e3cf2e",
+        "crop_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "requested_context_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "ring_box": [
+          18,
+          217,
+          377,
+          277
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 231.33334350585938,
+          "left": 16,
+          "right": 247.33334350585938,
+          "top": 148.6666717529297,
+          "height": 32,
+          "y": 148.6666717529297,
+          "bottom": 180.6666717529297
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          4,
+          46,
+          376,
+          119
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z150-dark-search-input-normal.png",
+        "source_sha256": "c0ba96e786cb92ef5b32a99908bb7c0241e141f345155de2c0d85d11624e9dbf",
+        "crop_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "requested_context_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "ring_box": [
+          18,
+          217,
+          377,
+          277
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 231.33334350585938,
+          "left": 16,
+          "right": 247.33334350585938,
+          "top": 148.6666717529297,
+          "height": 32,
+          "y": 148.6666717529297,
+          "bottom": 180.6666717529297
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          388,
+          46,
+          760,
+          119
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z150-dark-search-input-focus.png",
+        "source_sha256": "7f19ea85c1de1f252d29fa00bc89fed13183d8c9748b0252c1783b7bb680cfd8",
+        "crop_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "requested_context_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "ring_box": [
+          18,
+          217,
+          377,
+          277
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 231.33334350585938,
+          "left": 16,
+          "right": 247.33334350585938,
+          "top": 148.6666717529297,
+          "height": 32,
+          "y": 148.6666717529297,
+          "bottom": 180.6666717529297
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          4,
+          147,
+          376,
+          220
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z150-dark-search-input-focus.png",
+        "source_sha256": "f6b78b117b227566fe88f8689fa5861dbe08d964d28b0516a97eedca8a614747",
+        "crop_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "requested_context_box": [
+          12,
+          211,
+          384,
+          284
+        ],
+        "ring_box": [
+          18,
+          217,
+          377,
+          277
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 231.33334350585938,
+          "left": 16,
+          "right": 247.33334350585938,
+          "top": 148.6666717529297,
+          "height": 32,
+          "y": 148.6666717529297,
+          "bottom": 180.6666717529297
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          388,
+          147,
+          760,
+          220
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z150-dark-more-button-normal.png",
+        "source_sha256": "c3e6e836660d9285dd1aa5a29f40745986461095c044bb81d72dd32d5bd75c49",
+        "crop_box": [
+          171,
+          694,
+          308,
+          760
+        ],
+        "requested_context_box": [
+          171,
+          694,
+          308,
+          767
+        ],
+        "ring_box": [
+          177,
+          700,
+          302,
+          760
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 122.33333587646484,
+          "width": 74.66667175292969,
+          "left": 122.33333587646484,
+          "right": 197.00000762939453,
+          "top": 470.66668701171875,
+          "height": 32,
+          "y": 470.66668701171875,
+          "bottom": 502.66668701171875
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          4,
+          248,
+          141,
+          314
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z150-dark-more-button-normal.png",
+        "source_sha256": "0a51e1cde326a55444db8b619bf46c1ff865809f0e18485b1edc6b6e0039c002",
+        "crop_box": [
+          171,
+          694,
+          308,
+          760
+        ],
+        "requested_context_box": [
+          171,
+          694,
+          308,
+          767
+        ],
+        "ring_box": [
+          177,
+          700,
+          302,
+          760
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 122.33333587646484,
+          "width": 74.66667175292969,
+          "left": 122.33333587646484,
+          "right": 197.00000762939453,
+          "top": 470.66668701171875,
+          "height": 32,
+          "y": 470.66668701171875,
+          "bottom": 502.66668701171875
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          388,
+          248,
+          525,
+          314
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z150-dark-more-button-focus.png",
+        "source_sha256": "c3e6e836660d9285dd1aa5a29f40745986461095c044bb81d72dd32d5bd75c49",
+        "crop_box": [
+          171,
+          694,
+          308,
+          760
+        ],
+        "requested_context_box": [
+          171,
+          694,
+          308,
+          767
+        ],
+        "ring_box": [
+          177,
+          700,
+          302,
+          760
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 122.33333587646484,
+          "width": 74.66667175292969,
+          "left": 122.33333587646484,
+          "right": 197.00000762939453,
+          "top": 470.66668701171875,
+          "height": 32,
+          "y": 470.66668701171875,
+          "bottom": 502.66668701171875
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          4,
+          349,
+          141,
+          415
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z150-dark-more-button-focus.png",
+        "source_sha256": "522facce55db1d5b7f7dbcb7cb27278e66b767c25377e29a190c5ae63c94e8ca",
+        "crop_box": [
+          171,
+          694,
+          308,
+          760
+        ],
+        "requested_context_box": [
+          171,
+          694,
+          308,
+          767
+        ],
+        "ring_box": [
+          177,
+          700,
+          302,
+          760
+        ],
+        "zoom": 1.5,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 122.33333587646484,
+          "width": 74.66667175292969,
+          "left": 122.33333587646484,
+          "right": 197.00000762939453,
+          "top": 470.66668701171875,
+          "height": 32,
+          "y": 470.66668701171875,
+          "bottom": 502.66668701171875
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "viewport": {
+          "height": 506,
+          "width": 733
+        },
+        "sheet_box": [
+          388,
+          349,
+          525,
+          415
+        ]
+      }
+    ]
+  },
+  {
+    "cell": "z200-light",
+    "sheet": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-review-20260930-final/z200-light.png",
+    "sha256": "ed1c3ef83e99d45e02f96ed3995ff7c132e60129341b8fb16c4eb31699278e29",
+    "size": [
+      1936,
+      528
+    ],
+    "resampled": false,
+    "entries": [
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z200-light-search-input-normal.png",
+        "source_sha256": "c3e6e836660d9285dd1aa5a29f40745986461095c044bb81d72dd32d5bd75c49",
+        "crop_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "requested_context_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "ring_box": [
+          24,
+          232,
+          964,
+          313
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 462,
+          "left": 16,
+          "right": 478,
+          "top": 120.234375,
+          "height": 32,
+          "y": 120.234375,
+          "bottom": 152.234375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 57
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          4,
+          46,
+          960,
+          143
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z200-light-search-input-normal.png",
+        "source_sha256": "21a4b43ccf60ddec2244a6ca4acdaef8651fef087b6733354e35a9eb763f13bb",
+        "crop_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "requested_context_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "ring_box": [
+          24,
+          232,
+          964,
+          313
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 462,
+          "left": 16,
+          "right": 478,
+          "top": 120.234375,
+          "height": 32,
+          "y": 120.234375,
+          "bottom": 152.234375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 57
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          972,
+          46,
+          1928,
+          143
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z200-light-search-input-focus.png",
+        "source_sha256": "c3e6e836660d9285dd1aa5a29f40745986461095c044bb81d72dd32d5bd75c49",
+        "crop_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "requested_context_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "ring_box": [
+          24,
+          232,
+          964,
+          313
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 462,
+          "left": 16,
+          "right": 478,
+          "top": 120.234375,
+          "height": 32,
+          "y": 120.234375,
+          "bottom": 152.234375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 57
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          4,
+          171,
+          960,
+          268
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z200-light-search-input-focus.png",
+        "source_sha256": "da886aa57e6ec39939d53c38b903eddf3164ecbf7399b25db549479c7955480f",
+        "crop_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "requested_context_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "ring_box": [
+          24,
+          232,
+          964,
+          313
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 462,
+          "left": 16,
+          "right": 478,
+          "top": 120.234375,
+          "height": 32,
+          "y": 120.234375,
+          "bottom": 152.234375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 57
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          972,
+          171,
+          1928,
+          268
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z200-light-more-button-normal.png",
+        "source_sha256": "c3e6e836660d9285dd1aa5a29f40745986461095c044bb81d72dd32d5bd75c49",
+        "crop_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "requested_context_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "ring_box": [
+          468,
+          233,
+          632,
+          314
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 238,
+          "width": 74,
+          "left": 238,
+          "right": 312,
+          "top": 120.734375,
+          "height": 32,
+          "y": 120.734375,
+          "bottom": 152.734375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 231
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          4,
+          296,
+          184,
+          393
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z200-light-more-button-normal.png",
+        "source_sha256": "15a6390a882b30830312d8d7464e67c08f4dad093f41d70de24dc81187a8c477",
+        "crop_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "requested_context_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "ring_box": [
+          468,
+          233,
+          632,
+          314
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 238,
+          "width": 74,
+          "left": 238,
+          "right": 312,
+          "top": 120.734375,
+          "height": 32,
+          "y": 120.734375,
+          "bottom": 152.734375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 231
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          972,
+          296,
+          1152,
+          393
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z200-light-more-button-focus.png",
+        "source_sha256": "c3e6e836660d9285dd1aa5a29f40745986461095c044bb81d72dd32d5bd75c49",
+        "crop_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "requested_context_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "ring_box": [
+          468,
+          233,
+          632,
+          314
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 238,
+          "width": 74,
+          "left": 238,
+          "right": 312,
+          "top": 120.734375,
+          "height": 32,
+          "y": 120.734375,
+          "bottom": 152.734375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 231
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          4,
+          421,
+          184,
+          518
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z200-light-more-button-focus.png",
+        "source_sha256": "3661fac718f4b3ca3a1238b34f1a1b94ac4b58499fac0e8bf6f118926811dd9a",
+        "crop_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "requested_context_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "ring_box": [
+          468,
+          233,
+          632,
+          314
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 238,
+          "width": 74,
+          "left": 238,
+          "right": 312,
+          "top": 120.734375,
+          "height": 32,
+          "y": 120.734375,
+          "bottom": 152.734375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 231
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          972,
+          421,
+          1152,
+          518
+        ]
+      }
+    ]
+  },
+  {
+    "cell": "z200-dark",
+    "sheet": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-review-20260930-final/z200-dark.png",
+    "sha256": "128da733a4fcd6754bbaadb1a6149419aa7548f3bfd519f4516315229edbf53f",
+    "size": [
+      1936,
+      528
+    ],
+    "resampled": false,
+    "entries": [
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z200-dark-search-input-normal.png",
+        "source_sha256": "c3e6e836660d9285dd1aa5a29f40745986461095c044bb81d72dd32d5bd75c49",
+        "crop_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "requested_context_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "ring_box": [
+          24,
+          232,
+          964,
+          313
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 462,
+          "left": 16,
+          "right": 478,
+          "top": 120.234375,
+          "height": 32,
+          "y": 120.234375,
+          "bottom": 152.234375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 57
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          4,
+          46,
+          960,
+          143
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z200-dark-search-input-normal.png",
+        "source_sha256": "776510394531ed8657201816b30004a4cb60414e8131017dc6d45de4369e7f7d",
+        "crop_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "requested_context_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "ring_box": [
+          24,
+          232,
+          964,
+          313
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 462,
+          "left": 16,
+          "right": 478,
+          "top": 120.234375,
+          "height": 32,
+          "y": 120.234375,
+          "bottom": 152.234375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 57
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          972,
+          46,
+          1928,
+          143
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z200-dark-search-input-focus.png",
+        "source_sha256": "c3e6e836660d9285dd1aa5a29f40745986461095c044bb81d72dd32d5bd75c49",
+        "crop_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "requested_context_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "ring_box": [
+          24,
+          232,
+          964,
+          313
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 462,
+          "left": 16,
+          "right": 478,
+          "top": 120.234375,
+          "height": 32,
+          "y": 120.234375,
+          "bottom": 152.234375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 57
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          4,
+          171,
+          960,
+          268
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#search-input",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z200-dark-search-input-focus.png",
+        "source_sha256": "f76a3f56a8466312a5d949d7a0ed14b452652da3ccfb20580a0497fd745b96f3",
+        "crop_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "requested_context_box": [
+          16,
+          224,
+          972,
+          321
+        ],
+        "ring_box": [
+          24,
+          232,
+          964,
+          313
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 16,
+          "width": 462,
+          "left": 16,
+          "right": 478,
+          "top": 120.234375,
+          "height": 32,
+          "y": 120.234375,
+          "bottom": 152.234375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 57
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          972,
+          171,
+          1928,
+          268
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z200-dark-more-button-normal.png",
+        "source_sha256": "c3e6e836660d9285dd1aa5a29f40745986461095c044bb81d72dd32d5bd75c49",
+        "crop_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "requested_context_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "ring_box": [
+          468,
+          233,
+          632,
+          314
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 238,
+          "width": 74,
+          "left": 238,
+          "right": 312,
+          "top": 120.734375,
+          "height": 32,
+          "y": 120.734375,
+          "bottom": 152.734375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 231
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          4,
+          296,
+          184,
+          393
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "normal",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z200-dark-more-button-normal.png",
+        "source_sha256": "cebd2847299b8ce0a78359ea3b0f63508b65ef5b12bdcbda2c6c424902a2791f",
+        "crop_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "requested_context_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "ring_box": [
+          468,
+          233,
+          632,
+          314
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 238,
+          "width": 74,
+          "left": 238,
+          "right": 312,
+          "top": 120.734375,
+          "height": 32,
+          "y": 120.734375,
+          "bottom": 152.734375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 231
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          972,
+          296,
+          1152,
+          393
+        ]
+      },
+      {
+        "package": "original",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/original/z200-dark-more-button-focus.png",
+        "source_sha256": "c3e6e836660d9285dd1aa5a29f40745986461095c044bb81d72dd32d5bd75c49",
+        "crop_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "requested_context_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "ring_box": [
+          468,
+          233,
+          632,
+          314
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 238,
+          "width": 74,
+          "left": 238,
+          "right": 312,
+          "top": 120.734375,
+          "height": 32,
+          "y": 120.734375,
+          "bottom": 152.734375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 231
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          4,
+          421,
+          184,
+          518
+        ]
+      },
+      {
+        "package": "final",
+        "selector": "#more-button",
+        "state": "focus",
+        "source": "/mnt/c/Users/Administrator/Downloads/HeedShots/control-geometry-20260930/final/z200-dark-more-button-focus.png",
+        "source_sha256": "756379edf9d5da3adcb30349d34df138868c7f9f91a4c7b9ec6f727b7fb0703c",
+        "crop_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "requested_context_box": [
+          460,
+          225,
+          640,
+          322
+        ],
+        "ring_box": [
+          468,
+          233,
+          632,
+          314
+        ],
+        "zoom": 2.0,
+        "gtk_scale": 1,
+        "rect": {
+          "x": 238,
+          "width": 74,
+          "left": 238,
+          "right": 312,
+          "top": 120.734375,
+          "height": 32,
+          "y": 120.734375,
+          "bottom": 152.734375
+        },
+        "scroll": {
+          "x": 0,
+          "y": 231
+        },
+        "viewport": {
+          "height": 380,
+          "width": 550
+        },
+        "sheet_box": [
+          972,
+          421,
+          1152,
+          518
+        ]
+      }
+    ]
+  }
+]

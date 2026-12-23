@@ -1,0 +1,1 @@
+{"account_id":"synthetic-sibling","mailbox":"INBOX","uidvalidity":71,"uidnext":18,"complete":true,"entries":[{"uid":17,"internal_date":1700000000,"sender":"test@example.test","subject":"Sibling probe","body":"Sibling-only cached message","flags":[]}]}

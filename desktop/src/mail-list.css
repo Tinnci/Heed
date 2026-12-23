@@ -1,0 +1,255 @@
+@import "./component-base.css";
+
+.list-pane.heed-components {
+  --mail-list-font: var(--heed-font-control);
+  --mail-list-meta: var(--heed-font-meta);
+  --mail-list-title: var(--heed-font-title);
+  color: var(--foreground);
+}
+.heed-components .mail-list-header {
+  padding: var(--space-2) var(--space-4);
+}
+.heed-components .mail-list-context,
+.heed-components .mail-list-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.heed-components .mail-list-context p {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  font-size: var(--mail-list-font);
+}
+.heed-components .mail-list-context button {
+  height: 24px;
+  flex-shrink: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+.heed-components .mail-list-context button:hover {
+  background: var(--muted);
+}
+.heed-components .mail-list-title {
+  margin-top: 4px;
+}
+.heed-components h1 {
+  font-size: var(--mail-list-title);
+  letter-spacing: normal;
+}
+.heed-components .mail-list-description {
+  margin: 4px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--mail-list-meta);
+  color: var(--muted-foreground);
+}
+.heed-components .mail-search {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 var(--space-4);
+}
+.heed-components .mail-search input {
+  color: var(--foreground);
+  background: var(--background);
+  font-size: var(--mail-list-font);
+  height: 32px;
+  border-width: 1px;
+}
+.heed-components .mail-search button {
+  height: 32px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.heed-components .mail-search-scope {
+  margin: 4px var(--space-4) var(--space-2);
+  font-size: var(--mail-list-meta);
+  color: var(--muted-foreground);
+}
+.heed-components .mail-list-status {
+  max-height: 4.5em;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+  padding: 0 var(--space-4);
+  color: var(--muted-foreground);
+  font-size: var(--mail-list-font);
+}
+.heed-components .mail-list-status:not(:empty) {
+  padding-bottom: 4px;
+}
+.heed-components .message-list {
+  border-top: 1px solid var(--border);
+}
+.heed-components .message-list:focus {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+.heed-components .message-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--heed-space-2);
+  row-gap: 2px;
+  min-height: var(--heed-row-min-height);
+  height: auto;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: var(--heed-space-compact) var(--space-4);
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+  transform: none;
+}
+.heed-components .message-row:hover:not(:disabled) {
+  background: var(--accent);
+}
+.heed-components .message-row.selected {
+  background: var(--secondary);
+  box-shadow: inset 3px 0 var(--primary);
+}
+.heed-components .message-row:focus {
+  outline-offset: calc(-1 * var(--focus-width));
+}
+.heed-components .message-row:disabled {
+  opacity: 1;
+}
+.heed-components .row-top {
+  display: contents;
+}
+.heed-components .row-top strong {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: var(--mail-list-font);
+  font-weight: 500;
+}
+.heed-components .unread .row-top strong {
+  font-weight: 700;
+}
+.heed-components .row-top time {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  font-size: var(--mail-list-meta);
+  color: var(--muted-foreground);
+}
+.heed-components .row-subject {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--mail-list-font);
+  font-weight: 400;
+}
+.heed-components .unread .row-subject {
+  font-weight: 650;
+}
+.heed-components .row-meta {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--heed-space-compact);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--mail-list-meta);
+}
+.heed-components .row-read-state {
+  display: inline-flex;
+  align-items: center;
+}
+.heed-components .unread-dot {
+  display: none;
+}
+.heed-components .row-meta [data-slot="badge"] {
+  color: var(--muted-foreground);
+  font-size: var(--mail-list-meta);
+  border-width: 0;
+  padding: 0;
+  border-radius: 0;
+}
+.heed-components .mail-more {
+  flex-shrink: 0;
+  height: 32px;
+  margin: 4px auto;
+  color: var(--primary);
+  background: var(--background);
+}
+
+/* WebKitGTK can draw diagonals across rounded solid borders at page zoom.
+   Keep the border's layout space, and paint these two strokes with an inset
+   shadow. Keep the 2px focus indicator and its 2px separation from the stroke. */
+.heed-components #search-input {
+  --mail-control-stroke: var(--input);
+}
+.heed-components #more-button {
+  --mail-control-stroke: var(--border);
+}
+:where(:root[data-theme="dark"]) .heed-components #more-button {
+  --mail-control-stroke: var(--input);
+}
+.heed-components :is(#search-input, #more-button) {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--mail-control-stroke);
+  scroll-margin: 6px;
+}
+.heed-components :is(#search-input, #more-button):focus-visible {
+  --mail-control-stroke: var(--ring);
+}
+.heed-components :is(#search-input, #more-button):focus {
+  /* Both rounded controls' outlines can hit the same WebKit drawing defect. */
+  outline-color: transparent;
+  box-shadow:
+    inset 0 0 0 1px var(--mail-control-stroke),
+    0 0 0 2px var(--heed-list),
+    0 0 0 4px var(--ring);
+}
+@media (forced-colors: active) {
+  /* Shadows are removed by high-contrast rendering; retain a real boundary. */
+  .heed-components :is(#search-input, #more-button) {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .heed-components :is(#search-input, #more-button):focus {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}
+
+/* Layout formerly in style.css belonged only to the retired native list. */
+.heed-components .mail-list-header,
+.heed-components .mail-search,
+.heed-components .mail-search-scope {
+  flex-shrink: 0;
+}
+.heed-components .message-list {
+  min-height: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+.heed-components .row-top strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.heed-components .row-top time {
+  flex-shrink: 0;
+}
+.heed-components .row-subject {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heed-components .message-row:not(.unread) .row-top strong,
+.heed-components .message-row:not(.unread) .row-subject {
+  color: var(--muted-foreground);
+}

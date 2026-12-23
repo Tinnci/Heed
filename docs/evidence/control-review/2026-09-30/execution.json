@@ -1,0 +1,22 @@
+{
+  "head": "26804db",
+  "original_capture_exit_code": 0,
+  "geometry_comparison_exit_code": 0,
+  "geometry_pairs": 32,
+  "frontend_tests": 93,
+  "geometry_tests": 7,
+  "sheet_tests": 4,
+  "formal_reviewed_sheets": 8,
+  "formal_reviewed_control_crops": 64,
+  "product_modified": false,
+  "limitations": [
+    "historical screenshot freeze root cause not established",
+    "full 40-cell workspace pixel review still open",
+    "not independent arbitration"
+  ],
+  "script_sha256": {
+    "scripts/control_geometry.py": "dc807ba7fd09cb8628eb60346f2de77729477c492a06535a4607f7842ed5fa04",
+    "scripts/control-review-sheets.py": "a4ed3389995815e42223504cd6e3914fed3e1a36662de3b981cd29f3b924ea7c",
+    "scripts/test-control-review-sheets.py": "0c06dbd899507b565e65ae223a842f0fc02c8e13b57992671280c617a7cabf54"
+  }
+}

@@ -1,0 +1,455 @@
+import { useImperativeHandle, useLayoutEffect, useRef, useEffect, useState, type Ref } from "react";
+import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
+import { Button } from "./components/ui/button";
+import { Checkbox } from "./components/ui/checkbox";
+import type { ReaderState } from "./mail-workspace";
+export type { ReaderState } from "./mail-workspace";
+import "./mail-reader.css";
+import { AnalysisPanel } from "./analysis-panel";
+import { ConversationPanel } from "./conversation-panel";
+import { InsightsPanel } from "./insights-panel";
+import { ReplyDraftPanel } from "./reply-draft-panel";
+import { createContentController } from "./content-controller";
+import type { CoreClient } from "./generated/core-api";
+
+function ContentPanel({
+  entry,
+  client,
+  allowed,
+}: {
+  entry: string;
+  client: CoreClient;
+  allowed: (method: string) => boolean;
+}) {
+  const [attachments, setAttachments] = useState<string[]>([]);
+  const [, redraw] = useState(0);
+  const [controller] = useState(() => createContentController(client, () => redraw((n) => n + 1)));
+  useEffect(() => {
+    controller.select(entry);
+  }, [entry, controller]);
+  useEffect(() => () => controller.dispose(), [controller]);
+  const content = controller.snapshot();
+  if (content.entry !== entry) return null;
+  return (
+    <section aria-label="本地内容与分析">
+      <Button
+        type="button"
+        variant="outline"
+        disabled={content.loading || !allowed("get_content_manifest")}
+        onClick={() => {
+          setAttachments([]);
+          controller.invalidateEvidence();
+          void controller.refresh();
+        }}
+      >
+        查看本地附件文本
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={!allowed("cancel_index_jobs")}
+        onClick={() => {
+          void controller.cancelJobs();
+        }}
+      >
+        停止全部本地索引任务
+      </Button>
+      <p role="status">
+        {content.loading
+          ? "正在读取…"
+          : content.error ||
+            (content.manifest
+              ? `提取状态：${content.manifest.coverage.state} · 版本：${content.manifest.coverage.freshness} · 仅缓存内容，远程完整性未知`
+              : "")}
+      </p>
+      {content.manifest?.attachments.map((a) => (
+        <p key={a.id}>
+          {a.filename || "未命名附件"} · {a.extraction}
+        </p>
+      ))}
+      {content.manifest?.documents
+        .filter((d) => d.kind === "attachment_text")
+        .map((d) => (
+          <Button
+            key={d.id}
+            type="button"
+            variant="outline"
+            disabled={content.loading}
+            onClick={() => {
+              void controller.read(d.id);
+            }}
+          >
+            {d.page_number ? `第 ${d.page_number} 页` : "附件文本"}
+            {d.section_label ? ` · ${d.section_label}` : ""} · {d.part_key}
+          </Button>
+        ))}
+      {content.manifest && allowed("get_message_evidence") && (
+        <fieldset disabled={content.loading}>
+          <legend>分析证据预览</legend>
+          <p>正文始终包含；仅包含勾选的附件文本。此预览不生成摘要。</p>
+          {content.manifest.attachments.map((a) => (
+            <label key={a.id} className="reader-evidence-option">
+              <Checkbox
+                checked={attachments.includes(a.id)}
+                onCheckedChange={(checked) => {
+                  const isChecked = checked === true;
+                  setAttachments((previous) =>
+                    isChecked ? [...previous, a.id] : previous.filter((id) => id !== a.id),
+                  );
+                  controller.invalidateEvidence();
+                }}
+              />
+              <span>
+                {a.filename || "未命名附件"} · {a.extraction}
+              </span>
+            </label>
+          ))}
+          {content.manifest.source_version === undefined && (
+            <p>当前邮件没有可用的缓存来源；提取状态：{content.manifest.coverage.state}。</p>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            disabled={content.manifest.source_version === undefined}
+            onClick={() => {
+              void controller.prepareEvidence(attachments);
+            }}
+          >
+            预览正文与所选附件证据
+          </Button>
+        </fieldset>
+      )}
+      {content.manifest && (
+        <AnalysisPanel
+          key={JSON.stringify([entry, content.manifest.source_version, [...attachments].sort()])}
+          entry={entry}
+          version={content.manifest.source_version}
+          attachments={attachments}
+          client={client}
+          allowed={allowed}
+          openSource={(passage, version) => {
+            void controller.read(passage.document_id, passage.locator.start, version);
+          }}
+        />
+      )}
+      {content.manifest && (
+        <AnalysisPanel
+          task="question"
+          key={JSON.stringify([
+            "question",
+            entry,
+            content.manifest.source_version,
+            [...attachments].sort(),
+          ])}
+          entry={entry}
+          version={content.manifest.source_version}
+          attachments={attachments}
+          client={client}
+          allowed={allowed}
+          openSource={(passage, version) => {
+            void controller.read(passage.document_id, passage.locator.start, version);
+          }}
+        />
+      )}
+      {content.manifest && (
+        <InsightsPanel
+          key={JSON.stringify([
+            "insights",
+            entry,
+            content.manifest.source_version,
+            [...attachments].sort(),
+          ])}
+          entry={entry}
+          version={content.manifest.source_version}
+          attachments={attachments}
+          client={client}
+          allowed={allowed}
+          openSource={(document, offset, version) => {
+            void controller.read(document, offset, version);
+          }}
+        />
+      )}
+
+      {content.evidence && (
+        <section aria-label="分析证据预览结果">
+          <p>
+            证据包 {content.evidence.packet_id} · 资料库 {content.evidence.profile_id} · 来源{" "}
+            {content.evidence.source_id ?? "未缓存"} · 解析器{" "}
+            {content.evidence.parser_version ?? "未知"}
+          </p>
+          <p>
+            来源版本 {content.evidence.source_version} ·{" "}
+            {content.evidence.coverage.selected_text_complete
+              ? "所选缓存文本已完整包含"
+              : "所选文本未完整包含"}{" "}
+            · 提取状态 {content.evidence.coverage.extraction.state} · 远程完整性未知
+          </p>
+          {content.evidence.passages.map((p) => (
+            <div key={p.id}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={content.loading || !allowed("read_document")}
+                onClick={() => {
+                  const sourceVersion = content.evidence?.source_version ?? undefined;
+                  void controller.read(p.document_id, p.locator.start, sourceVersion);
+                }}
+              >
+                {p.kind === "body" ? "正文" : "附件"}
+                {p.locator.page_number ? ` · 第 ${p.locator.page_number} 页` : ""}
+                {p.locator.section_label ? ` · ${p.locator.section_label}` : ""} · 字符{" "}
+                {p.locator.start}–{p.locator.end}
+              </Button>
+              <pre className="reader-source-text">{p.text}</pre>
+            </div>
+          ))}
+          {content.evidence.omissions.length > 0 && (
+            <p>
+              未包含的文本：
+              {content.evidence.omissions
+                .map(
+                  (o) =>
+                    `${o.reason}${o.extraction ? ` (${o.extraction})` : ""}${o.omitted_chars !== null ? ` · ${o.omitted_chars} 字符` : ""}`,
+                )
+                .join("、")}
+            </p>
+          )}
+        </section>
+      )}
+      {content.document && (
+        <div role="region" aria-label="本地来源纯文本" tabIndex={0}>
+          <p>
+            来源版本 {content.document.source_version} ·{" "}
+            {content.document.locator.page_number
+              ? `第 ${content.document.locator.page_number} 页`
+              : "文本"}
+            {content.document.locator.section_label
+              ? ` · ${content.document.locator.section_label}`
+              : ""}{" "}
+            · 字符 {content.document.offset}–{content.document.end_offset}
+          </p>
+          <pre className="reader-source-text">{content.document.text}</pre>
+          {content.document.next_offset !== null && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={content.loading}
+              onClick={() => {
+                void controller.more();
+              }}
+            >
+              继续读取来源
+            </Button>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+type Handle = { closeDetails(): boolean };
+
+function MailReader({
+  state,
+  seen,
+  more,
+  ref,
+  contentClient,
+  contentAllowed,
+  openMember,
+  accountId,
+}: {
+  state: ReaderState;
+  seen: () => void;
+  more: () => void;
+  ref: Ref<Handle>;
+  contentClient?: CoreClient;
+  contentAllowed: (method: string) => boolean;
+  openMember?: (entry: string) => void;
+  accountId?: string | null;
+}) {
+  const article = useRef<HTMLElement>(null);
+  const details = useRef<HTMLDetailsElement>(null);
+  const subject = state.message?.subject || "无主题";
+  const sender = state.message?.sender || "未知发件人";
+  const date = new Date((state.message?.internal_date ?? NaN) * 1000);
+  const validDate = Number.isFinite(date.getTime());
+  const dateText = validDate
+    ? date.toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })
+    : "时间未知";
+  function closeDetails() {
+    if (!details.current?.open) return false;
+    details.current.open = false;
+    details.current.querySelector("summary")?.focus();
+    return true;
+  }
+  useImperativeHandle(ref, () => ({ closeDetails }), []);
+  const messageId = state.message?.id;
+  useLayoutEffect(() => {
+    if (messageId === undefined) return;
+    if (details.current) details.current.open = false;
+    const panel = details.current?.querySelector<HTMLElement>(".reader-details-panel");
+    if (panel) panel.scrollTop = 0;
+    if (article.current?.parentElement) article.current.parentElement.scrollTop = 0;
+  }, [messageId]);
+  return (
+    <>
+      <div id="reader-empty" className="reader-empty" role="status" hidden={Boolean(state.message)}>
+        <div className="empty-symbol" aria-hidden="true">
+          ✉
+        </div>
+        <h2>{state.emptyTitle}</h2>
+        <p>{state.emptyText}</p>
+      </div>
+      <article
+        ref={article}
+        id="reader"
+        className="reader"
+        hidden={!state.message}
+        aria-labelledby="reader-subject"
+      >
+        <header className="reader-header">
+          <div className="reader-tools">
+            <details ref={details} className="reader-details">
+              <summary id="reader-details-trigger">邮件详情</summary>
+              <div
+                className="reader-details-panel"
+                tabIndex={0}
+                role="region"
+                aria-labelledby="reader-details-trigger"
+              >
+                <dl>
+                  <dt>主题</dt>
+                  <dd id="reader-full-subject">{subject}</dd>
+                  <dt>发件人</dt>
+                  <dd id="reader-full-sender">{sender}</dd>
+                  <dt>时间</dt>
+                  <dd>{dateText}</dd>
+                </dl>
+              </div>
+            </details>
+            <Button
+              id="seen-button"
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={state.seenDisabled}
+              onClick={seen}
+            >
+              {state.seenLabel}
+            </Button>
+          </div>
+          <h2 id="reader-subject">{subject}</h2>
+          <p id="reader-sender" className="reader-sender">
+            {sender}
+          </p>
+          <time id="reader-date" dateTime={validDate ? date.toISOString() : undefined}>
+            {dateText}
+          </time>
+        </header>
+        <p id="operation-state" className="operation-state" role="status" hidden={!state.operation}>
+          {state.operation}
+        </p>
+        <div
+          id="reader-body"
+          className="reader-body"
+          tabIndex={0}
+          role="region"
+          aria-label="邮件正文"
+        >
+          {state.message && state.body === "" ? "这封邮件的正文为空。" : state.body}
+        </div>
+        {state.bodyPage?.truncated && (
+          <div className="reader-continuation">
+            <p role="status">
+              已读取 {state.bodyPage.end_offset} / {state.bodyPage.total_chars} 字符
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={state.bodyLoading || state.bodyUnavailable}
+              onClick={more}
+            >
+              {state.bodyLoading ? "正在读取…" : "继续读取正文"}
+            </Button>
+          </div>
+        )}
+        {state.message && contentClient && (
+          <ReplyDraftPanel
+            entry={state.message.id}
+            accountId={accountId ?? ""}
+            sender={state.message.sender}
+            subject={state.message.subject}
+            originalBody={state.body ?? ""}
+            client={contentClient}
+            allowed={contentAllowed}
+          />
+        )}
+        {state.message && contentClient && (
+          <ConversationPanel
+            key={JSON.stringify([state.message.id, state.bodyPage?.version])}
+            entry={state.message.id}
+            sourceVersion={state.bodyPage?.version}
+            client={contentClient}
+            allowed={contentAllowed}
+            openMember={openMember}
+          />
+        )}
+        {state.message && contentClient && (
+          <ContentPanel
+            key={state.message.id}
+            entry={state.message.id}
+            client={contentClient}
+            allowed={contentAllowed}
+          />
+        )}
+      </article>
+    </>
+  );
+}
+
+// The controller only supplies snapshots and actions. No read or Seen is
+// triggered by mounting, status updates, metadata expansion or theme changes.
+export function mountMailReader(
+  container: HTMLElement,
+  seen: () => void,
+  initial: ReaderState,
+  more: () => void = () => {},
+  contentClient?: CoreClient,
+  contentAllowed: (method: string) => boolean = () => true,
+  openMember?: (entry: string) => void,
+  accountId: () => string | null = () => null,
+) {
+  const root = createRoot(container);
+  const ref: { current: Handle | null } = { current: null };
+  let disposed = false;
+  const update = (state: ReaderState) => {
+    if (!disposed)
+      flushSync(() =>
+        root.render(
+          <MailReader
+            state={state}
+            seen={seen}
+            more={more}
+            ref={ref}
+            contentClient={contentClient}
+            contentAllowed={contentAllowed}
+            openMember={openMember}
+            accountId={accountId()}
+          />,
+        ),
+      );
+  };
+  update(initial);
+  return {
+    update,
+    closeDetails: () => ref.current?.closeDetails() ?? false,
+    dispose() {
+      if (!disposed) {
+        disposed = true;
+        root.unmount();
+      }
+    },
+  };
+}

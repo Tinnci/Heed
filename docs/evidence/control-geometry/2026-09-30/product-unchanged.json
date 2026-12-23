@@ -1,0 +1,9 @@
+{
+  "compared_to": "01f92ee",
+  "paths": [
+    "desktop/src",
+    "desktop/src-tauri",
+    "core"
+  ],
+  "git_diff_empty": true
+}

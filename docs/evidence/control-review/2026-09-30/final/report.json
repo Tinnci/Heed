@@ -1,0 +1,3839 @@
+{
+  "passed": true,
+  "scope": "A1 geometry; native keyboard then explicit identical scroll; not A3/A5 acceptance",
+  "cells": [
+    {
+      "id": "z100-light",
+      "native": {
+        "run": "6bd0264b30a0b485244d7474dc8ae419",
+        "generation": 1,
+        "target": "0x636ec70f3a30",
+        "count": 1,
+        "pid": 592148,
+        "zoom": 1.0,
+        "text_only": false,
+        "gtk_scale": 1,
+        "allocated_width": 1100,
+        "allocated_height": 760
+      },
+      "states": [
+        {
+          "selector": "#search-input",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 301,
+              "left": 16,
+              "right": 317,
+              "top": 148,
+              "height": 32,
+              "y": 148,
+              "bottom": 180
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "301px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "0px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 760,
+              "width": 1100
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(82, 100, 90) 0px 0px 0px 1px inset",
+              "outline": "3px none rgb(38, 48, 57)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": false
+          },
+          "screenshot": "z100-light-search-input-normal.png"
+        },
+        {
+          "selector": "#search-input",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 301,
+              "left": 16,
+              "right": 317,
+              "top": 148,
+              "height": 32,
+              "y": 148,
+              "bottom": 180
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "301px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "0px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 760,
+              "width": 1100
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(43, 98, 77) 0px 0px 0px 1px inset, rgb(252, 253, 251) 0px 0px 0px 2px, rgb(43, 98, 77) 0px 0px 0px 4px",
+              "outline": "2px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": true
+          },
+          "screenshot": "z100-light-search-input-focus.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 157.5,
+              "width": 74,
+              "left": 157.5,
+              "right": 231.5,
+              "top": 724,
+              "height": 32,
+              "y": 724,
+              "bottom": 756
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "74px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "4px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "157.5px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "157.5px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 760,
+              "width": 1100
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(213, 223, 215) 0px 0px 0px 1px inset",
+              "outline": "3px none rgb(38, 48, 57)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": null,
+            "focus": false
+          },
+          "screenshot": "z100-light-more-button-normal.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 157.5,
+              "width": 74,
+              "left": 157.5,
+              "right": 231.5,
+              "top": 724,
+              "height": 32,
+              "y": 724,
+              "bottom": 756
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "74px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "4px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "157.5px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "157.5px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 760,
+              "width": 1100
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(43, 98, 77) 0px 0px 0px 1px inset, rgb(252, 253, 251) 0px 0px 0px 2px, rgb(43, 98, 77) 0px 0px 0px 4px",
+              "outline": "2px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": null,
+            "focus": true
+          },
+          "screenshot": "z100-light-more-button-focus.png"
+        }
+      ],
+      "durable_before": {
+        "opened": 0,
+        "operations": 0
+      },
+      "durable_after": {
+        "opened": 0,
+        "operations": 0
+      }
+    },
+    {
+      "id": "z100-dark",
+      "native": {
+        "run": "6bd0264b30a0b485244d7474dc8ae419",
+        "generation": 2,
+        "target": "0x636ec70f3a30",
+        "count": 1,
+        "pid": 592148,
+        "zoom": 1.0,
+        "text_only": false,
+        "gtk_scale": 1,
+        "allocated_width": 1100,
+        "allocated_height": 760
+      },
+      "states": [
+        {
+          "selector": "#search-input",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 301,
+              "left": 16,
+              "right": 317,
+              "top": 148,
+              "height": 32,
+              "y": 148,
+              "bottom": 180
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "301px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "0px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 760,
+              "width": 1100
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(176, 191, 181) 0px 0px 0px 1px inset",
+              "outline": "3px none rgb(226, 235, 229)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": false
+          },
+          "screenshot": "z100-dark-search-input-normal.png"
+        },
+        {
+          "selector": "#search-input",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 301,
+              "left": 16,
+              "right": 317,
+              "top": 148,
+              "height": 32,
+              "y": 148,
+              "bottom": 180
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "301px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "0px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 760,
+              "width": 1100
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(145, 209, 174) 0px 0px 0px 1px inset, rgb(21, 30, 24) 0px 0px 0px 2px, rgb(145, 209, 174) 0px 0px 0px 4px",
+              "outline": "2px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": true
+          },
+          "screenshot": "z100-dark-search-input-focus.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 157.5,
+              "width": 74,
+              "left": 157.5,
+              "right": 231.5,
+              "top": 724,
+              "height": 32,
+              "y": 724,
+              "bottom": 756
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "74px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "4px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "157.5px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "157.5px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 760,
+              "width": 1100
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(176, 191, 181) 0px 0px 0px 1px inset",
+              "outline": "3px none rgb(226, 235, 229)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": null,
+            "focus": false
+          },
+          "screenshot": "z100-dark-more-button-normal.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 157.5,
+              "width": 74,
+              "left": 157.5,
+              "right": 231.5,
+              "top": 724,
+              "height": 32,
+              "y": 724,
+              "bottom": 756
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "74px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "4px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "157.5px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "157.5px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 760,
+              "width": 1100
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(145, 209, 174) 0px 0px 0px 1px inset, rgb(21, 30, 24) 0px 0px 0px 2px, rgb(145, 209, 174) 0px 0px 0px 4px",
+              "outline": "2px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": null,
+            "focus": true
+          },
+          "screenshot": "z100-dark-more-button-focus.png"
+        }
+      ],
+      "durable_before": {
+        "opened": 0,
+        "operations": 0
+      },
+      "durable_after": {
+        "opened": 0,
+        "operations": 0
+      }
+    },
+    {
+      "id": "z125-light",
+      "native": {
+        "run": "6bd0264b30a0b485244d7474dc8ae419",
+        "generation": 3,
+        "target": "0x636ec70f3a30",
+        "count": 1,
+        "pid": 592148,
+        "zoom": 1.25,
+        "text_only": false,
+        "gtk_scale": 1,
+        "allocated_width": 1100,
+        "allocated_height": 760
+      },
+      "states": [
+        {
+          "selector": "#search-input",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 302,
+              "left": 16,
+              "right": 318,
+              "top": 148,
+              "height": 32,
+              "y": 148,
+              "bottom": 180
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "0.8px",
+              "borderLeftStyle": "solid",
+              "width": "302px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.8px",
+              "marginTop": "0px",
+              "borderBottomWidth": "0.8px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.8px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 608,
+              "width": 880
+            },
+            "paint": {
+              "border": "0.8px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(82, 100, 90) 0px 0px 0px 1px inset",
+              "outline": "2.4px none rgb(38, 48, 57)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": false
+          },
+          "screenshot": "z125-light-search-input-normal.png"
+        },
+        {
+          "selector": "#search-input",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 302,
+              "left": 16,
+              "right": 318,
+              "top": 148,
+              "height": 32,
+              "y": 148,
+              "bottom": 180
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "0.8px",
+              "borderLeftStyle": "solid",
+              "width": "302px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.8px",
+              "marginTop": "0px",
+              "borderBottomWidth": "0.8px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.8px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 608,
+              "width": 880
+            },
+            "paint": {
+              "border": "0.8px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(43, 98, 77) 0px 0px 0px 1px inset, rgb(252, 253, 251) 0px 0px 0px 2px, rgb(43, 98, 77) 0px 0px 0px 4px",
+              "outline": "1.6px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": true
+          },
+          "screenshot": "z125-light-search-input-focus.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 158.1999969482422,
+              "width": 72.80000305175781,
+              "left": 158.1999969482422,
+              "right": 231,
+              "top": 572,
+              "height": 32,
+              "y": 572,
+              "bottom": 604
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "0.8px",
+              "borderLeftStyle": "solid",
+              "width": "72.800003px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.8px",
+              "marginTop": "4px",
+              "borderBottomWidth": "0.8px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.8px",
+              "marginRight": "158.199997px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "158.199997px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 608,
+              "width": 880
+            },
+            "paint": {
+              "border": "0.8px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(213, 223, 215) 0px 0px 0px 1px inset",
+              "outline": "2.4px none rgb(38, 48, 57)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": null,
+            "focus": false
+          },
+          "screenshot": "z125-light-more-button-normal.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 158.1999969482422,
+              "width": 72.80000305175781,
+              "left": 158.1999969482422,
+              "right": 231,
+              "top": 572,
+              "height": 32,
+              "y": 572,
+              "bottom": 604
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "0.8px",
+              "borderLeftStyle": "solid",
+              "width": "72.800003px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.8px",
+              "marginTop": "4px",
+              "borderBottomWidth": "0.8px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.8px",
+              "marginRight": "158.199997px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "158.199997px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 608,
+              "width": 880
+            },
+            "paint": {
+              "border": "0.8px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(43, 98, 77) 0px 0px 0px 1px inset, rgb(252, 253, 251) 0px 0px 0px 2px, rgb(43, 98, 77) 0px 0px 0px 4px",
+              "outline": "1.6px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": null,
+            "focus": true
+          },
+          "screenshot": "z125-light-more-button-focus.png"
+        }
+      ],
+      "durable_before": {
+        "opened": 0,
+        "operations": 0
+      },
+      "durable_after": {
+        "opened": 0,
+        "operations": 0
+      }
+    },
+    {
+      "id": "z125-dark",
+      "native": {
+        "run": "6bd0264b30a0b485244d7474dc8ae419",
+        "generation": 4,
+        "target": "0x636ec70f3a30",
+        "count": 1,
+        "pid": 592148,
+        "zoom": 1.25,
+        "text_only": false,
+        "gtk_scale": 1,
+        "allocated_width": 1100,
+        "allocated_height": 760
+      },
+      "states": [
+        {
+          "selector": "#search-input",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 302,
+              "left": 16,
+              "right": 318,
+              "top": 148,
+              "height": 32,
+              "y": 148,
+              "bottom": 180
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "0.8px",
+              "borderLeftStyle": "solid",
+              "width": "302px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.8px",
+              "marginTop": "0px",
+              "borderBottomWidth": "0.8px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.8px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 608,
+              "width": 880
+            },
+            "paint": {
+              "border": "0.8px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(176, 191, 181) 0px 0px 0px 1px inset",
+              "outline": "2.4px none rgb(226, 235, 229)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": false
+          },
+          "screenshot": "z125-dark-search-input-normal.png"
+        },
+        {
+          "selector": "#search-input",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 302,
+              "left": 16,
+              "right": 318,
+              "top": 148,
+              "height": 32,
+              "y": 148,
+              "bottom": 180
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "0.8px",
+              "borderLeftStyle": "solid",
+              "width": "302px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.8px",
+              "marginTop": "0px",
+              "borderBottomWidth": "0.8px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.8px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 608,
+              "width": 880
+            },
+            "paint": {
+              "border": "0.8px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(145, 209, 174) 0px 0px 0px 1px inset, rgb(21, 30, 24) 0px 0px 0px 2px, rgb(145, 209, 174) 0px 0px 0px 4px",
+              "outline": "1.6px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": true
+          },
+          "screenshot": "z125-dark-search-input-focus.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 158.1999969482422,
+              "width": 72.80000305175781,
+              "left": 158.1999969482422,
+              "right": 231,
+              "top": 572,
+              "height": 32,
+              "y": 572,
+              "bottom": 604
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "0.8px",
+              "borderLeftStyle": "solid",
+              "width": "72.800003px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.8px",
+              "marginTop": "4px",
+              "borderBottomWidth": "0.8px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.8px",
+              "marginRight": "158.199997px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "158.199997px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 608,
+              "width": 880
+            },
+            "paint": {
+              "border": "0.8px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(176, 191, 181) 0px 0px 0px 1px inset",
+              "outline": "2.4px none rgb(226, 235, 229)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": null,
+            "focus": false
+          },
+          "screenshot": "z125-dark-more-button-normal.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 158.1999969482422,
+              "width": 72.80000305175781,
+              "left": 158.1999969482422,
+              "right": 231,
+              "top": 572,
+              "height": 32,
+              "y": 572,
+              "bottom": 604
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "0.8px",
+              "borderLeftStyle": "solid",
+              "width": "72.800003px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.8px",
+              "marginTop": "4px",
+              "borderBottomWidth": "0.8px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.8px",
+              "marginRight": "158.199997px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "158.199997px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 608,
+              "width": 880
+            },
+            "paint": {
+              "border": "0.8px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(145, 209, 174) 0px 0px 0px 1px inset, rgb(21, 30, 24) 0px 0px 0px 2px, rgb(145, 209, 174) 0px 0px 0px 4px",
+              "outline": "1.6px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": null,
+            "focus": true
+          },
+          "screenshot": "z125-dark-more-button-focus.png"
+        }
+      ],
+      "durable_before": {
+        "opened": 0,
+        "operations": 0
+      },
+      "durable_after": {
+        "opened": 0,
+        "operations": 0
+      }
+    },
+    {
+      "id": "z150-light",
+      "native": {
+        "run": "6bd0264b30a0b485244d7474dc8ae419",
+        "generation": 5,
+        "target": "0x636ec70f3a30",
+        "count": 1,
+        "pid": 592148,
+        "zoom": 1.5,
+        "text_only": false,
+        "gtk_scale": 1,
+        "allocated_width": 1100,
+        "allocated_height": 760
+      },
+      "states": [
+        {
+          "selector": "#search-input",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 231.33334350585938,
+              "left": 16,
+              "right": 247.33334350585938,
+              "top": 148.6666717529297,
+              "height": 32,
+              "y": 148.6666717529297,
+              "bottom": 180.6666717529297
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "0.666667px",
+              "borderLeftStyle": "solid",
+              "width": "231.333328px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.666667px",
+              "marginTop": "0px",
+              "borderBottomWidth": "0.666667px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.666667px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.199999px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 506,
+              "width": 733
+            },
+            "paint": {
+              "border": "0.666667px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(82, 100, 90) 0px 0px 0px 1px inset",
+              "outline": "2px none rgb(38, 48, 57)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": false
+          },
+          "screenshot": "z150-light-search-input-normal.png"
+        },
+        {
+          "selector": "#search-input",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 231.33334350585938,
+              "left": 16,
+              "right": 247.33334350585938,
+              "top": 148.6666717529297,
+              "height": 32,
+              "y": 148.6666717529297,
+              "bottom": 180.6666717529297
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "0.666667px",
+              "borderLeftStyle": "solid",
+              "width": "231.333328px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.666667px",
+              "marginTop": "0px",
+              "borderBottomWidth": "0.666667px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.666667px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.199999px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 506,
+              "width": 733
+            },
+            "paint": {
+              "border": "0.666667px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(43, 98, 77) 0px 0px 0px 1px inset, rgb(252, 253, 251) 0px 0px 0px 2px, rgb(43, 98, 77) 0px 0px 0px 4px",
+              "outline": "2px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": true
+          },
+          "screenshot": "z150-light-search-input-focus.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 122.33333587646484,
+              "width": 74.66667175292969,
+              "left": 122.33333587646484,
+              "right": 197.00000762939453,
+              "top": 470.66668701171875,
+              "height": 32,
+              "y": 470.66668701171875,
+              "bottom": 502.66668701171875
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "0.666667px",
+              "borderLeftStyle": "solid",
+              "width": "74.666664px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.666667px",
+              "marginTop": "4px",
+              "borderBottomWidth": "0.666667px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.666667px",
+              "marginRight": "122.333336px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "122.333336px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.199999px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 506,
+              "width": 733
+            },
+            "paint": {
+              "border": "0.666667px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(213, 223, 215) 0px 0px 0px 1px inset",
+              "outline": "2px none rgb(38, 48, 57)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": null,
+            "focus": false
+          },
+          "screenshot": "z150-light-more-button-normal.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 122.33333587646484,
+              "width": 74.66667175292969,
+              "left": 122.33333587646484,
+              "right": 197.00000762939453,
+              "top": 470.66668701171875,
+              "height": 32,
+              "y": 470.66668701171875,
+              "bottom": 502.66668701171875
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "0.666667px",
+              "borderLeftStyle": "solid",
+              "width": "74.666664px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.666667px",
+              "marginTop": "4px",
+              "borderBottomWidth": "0.666667px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.666667px",
+              "marginRight": "122.333336px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "122.333336px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.199999px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 506,
+              "width": 733
+            },
+            "paint": {
+              "border": "0.666667px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(43, 98, 77) 0px 0px 0px 1px inset, rgb(252, 253, 251) 0px 0px 0px 2px, rgb(43, 98, 77) 0px 0px 0px 4px",
+              "outline": "2px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": null,
+            "focus": true
+          },
+          "screenshot": "z150-light-more-button-focus.png"
+        }
+      ],
+      "durable_before": {
+        "opened": 0,
+        "operations": 0
+      },
+      "durable_after": {
+        "opened": 0,
+        "operations": 0
+      }
+    },
+    {
+      "id": "z150-dark",
+      "native": {
+        "run": "6bd0264b30a0b485244d7474dc8ae419",
+        "generation": 6,
+        "target": "0x636ec70f3a30",
+        "count": 1,
+        "pid": 592148,
+        "zoom": 1.5,
+        "text_only": false,
+        "gtk_scale": 1,
+        "allocated_width": 1100,
+        "allocated_height": 760
+      },
+      "states": [
+        {
+          "selector": "#search-input",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 231.33334350585938,
+              "left": 16,
+              "right": 247.33334350585938,
+              "top": 148.6666717529297,
+              "height": 32,
+              "y": 148.6666717529297,
+              "bottom": 180.6666717529297
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "0.666667px",
+              "borderLeftStyle": "solid",
+              "width": "231.333328px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.666667px",
+              "marginTop": "0px",
+              "borderBottomWidth": "0.666667px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.666667px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.199999px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 506,
+              "width": 733
+            },
+            "paint": {
+              "border": "0.666667px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(176, 191, 181) 0px 0px 0px 1px inset",
+              "outline": "2px none rgb(226, 235, 229)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": false
+          },
+          "screenshot": "z150-dark-search-input-normal.png"
+        },
+        {
+          "selector": "#search-input",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 231.33334350585938,
+              "left": 16,
+              "right": 247.33334350585938,
+              "top": 148.6666717529297,
+              "height": 32,
+              "y": 148.6666717529297,
+              "bottom": 180.6666717529297
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "0.666667px",
+              "borderLeftStyle": "solid",
+              "width": "231.333328px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.666667px",
+              "marginTop": "0px",
+              "borderBottomWidth": "0.666667px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.666667px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.199999px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 506,
+              "width": 733
+            },
+            "paint": {
+              "border": "0.666667px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(145, 209, 174) 0px 0px 0px 1px inset, rgb(21, 30, 24) 0px 0px 0px 2px, rgb(145, 209, 174) 0px 0px 0px 4px",
+              "outline": "2px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": true
+          },
+          "screenshot": "z150-dark-search-input-focus.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 122.33333587646484,
+              "width": 74.66667175292969,
+              "left": 122.33333587646484,
+              "right": 197.00000762939453,
+              "top": 470.66668701171875,
+              "height": 32,
+              "y": 470.66668701171875,
+              "bottom": 502.66668701171875
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "0.666667px",
+              "borderLeftStyle": "solid",
+              "width": "74.666664px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.666667px",
+              "marginTop": "4px",
+              "borderBottomWidth": "0.666667px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.666667px",
+              "marginRight": "122.333336px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "122.333336px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.199999px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 506,
+              "width": 733
+            },
+            "paint": {
+              "border": "0.666667px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(176, 191, 181) 0px 0px 0px 1px inset",
+              "outline": "2px none rgb(226, 235, 229)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": null,
+            "focus": false
+          },
+          "screenshot": "z150-dark-more-button-normal.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 122.33333587646484,
+              "width": 74.66667175292969,
+              "left": 122.33333587646484,
+              "right": 197.00000762939453,
+              "top": 470.66668701171875,
+              "height": 32,
+              "y": 470.66668701171875,
+              "bottom": 502.66668701171875
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "0.666667px",
+              "borderLeftStyle": "solid",
+              "width": "74.666664px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "0.666667px",
+              "marginTop": "4px",
+              "borderBottomWidth": "0.666667px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "0.666667px",
+              "marginRight": "122.333336px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "122.333336px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.199999px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 506,
+              "width": 733
+            },
+            "paint": {
+              "border": "0.666667px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(145, 209, 174) 0px 0px 0px 1px inset, rgb(21, 30, 24) 0px 0px 0px 2px, rgb(145, 209, 174) 0px 0px 0px 4px",
+              "outline": "2px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": null,
+            "focus": true
+          },
+          "screenshot": "z150-dark-more-button-focus.png"
+        }
+      ],
+      "durable_before": {
+        "opened": 0,
+        "operations": 0
+      },
+      "durable_after": {
+        "opened": 0,
+        "operations": 0
+      }
+    },
+    {
+      "id": "z200-light",
+      "native": {
+        "run": "6bd0264b30a0b485244d7474dc8ae419",
+        "generation": 7,
+        "target": "0x636ec70f3a30",
+        "count": 1,
+        "pid": 592148,
+        "zoom": 2.0,
+        "text_only": false,
+        "gtk_scale": 1,
+        "allocated_width": 1100,
+        "allocated_height": 760
+      },
+      "states": [
+        {
+          "selector": "#search-input",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 462,
+              "left": 16,
+              "right": 478,
+              "top": 120.234375,
+              "height": 32,
+              "y": 120.234375,
+              "bottom": 152.234375
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 57,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "462px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "0px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 57
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 380,
+              "width": 550
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(82, 100, 90) 0px 0px 0px 1px inset",
+              "outline": "1.5px none rgb(38, 48, 57)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": false
+          },
+          "screenshot": "z200-light-search-input-normal.png"
+        },
+        {
+          "selector": "#search-input",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 462,
+              "left": 16,
+              "right": 478,
+              "top": 120.234375,
+              "height": 32,
+              "y": 120.234375,
+              "bottom": 152.234375
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 57,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "462px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "0px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 57
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 380,
+              "width": 550
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(43, 98, 77) 0px 0px 0px 1px inset, rgb(252, 253, 251) 0px 0px 0px 2px, rgb(43, 98, 77) 0px 0px 0px 4px",
+              "outline": "2px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": true
+          },
+          "screenshot": "z200-light-search-input-focus.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 238,
+              "width": 74,
+              "left": 238,
+              "right": 312,
+              "top": 120.734375,
+              "height": 32,
+              "y": 120.734375,
+              "bottom": 152.734375
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 231,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "74px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "4px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "238px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "238px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 231
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 380,
+              "width": 550
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(213, 223, 215) 0px 0px 0px 1px inset",
+              "outline": "1.5px none rgb(38, 48, 57)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": null,
+            "focus": false
+          },
+          "screenshot": "z200-light-more-button-normal.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 238,
+              "width": 74,
+              "left": 238,
+              "right": 312,
+              "top": 120.734375,
+              "height": 32,
+              "y": 120.734375,
+              "bottom": 152.734375
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 231,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "74px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "4px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "238px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "238px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "light",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 231
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 380,
+              "width": 550
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(38, 48, 57)",
+              "shadow": "rgb(43, 98, 77) 0px 0px 0px 1px inset, rgb(252, 253, 251) 0px 0px 0px 2px, rgb(43, 98, 77) 0px 0px 0px 4px",
+              "outline": "2px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(255, 255, 255)"
+            },
+            "placeholder": null,
+            "focus": true
+          },
+          "screenshot": "z200-light-more-button-focus.png"
+        }
+      ],
+      "durable_before": {
+        "opened": 0,
+        "operations": 0
+      },
+      "durable_after": {
+        "opened": 0,
+        "operations": 0
+      }
+    },
+    {
+      "id": "z200-dark",
+      "native": {
+        "run": "6bd0264b30a0b485244d7474dc8ae419",
+        "generation": 8,
+        "target": "0x636ec70f3a30",
+        "count": 1,
+        "pid": 592148,
+        "zoom": 2.0,
+        "text_only": false,
+        "gtk_scale": 1,
+        "allocated_width": 1100,
+        "allocated_height": 760
+      },
+      "states": [
+        {
+          "selector": "#search-input",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 462,
+              "left": 16,
+              "right": 478,
+              "top": 120.234375,
+              "height": 32,
+              "y": 120.234375,
+              "bottom": 152.234375
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 57,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "462px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "0px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 57
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 380,
+              "width": 550
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(176, 191, 181) 0px 0px 0px 1px inset",
+              "outline": "1.5px none rgb(226, 235, 229)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": false
+          },
+          "screenshot": "z200-dark-search-input-normal.png"
+        },
+        {
+          "selector": "#search-input",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 16,
+              "width": 462,
+              "left": 16,
+              "right": 478,
+              "top": 120.234375,
+              "height": 32,
+              "y": 120.234375,
+              "bottom": 152.234375
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "search-form",
+                "tag": "FORM"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 57,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "4px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "462px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "0px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "block",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "0px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "4px",
+              "minWidth": "0px",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "1",
+              "marginLeft": "0px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "0px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 57
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 380,
+              "width": 550
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(145, 209, 174) 0px 0px 0px 1px inset, rgb(21, 30, 24) 0px 0px 0px 2px, rgb(145, 209, 174) 0px 0px 0px 4px",
+              "outline": "2px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": "\u641c\u7d22\u90ae\u4ef6",
+            "focus": true
+          },
+          "screenshot": "z200-dark-search-input-focus.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "normal",
+          "computed": {
+            "rect": {
+              "x": 238,
+              "width": 74,
+              "left": 238,
+              "right": 312,
+              "top": 120.734375,
+              "height": 32,
+              "y": 120.734375,
+              "bottom": 152.734375
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 231,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "74px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "4px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "238px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "238px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 231
+            },
+            "rows": 100,
+            "focusVisible": false,
+            "hidden": false,
+            "viewport": {
+              "height": 380,
+              "width": 550
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(176, 191, 181) 0px 0px 0px 1px inset",
+              "outline": "1.5px none rgb(226, 235, 229)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": null,
+            "focus": false
+          },
+          "screenshot": "z200-dark-more-button-normal.png"
+        },
+        {
+          "selector": "#more-button",
+          "state": "focus",
+          "computed": {
+            "rect": {
+              "x": 238,
+              "width": 74,
+              "left": 238,
+              "right": 312,
+              "top": 120.734375,
+              "height": 32,
+              "y": 120.734375,
+              "bottom": 152.734375
+            },
+            "ancestors": [
+              {
+                "x": 0,
+                "y": 0,
+                "id": "mail-list-root",
+                "tag": "SECTION"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "workspace",
+                "tag": "MAIN"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "app",
+                "tag": "DIV"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "id": "",
+                "tag": "BODY"
+              },
+              {
+                "x": 0,
+                "y": 231,
+                "id": "",
+                "tag": "HTML"
+              }
+            ],
+            "disabled": false,
+            "box": {
+              "paddingBottom": "3px",
+              "borderLeftWidth": "1px",
+              "borderLeftStyle": "solid",
+              "width": "74px",
+              "borderTopStyle": "solid",
+              "borderTopWidth": "1px",
+              "marginTop": "4px",
+              "borderBottomWidth": "1px",
+              "minHeight": "auto",
+              "display": "flex",
+              "letterSpacing": "normal",
+              "borderBottomRightRadius": "10px",
+              "borderRightWidth": "1px",
+              "marginRight": "238px",
+              "borderRightStyle": "solid",
+              "paddingRight": "10px",
+              "paddingTop": "2px",
+              "minWidth": "auto",
+              "boxSizing": "border-box",
+              "borderBottomStyle": "solid",
+              "fontFamily": "\"Geist Variable\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+              "fontSize": "13px",
+              "flexShrink": "0",
+              "marginLeft": "238px",
+              "height": "32px",
+              "borderBottomLeftRadius": "10px",
+              "paddingLeft": "10px",
+              "borderTopLeftRadius": "10px",
+              "lineHeight": "18.200001px",
+              "marginBottom": "4px",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "borderTopRightRadius": "10px",
+              "fontWeight": "400",
+              "position": "static"
+            },
+            "value": "",
+            "theme": "dark",
+            "hover": false,
+            "scroll": {
+              "x": 0,
+              "y": 231
+            },
+            "rows": 100,
+            "focusVisible": true,
+            "hidden": false,
+            "viewport": {
+              "height": 380,
+              "width": 550
+            },
+            "paint": {
+              "border": "1px solid rgba(0, 0, 0, 0)",
+              "color": "rgb(226, 235, 229)",
+              "shadow": "rgb(145, 209, 174) 0px 0px 0px 1px inset, rgb(21, 30, 24) 0px 0px 0px 2px, rgb(145, 209, 174) 0px 0px 0px 4px",
+              "outline": "2px solid rgba(0, 0, 0, 0)",
+              "background": "rgb(25, 34, 29)"
+            },
+            "placeholder": null,
+            "focus": true
+          },
+          "screenshot": "z200-dark-more-button-focus.png"
+        }
+      ],
+      "durable_before": {
+        "opened": 0,
+        "operations": 0
+      },
+      "durable_after": {
+        "opened": 0,
+        "operations": 0
+      }
+    }
+  ],
+  "current": "complete",
+  "environment": {
+    "GDK_SCALE": "1",
+    "GDK_DPI_SCALE": "1",
+    "WEBKIT_DISABLE_DMABUF_RENDERER": null,
+    "WEBKIT_DISABLE_COMPOSITING_MODE": null,
+    "LIBGL_ALWAYS_SOFTWARE": null
+  },
+  "sha256": "d86909c64cfdde43ba3b8d766019467993c73273abe51d7c7971aa9e3344c1a0",
+  "packaged_gui": true,
+  "native_focused_window": {
+    "pid": 592148,
+    "window": "2097155"
+  },
+  "actual_process_observations": {},
+  "config_override_error": null,
+  "temporary_resources_cleaned": true
+}

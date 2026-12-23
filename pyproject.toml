@@ -1,0 +1,24 @@
+[project]
+name = "heed-dev-tools"
+version = "0.1.0"
+description = "Development and verification tools for the Rust/Tauri Heed application"
+requires-python = ">=3.14"
+classifiers = ["Private :: Do Not Upload"]
+
+[dependency-groups]
+dev = ["ruff>=0.17,<0.18"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+extend-exclude = ["vendor", "docs/evidence", "docs/archive"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

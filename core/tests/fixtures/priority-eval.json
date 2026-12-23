@@ -1,0 +1,29 @@
+{
+  "cutoff": 3,
+  "cases": [
+    {
+      "id": "new-routine-a", "internal_date": 1700000600, "relevant": false,
+      "features": {"unread": true, "age_days": 0, "sender_opened_messages": 0, "sender_positive_messages": 0, "sender_negative_messages": 0, "direct_feedback": 0}
+    },
+    {
+      "id": "new-routine-b", "internal_date": 1700000500, "relevant": false,
+      "features": {"unread": true, "age_days": 0, "sender_opened_messages": 0, "sender_positive_messages": 0, "sender_negative_messages": 0, "direct_feedback": 0}
+    },
+    {
+      "id": "known-sender", "internal_date": 1700000400, "relevant": true,
+      "features": {"unread": true, "age_days": 0, "sender_opened_messages": 2, "sender_positive_messages": 2, "sender_negative_messages": 0, "direct_feedback": 0}
+    },
+    {
+      "id": "older-promoted", "internal_date": 1699990000, "relevant": true,
+      "features": {"unread": true, "age_days": 1, "sender_opened_messages": 0, "sender_positive_messages": 0, "sender_negative_messages": 0, "direct_feedback": 1}
+    },
+    {
+      "id": "old-promoted", "internal_date": 1699800000, "relevant": true,
+      "features": {"unread": false, "age_days": 3, "sender_opened_messages": 0, "sender_positive_messages": 0, "sender_negative_messages": 0, "direct_feedback": 1}
+    },
+    {
+      "id": "old-low", "internal_date": 1699700000, "relevant": false,
+      "features": {"unread": false, "age_days": 4, "sender_opened_messages": 0, "sender_positive_messages": 0, "sender_negative_messages": 1, "direct_feedback": 0}
+    }
+  ]
+}

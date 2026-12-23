@@ -1,0 +1,23 @@
+--- a/src/client.rs
++++ b/src/client.rs
+@@ -1591,6 +1591,20 @@
+                             status => Err((status, None, code.map(|v| v.into_owned()))),
+                         })
+                     }
++                    // Heed patch (2026-09-29): BYE terminates even when the peer keeps
++                    // it open or follows it with a matching tagged completion.
++                    Ok((
++                        _,
++                        Response::Data {
++                            status: Status::Bye,
++                            code,
++                            information,
++                        },
++                    )) => Some(Err((
++                        Status::Bye,
++                        information.map(|v| v.into_owned()),
++                        code.map(|v| v.into_owned()),
++                    ))),
+                     Ok((..)) => None,
+                     Err(nom::Err::Incomplete(..)) => {
+                         continue_from = Some(line_start);

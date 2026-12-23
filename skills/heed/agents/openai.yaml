@@ -1,0 +1,4 @@
+interface:
+  display_name: "heed"
+  short_description: "Discover and inspect scoped Heed mail profile data"
+  default_prompt: "Use $heed for the requested workflow, inspecting command help and effects first."

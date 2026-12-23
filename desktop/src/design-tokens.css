@@ -1,0 +1,54 @@
+/* Canonical Heed roles. Production, preview and legacy aliases share these values. */
+:root {
+  --heed-font-sans:
+    "Geist Variable", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", system-ui, sans-serif;
+  --heed-text: #263039;
+  --heed-text-muted: #52645a;
+  --heed-surface: #ffffff;
+  --heed-canvas: #f5f6f4;
+  --heed-list: #fcfdfb;
+  --heed-primary: #2b624d;
+  --heed-on-primary: #ffffff;
+  --heed-selected: #e9f2e9;
+  --heed-hover: #eff6f0;
+  --heed-danger: #733c36;
+  --heed-on-danger: #ffffff;
+  --heed-border: #d5dfd7;
+  --heed-shadow-ink: #0002;
+  --heed-shadow-soft: #22382912;
+  --heed-backdrop: rgb(20 35 30 / 35%);
+  --heed-space-1: 4px;
+  --heed-space-compact: 6px;
+  --heed-space-2: 8px;
+  --heed-space-3: 12px;
+  --heed-space-4: 16px;
+  --heed-space-5: 20px;
+  --heed-space-6: 24px;
+  --heed-font-meta: 12px;
+  --heed-font-control: 13px;
+  --heed-font-body: 15px;
+  --heed-font-shell: 18px;
+  --heed-font-title: 20px;
+  --heed-radius-control: 8px;
+  --heed-radius-panel: 10px;
+  --heed-radius-dialog: 14px;
+  --heed-focus-width: 2px;
+  --heed-row-min-height: 52px;
+}
+:root[data-theme="dark"] {
+  --heed-text: #e2ebe5;
+  --heed-text-muted: #b0bfb5;
+  --heed-surface: #19221d;
+  --heed-canvas: #101813;
+  --heed-list: #151e18;
+  --heed-primary: #91d1ae;
+  --heed-on-primary: #14211a;
+  --heed-selected: #2b4235;
+  --heed-hover: #25382e;
+  --heed-danger: #f0a8a0;
+  --heed-on-danger: #291916;
+  --heed-border: #53665a;
+  --heed-shadow-ink: #0008;
+  --heed-shadow-soft: #0004;
+  --heed-backdrop: rgb(0 0 0 / 60%);
+}

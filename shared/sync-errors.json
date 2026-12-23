@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "errors": {
+    "imap_login_rejected": {
+      "label": "服务器拒绝登录",
+      "description": "请核对登录用户名、密码或应用专用密码及服务商的 IMAP 登录限制；需要更正时可更新登录密码。拒绝登录不代表密码一定错误。"
+    },
+    "imap_deadline_exceeded": {
+      "label": "同步超时",
+      "description": "连接或拉取邮件超过时间限制，稍后将重试。缓存邮件仍可阅读。"
+    },
+    "imap_cancelled": {
+      "label": "同步已取消",
+      "description": "本次同步在完成前被取消。缓存邮件仍可阅读。"
+    },
+    "imap_resolver_busy": {
+      "label": "域名解析繁忙",
+      "description": "本地域名解析资源繁忙，稍后将重试。缓存邮件仍可阅读。"
+    },
+    "imap_sync_failed": {
+      "label": "同步未完成",
+      "description": "尚无法确定原因。可尝试立即同步；若持续失败，请检查网络、服务器设置或更新登录密码。"
+    },
+    "process_interrupted": {
+      "label": "同步进程曾中断",
+      "description": "上次同步没有完成；重新连接后会继续对账。缓存邮件仍可阅读。"
+    }
+  },
+  "unknown": {
+    "label": "同步原因未识别",
+    "description": "当前版本无法解释此错误代码。请保留错误代码并检查同步状态；缓存邮件仍可阅读。"
+  }
+}

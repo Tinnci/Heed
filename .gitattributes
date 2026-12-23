@@ -1,0 +1,12 @@
+# Linguist 统计：生成文件与证据存档不计入语言比例，统计反映手写代码
+Cargo.lock linguist-generated
+desktop/package-lock.json linguist-generated
+docs/evidence/** linguist-generated
+*.log linguist-generated
+*.png linguist-generated
+vendor/** linguist-vendored
+
+# Evidence hashes refer to exact bytes; do not normalize CRLF on Windows.
+docs/evidence/** -text
+docs/archive/** -text
+*.patch -text

@@ -1,0 +1,50 @@
+.intelligence-dialog {
+  width: min(52rem, calc(100vw - 2rem));
+}
+.intelligence-content {
+  display: grid;
+  gap: 1.25rem;
+}
+.intelligence-content h3 {
+  font-weight: 600;
+}
+.intelligence-content section {
+  display: grid;
+  gap: 0.65rem;
+}
+.intelligence-results {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.intelligence-results li {
+  display: grid;
+  gap: 0.35rem;
+  overflow-wrap: anywhere;
+}
+.intelligence-results button {
+  white-space: normal;
+  height: auto;
+  justify-content: flex-start;
+  text-align: left;
+}
+.intelligence-content pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+
+.intelligence-model-details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.65rem;
+}
+.intelligence-model-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.intelligence-model-details dt {
+  font-weight: 600;
+}

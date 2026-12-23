@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "states": {
+    "pending": {
+      "label": "等待提交",
+      "description": "已在本地保存，等待服务器确认。",
+      "offline_description": "已在本地保存，重新连接后提交。",
+      "pending": true
+    },
+    "in_flight": {
+      "label": "正在提交",
+      "description": "正在向服务器提交，尚未确认成功。",
+      "offline_description": "提交尚未确认，重新连接后核对。",
+      "pending": true
+    },
+    "outcome_unknown": {
+      "label": "结果待核对",
+      "description": "服务器结果尚未确认，正在核对；不会盲目重发。",
+      "offline_description": "服务器结果尚未确认，重新连接后核对；不会盲目重发。",
+      "pending": true
+    },
+    "remote_confirmed": {
+      "label": "服务器已确认",
+      "description": "服务器已确认目标已读状态。",
+      "offline_description": "此前已由服务器确认目标已读状态。",
+      "pending": false
+    },
+    "conflict": {
+      "label": "状态冲突",
+      "description": "远端身份或状态与操作不一致，请同步后检查；不会自动重试。",
+      "offline_description": "此前核对发现身份或状态冲突，请重新连接后检查；不会自动重试。",
+      "pending": false
+    }
+  }
+}

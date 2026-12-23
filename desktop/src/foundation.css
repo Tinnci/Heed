@@ -1,0 +1,21 @@
+@import "tailwindcss";
+@import "shadcn/tailwind.css";
+
+@import "./component-tokens.css";
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+/* Full-opacity focus outline preserves the 3:1 focus role. */
+[data-slot]:focus {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

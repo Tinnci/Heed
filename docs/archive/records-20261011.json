@@ -1,0 +1,1223 @@
+{
+  "date": "2026-10-11",
+  "source_commit": "1b16e5f9b38124cbedb1acbb9681b7512f96b3a0",
+  "archive": "records-20261011.tar.xz",
+  "archive_sha256": "24ef7a48fb5bdae5fc29d24cc57e2535d2fb341b17a192e1f5d3041a23812450",
+  "files": [
+    {
+      "path": "DECISIONS/README.md",
+      "bytes": 1572,
+      "sha256": "46d06783daecf1f28c18791d436b31727d245f793f1ff1b6a3cdbadc8244156c"
+    },
+    {
+      "path": "DECISIONS/resolved/dark-mode.md",
+      "bytes": 4517,
+      "sha256": "5834a30c4c8e0d65324a42df6305abe1c4f70d64cf67e277b86a024ab147bf70"
+    },
+    {
+      "path": "DECISIONS/resolved/desktop-profile-directory.md",
+      "bytes": 5110,
+      "sha256": "21e8c36d66e3c65b840fd9ced4deeed802f183e11598a975bc3abf0e76673656"
+    },
+    {
+      "path": "DECISIONS/resolved/fetch-page-completeness.md",
+      "bytes": 5187,
+      "sha256": "656b9ff6abd9cd4cbcffbe78a660e0c18f3f6b444cb9da0baefb5cd475358a42"
+    },
+    {
+      "path": "DECISIONS/resolved/history-range-recovery.md",
+      "bytes": 2808,
+      "sha256": "23e0e50b044a049d69eb9aada23096aeca70cc175970c34b16a018cba2d7492d"
+    },
+    {
+      "path": "DECISIONS/resolved/imap-client-id.md",
+      "bytes": 3414,
+      "sha256": "3d042d465ff828555ec914128038b251c49475cb19714328423c2d15c638521f"
+    },
+    {
+      "path": "DECISIONS/resolved/large-mailbox-benchmark.md",
+      "bytes": 5450,
+      "sha256": "047182a1288497f016e848f56a58da035909742f24dd360ec20da4ac96195887"
+    },
+    {
+      "path": "DECISIONS/resolved/sync-error-meaning.md",
+      "bytes": 4112,
+      "sha256": "347cc73e279e719ac346469a7463750ef5f9437408e15bd088908ec74eb2dd9a"
+    },
+    {
+      "path": "DECISIONS/resolved/ui-component-foundation.md",
+      "bytes": 3968,
+      "sha256": "f3d0bbb29f04cc14751c2274f7c22a2f5bba4b9c5080e96786ff47e36ff7f865"
+    },
+    {
+      "path": "DECISIONS/resolved/ui-control-border-paint.md",
+      "bytes": 5587,
+      "sha256": "e8126da02d95a88d09e8e2f5a3a6556f0573dd2017dcf42a37c03122632e6020"
+    },
+    {
+      "path": "DECISIONS/resolved/ui-layout-comparison.md",
+      "bytes": 6007,
+      "sha256": "8d42ccb123826f40fbf4fe79a609061d84d9a4f490b2681d2696bc0ac51aeb95"
+    },
+    {
+      "path": "DECISIONS/resolved/ui-mail-list-migration.md",
+      "bytes": 5652,
+      "sha256": "c31734dca997046afc87d13fbaca647c7c7eca6dd5a6d3fc27a74a272844d876"
+    },
+    {
+      "path": "DECISIONS/resolved/ui-reader-migration.md",
+      "bytes": 3716,
+      "sha256": "d9683535e832ff291cd27c4204bde4163a8f0cb1482244576349771d3a9702e5"
+    },
+    {
+      "path": "DECISIONS/resolved/ui-shell-migration.md",
+      "bytes": 4179,
+      "sha256": "1f21c20d308c530a2fd96f16b7c38e4f2f943cb9e16eaf4ff79afae692b71df3"
+    },
+    {
+      "path": "DECISIONS/resolved/ui-state-lifecycle.md",
+      "bytes": 6315,
+      "sha256": "00cc7064b28d85efb5788a860af1b8adc3f18173714375a174fdf58cf47fa8c8"
+    },
+    {
+      "path": "DECISIONS/resolved/ui-visual-identity.md",
+      "bytes": 3631,
+      "sha256": "faf955ca591157a0768094ab5f9ecebc8b79ee0632a74744f1335ddca0de9cfd"
+    },
+    {
+      "path": "DECISIONS/resolved/ui-zoom-audit.md",
+      "bytes": 4927,
+      "sha256": "f1a0fe8853d6cd15227cdf2ac731a9ee467afccdb1c1cdfbb9f4cb36e261df4e"
+    },
+    {
+      "path": "DECISIONS/resolved/windows-native-keyboard.md",
+      "bytes": 3882,
+      "sha256": "1d6125ff7137600d5ada49022cfefc0bf36f606ff6f8d106a551902813f0418f"
+    },
+    {
+      "path": "DECISIONS/resolved/windows-profile-gui-validation.md",
+      "bytes": 3716,
+      "sha256": "f08c272a171fee6b1cb7c031fd3e785c3f75f278b28f636a5c84084722d19c64"
+    },
+    {
+      "path": "DECISIONS/resolved/windows-transport-acceptance.md",
+      "bytes": 4347,
+      "sha256": "e45d194ce4a86af216f51485c160ce1e073071735cdaf6896f278a3dd9f50125"
+    },
+    {
+      "path": "DECISIONS/resolved/windows-webview2-policy.md",
+      "bytes": 3729,
+      "sha256": "0947e37a00c86a0d77d102f8754d72675b073117d5daaa0204ac48943dfb361e"
+    },
+    {
+      "path": "DESIGN.md",
+      "bytes": 35772,
+      "sha256": "1b656a6a898bd64af5cd29b8f758251571e29a1a61f6d6e2cacf2f8cdc95c83b"
+    },
+    {
+      "path": "MAIL_CORE_DESIGN.md",
+      "bytes": 17279,
+      "sha256": "4b987365e894d70f2a949e69843caa0829eed914e10df8d02ecef19eee25ba05"
+    },
+    {
+      "path": "PLAN.md",
+      "bytes": 5479,
+      "sha256": "0785db6cf54a20c87a080f13b22a752d471667446e4e9680866e85dc627e65fa"
+    },
+    {
+      "path": "README.md",
+      "bytes": 25427,
+      "sha256": "334ce65547b4fbc16f7d3fc7b7dcf10cf05fff8354a88d34f6d6b6af1f2f4a66"
+    },
+    {
+      "path": "REVIEW.md",
+      "bytes": 2502,
+      "sha256": "f624d620377c11e1062a52fbb904cc6268947292c4a7ec582268becb168dd39c"
+    },
+    {
+      "path": "docs/ACCOUNT_RECOVERY.md",
+      "bytes": 11858,
+      "sha256": "f432003e64658f49ed51eac721040cfe290c10fccd7b33d798d18d8727e4d6ff"
+    },
+    {
+      "path": "docs/AGENT_CLI.md",
+      "bytes": 10113,
+      "sha256": "d11a16fbf10a5e11f415fe72649f887411b7ac21433c5344628222436579c721"
+    },
+    {
+      "path": "docs/API_VETTING.md",
+      "bytes": 13136,
+      "sha256": "6f6f872ea539bab63e28864490e39d3fc2e9719c36721115676400fb86c4f8a7"
+    },
+    {
+      "path": "docs/ARCHITECTURE_FOLLOWUPS.md",
+      "bytes": 11230,
+      "sha256": "cf83616ef03f6695177e2bbdfcf01b0c1d0251f69a2fc70a001b34b945042dd7"
+    },
+    {
+      "path": "docs/CLIENT_CONSISTENCY.md",
+      "bytes": 9715,
+      "sha256": "d1faef9a809b3c0ac27cbbfe720ab1c4933f68a16d542145752f434507dd50f2"
+    },
+    {
+      "path": "docs/CONTENT_PIPELINE.md",
+      "bytes": 9693,
+      "sha256": "a2d996353b7e11ddf0e999bb02e5f5c49327744d489f8a4d0c6fdd551267aa8a"
+    },
+    {
+      "path": "docs/CORE_ARCHITECTURE_REVIEW.md",
+      "bytes": 5994,
+      "sha256": "9a7632c9bc6aa15eaf29bc3dd20c2f2263bd8d47927a6c505b71e36cc60dd619"
+    },
+    {
+      "path": "docs/CORE_REFACTOR_PROGRESS.md",
+      "bytes": 6548,
+      "sha256": "eba25109e4ed1bd8e7044eff42f100b74751ff7f5489308d204a8acaebfd97a3"
+    },
+    {
+      "path": "docs/DATABASE_BACKUP.md",
+      "bytes": 5107,
+      "sha256": "1d5208934a4b7580d23d0ff900ba16e91040c50e8a4e16b059485723ffd6ea5f"
+    },
+    {
+      "path": "docs/DESIGN_REFERENCES.md",
+      "bytes": 26490,
+      "sha256": "d0e6dd40fc0c48b6cd3833324f7303b95c4be35a54b0054c710f86df4aa1ce0d"
+    },
+    {
+      "path": "docs/EVENT_LOG.md",
+      "bytes": 13795,
+      "sha256": "bb67acb6d79acf6dc305ef4be4b9149c25189ad2587f08a1359075de20dc5ffb"
+    },
+    {
+      "path": "docs/HISTORY_SYNC_RECOVERY.md",
+      "bytes": 10141,
+      "sha256": "f14ee9ee637ec6b16cdb15d0d8de570db401ee5a2dcdbcca94290cc9aa0c6c08"
+    },
+    {
+      "path": "docs/IMAP_INTEROP.md",
+      "bytes": 23250,
+      "sha256": "458813ec6e5f72fbdd40a2092f5012a1c07a3e8c3a715c6fef449a0d2e1dc231"
+    },
+    {
+      "path": "docs/INTELLIGENCE_ROADMAP.md",
+      "bytes": 31192,
+      "sha256": "384dc73b6939dc60da42c11a26d28e73abcc79b26af7f6fcd2a9ddb53965868e"
+    },
+    {
+      "path": "docs/LOCAL_APPLICATION.md",
+      "bytes": 7881,
+      "sha256": "2db72d82e1b7002a86f4877a6ba2f3ce695645754777ea861ea9c91c435912e5"
+    },
+    {
+      "path": "docs/LOCAL_SEMANTIC_SEARCH.md",
+      "bytes": 6878,
+      "sha256": "b58d74f1403ad45d5e3df5dbeddaa22bd2fee04f7ea4d755e35b7b2193745130"
+    },
+    {
+      "path": "docs/MAILBOX_SCALE.md",
+      "bytes": 19370,
+      "sha256": "c781b63454bbdfa3415d89c44fcc4f99b3b24656e43f3b4d1385c876e9ba4060"
+    },
+    {
+      "path": "docs/PACKAGE_VALIDATION.md",
+      "bytes": 2199,
+      "sha256": "85a53d77482d3b7524b16141259189d6fcde6958d9a2cefee13bccb4a7db5a40"
+    },
+    {
+      "path": "docs/PROFILE_DIRECTORY.md",
+      "bytes": 13895,
+      "sha256": "816024c2ac0ca45f49e7bcf26e120f07c711d581d34cbe98a5389eddd0abcd61"
+    },
+    {
+      "path": "docs/REMOTE_EXECUTION.md",
+      "bytes": 5365,
+      "sha256": "b933fd7d2ece242319d878895f7cc449cbfa9aa6c8f42f6ca88eb8e51902894b"
+    },
+    {
+      "path": "docs/RUST_TOOLCHAIN.md",
+      "bytes": 3831,
+      "sha256": "11302b9b53b77bbfd535715aa1648b2129547533fe949c14a43ff84c39cc0606"
+    },
+    {
+      "path": "docs/SELF_USE.md",
+      "bytes": 8180,
+      "sha256": "c61d762caa5b71e0ff3f034ffd538f5736e81d0612006bdf633487092d8dc2b2"
+    },
+    {
+      "path": "docs/UI_BLIND_DESIGN_BRIEF.md",
+      "bytes": 1406,
+      "sha256": "a6311219b7b15721fd929436a7295c34ed087f76465dd34084d29702e4552b17"
+    },
+    {
+      "path": "docs/UI_LAYOUT_COMPARISON.md",
+      "bytes": 6721,
+      "sha256": "f798eb12d0717977082539c4dd3e42e7b38bcf56dc581ffca64cab330132caf6"
+    },
+    {
+      "path": "docs/UI_LIFECYCLE_EXPLORATION.md",
+      "bytes": 11953,
+      "sha256": "a11bb5bd779eb0998ca240a9ffaaae68273d59935969e0e8ac4cb9cd826210dd"
+    },
+    {
+      "path": "docs/UI_WORKSPACE_STATE.md",
+      "bytes": 15617,
+      "sha256": "311d5c4e8f73e3957907cc6159d672790788a97717a15e257a377cd0354db277"
+    },
+    {
+      "path": "docs/WINDOWS_VALIDATION.md",
+      "bytes": 3797,
+      "sha256": "c3427618fa25c2b7060902f203781601ba19da6325390e958ef2a433fe10b48d"
+    },
+    {
+      "path": "docs/adr/0001-windows-webview2.md",
+      "bytes": 5687,
+      "sha256": "3627766df10867ee567009141234719c1182bd8be2d4014b602fde0686d22ea6"
+    },
+    {
+      "path": "docs/adr/0002-imap-client-id.md",
+      "bytes": 3825,
+      "sha256": "4026cf0ea750179ac0e8ab39bf0da2c0064376875038b338c219b91429d51f9e"
+    },
+    {
+      "path": "docs/archive/README.md",
+      "bytes": 1517,
+      "sha256": "6ecf1477016129a21ec66eb289feb68b9fbde249cc1b12572343f6231e0e8727"
+    },
+    {
+      "path": "docs/evidence/control-focus-fix/2026-09-30/README.md",
+      "bytes": 5260,
+      "sha256": "f2e690af1c136dd5c334e005d03fbbe20e1970f34deb4dc9a34c0fda58f90b56"
+    },
+    {
+      "path": "docs/evidence/control-focus-visibility/2026-09-30/README.md",
+      "bytes": 4887,
+      "sha256": "28687170ab82ee0dbcc7e3f8bd927eb74abca5f2c8f64e40cf180f136e69629f"
+    },
+    {
+      "path": "docs/evidence/control-geometry/2026-09-30/README.md",
+      "bytes": 4517,
+      "sha256": "2659a987191f2172f15db1ee7435a4db65f39604e833eb656dce4a3c2d280cd5"
+    },
+    {
+      "path": "docs/evidence/control-review/2026-09-30/README.md",
+      "bytes": 5220,
+      "sha256": "e16ae6ce1eeeb2f4f47ac9ba4907f93803bc5308cbcbd0abbf89e1024a07a058"
+    },
+    {
+      "path": "docs/evidence/control-states/2026-09-30/README.md",
+      "bytes": 4720,
+      "sha256": "811c5f77c636c31cddcfbff876c996587b55fce65c67faf73ad9a01dd71c51a1"
+    },
+    {
+      "path": "docs/evidence/core-refactor/2026-10-10-remote/README.md",
+      "bytes": 2016,
+      "sha256": "66e8158872f4c3b178163fd71bd56d6ca139994873cc20f40765fd85a157b0c1"
+    },
+    {
+      "path": "docs/evidence/core-refactor/2026-10-10-seen/README.md",
+      "bytes": 1730,
+      "sha256": "117cb2defe00907001f987b6fa4b109d14d5bb543cf08ddd03d979379bddf2bb"
+    },
+    {
+      "path": "docs/evidence/core-refactor/2026-10-10/README.md",
+      "bytes": 1641,
+      "sha256": "4631bb5c5f37a7d58f33a0df07c4a4eccc4b252c808f86ad3e5ea9bb492d5bd8"
+    },
+    {
+      "path": "docs/evidence/dark-mode/2026-09-29/README.md",
+      "bytes": 5889,
+      "sha256": "39b8eb77156d9b2768c75a7674a3f1483c033a4ac1f724898b918c2e00810dc0"
+    },
+    {
+      "path": "docs/evidence/design-references/2026-09-30/README.md",
+      "bytes": 3171,
+      "sha256": "5c1e81b1f509366ce8c4b86dda304a6ce415df4ce62e68f7cb64d4337753a8a3"
+    },
+    {
+      "path": "docs/evidence/design-references/2026-09-30/source-excerpts.md",
+      "bytes": 82264,
+      "sha256": "9e417b96b31491399f3b972231b0a9511136229c208c9850caaada9c9bfe18cd"
+    },
+    {
+      "path": "docs/evidence/desktop-profile-adjustment/2026-09-29/README.md",
+      "bytes": 8334,
+      "sha256": "1371a6ac5b2daccfe5de479c79782122edd3ff4f8dc4ffc8c2eaa1062c80620e"
+    },
+    {
+      "path": "docs/evidence/desktop-profile-directory-arbitration/2026-09-29/README.md",
+      "bytes": 1958,
+      "sha256": "04ce81ce7649162322b6a9f143a1c06ea0541425f29367faceb4fe4935b67016"
+    },
+    {
+      "path": "docs/evidence/desktop-profile-directory-arbitration/2026-09-29/snapshot/DECISIONS/pending/desktop-profile-directory.md",
+      "bytes": 2840,
+      "sha256": "1ccc82769f20df6fde850b9a8351796729f1f759eb972890770d6b917374362e"
+    },
+    {
+      "path": "docs/evidence/desktop-profile-directory-arbitration/2026-09-29/snapshot/docs/PROFILE_DIRECTORY.md",
+      "bytes": 2442,
+      "sha256": "c7f7815b897d7025f43a6b52aa3539fae7dd2320e9c7def0c2578260a24a012a"
+    },
+    {
+      "path": "docs/evidence/desktop-profile-directory-recheck/2026-09-29-round-1/README.md",
+      "bytes": 3347,
+      "sha256": "ba419a0b92574925542123a788a41b9a01d1cf288da1aa3a6253f6fd31a395fc"
+    },
+    {
+      "path": "docs/evidence/desktop-profile-directory-recheck/2026-09-29-round-1/latest-snapshot/DECISIONS/resolved/desktop-profile-directory.md",
+      "bytes": 20485,
+      "sha256": "b90407e3d580b3d2438979fe9fb0525ff20a0e41643c3417eb26bb843c4be555"
+    },
+    {
+      "path": "docs/evidence/desktop-profile-directory-recheck/2026-09-29-round-1/latest-snapshot/docs/PROFILE_DIRECTORY.md",
+      "bytes": 2442,
+      "sha256": "c7f7815b897d7025f43a6b52aa3539fae7dd2320e9c7def0c2578260a24a012a"
+    },
+    {
+      "path": "docs/evidence/desktop-profile-directory-recheck/2026-09-29-round-1/latest-snapshot/docs/WINDOWS_VALIDATION.md",
+      "bytes": 32260,
+      "sha256": "6b2cb6bb568f4eb4cdcbb71f4e7f7c545f23190ac8a87894d28a3249f6479116"
+    },
+    {
+      "path": "docs/evidence/desktop-profile-directory-recheck/2026-09-29-round-1/snapshot/DECISIONS/resolved/desktop-profile-directory.md",
+      "bytes": 20485,
+      "sha256": "b90407e3d580b3d2438979fe9fb0525ff20a0e41643c3417eb26bb843c4be555"
+    },
+    {
+      "path": "docs/evidence/desktop-profile-directory-recheck/2026-09-29-round-1/snapshot/docs/PROFILE_DIRECTORY.md",
+      "bytes": 2442,
+      "sha256": "c7f7815b897d7025f43a6b52aa3539fae7dd2320e9c7def0c2578260a24a012a"
+    },
+    {
+      "path": "docs/evidence/desktop-profile-directory-recheck/2026-09-29-round-1/tested-snapshot/docs/PROFILE_DIRECTORY.md",
+      "bytes": 2442,
+      "sha256": "c7f7815b897d7025f43a6b52aa3539fae7dd2320e9c7def0c2578260a24a012a"
+    },
+    {
+      "path": "docs/evidence/desktop-profile-directory/2026-09-29/README.md",
+      "bytes": 3682,
+      "sha256": "28d40f6ef30a3e8c4952a2694407a9e25cbcd979cdc73bd391afc76e7eca961e"
+    },
+    {
+      "path": "docs/evidence/fetch-completeness-review/2026-09-29/README.md",
+      "bytes": 3612,
+      "sha256": "b9494bff37110e3f5d0222091ea9dab4a1f74dd8cc928c390524a069973dfd97"
+    },
+    {
+      "path": "docs/evidence/fetch-completeness-review/2026-09-29/round-1/README.md",
+      "bytes": 2326,
+      "sha256": "159c27c66e0afb7b18be547c135d508d79fca2c403847dba747a6cb4b2b777e2"
+    },
+    {
+      "path": "docs/evidence/fetch-completeness/2026-09-29/README.md",
+      "bytes": 8641,
+      "sha256": "0ffe33df5973a5738d97a98402390b2ef3bc99e98ed9e2d981c34263c4d327e9"
+    },
+    {
+      "path": "docs/evidence/history-sync/2026-09-29/README.md",
+      "bytes": 2880,
+      "sha256": "910552b97a35e8b34fa0e42ad175cd63444842acd5e691414b5b084ac52c0833"
+    },
+    {
+      "path": "docs/evidence/imap-client-id-arbitration/2026-09-29/README.md",
+      "bytes": 2420,
+      "sha256": "ece5bca810cf05bd2819f5e239f572a10c22a17efdeb1b335707070492976776"
+    },
+    {
+      "path": "docs/evidence/imap-client-id-arbitration/2026-09-29/proposal.md",
+      "bytes": 2077,
+      "sha256": "f40eb0282e8a07152a22f8efb4b68a2013fcc0686c5b3c418f65963cdeaf5e37"
+    },
+    {
+      "path": "docs/evidence/imap-client-id-fix/2026-09-29/README.md",
+      "bytes": 5726,
+      "sha256": "f103fc98d2bbe91d3f69c0ebff162a1902d5740b6684d3cbda0dd6c730640442"
+    },
+    {
+      "path": "docs/evidence/imap-client-id-recheck/2026-09-29/README.md",
+      "bytes": 1216,
+      "sha256": "4427b87f45b035de9a77754ad86466db9888e5117c1d74ba538af1c89bbbe541"
+    },
+    {
+      "path": "docs/evidence/native-transport-fixture-diagnostics/2026-09-29/README.md",
+      "bytes": 2980,
+      "sha256": "052335e7f2a0f376a61e214f842928e2f3a81f2eb716f7f3f371b3a743df9364"
+    },
+    {
+      "path": "docs/evidence/native-transport-review/2026-09-29/README.md",
+      "bytes": 8636,
+      "sha256": "03904434b09b3ff1eb53eb2e0def2bec00a73d33d42e7bbcd683cb674bd8f0be"
+    },
+    {
+      "path": "docs/evidence/native-transport/2026-09-29/README.md",
+      "bytes": 7299,
+      "sha256": "4c7569a8bfca78d987dfe57698e115363b9b382e28fb6748919e048cc7ee847d"
+    },
+    {
+      "path": "docs/evidence/offline-sync-history/2026-09-29/README.md",
+      "bytes": 3261,
+      "sha256": "847818bbb506091687c2d0de915fcabd583bc9a556fc1586983e1c9ebc5f8245"
+    },
+    {
+      "path": "docs/evidence/real-trial-163/2026-09-29/README.md",
+      "bytes": 6007,
+      "sha256": "cbc346723ecb554b7067af90ffd184c69cc973a2abc1bad11d275001dd85af9f"
+    },
+    {
+      "path": "docs/evidence/real-trial-reading/2026-09-29/README.md",
+      "bytes": 3537,
+      "sha256": "07e6a60d4652084cda6fd0e7520dc20a7a54c86def457f3b908f4be9b96f1b0e"
+    },
+    {
+      "path": "docs/evidence/real-trial-recovery/2026-09-29/README.md",
+      "bytes": 4845,
+      "sha256": "d82e6d2545957a863c3ec76b375a2931ef43ae31633e2ce3fdfd490bbf5b7157"
+    },
+    {
+      "path": "docs/evidence/setup-shell-escape/2026-09-29/README.md",
+      "bytes": 3319,
+      "sha256": "7239f53c78b521e3387dc6ec2cb0ebe60549060501d177409318ba1623678859"
+    },
+    {
+      "path": "docs/evidence/sync-error-review/2026-09-29-r1/README.md",
+      "bytes": 1141,
+      "sha256": "cdbafef37de25091d48d988726a93194c1a2dba901cf75ac67f6d7cb40161cc8"
+    },
+    {
+      "path": "docs/evidence/sync-errors/2026-09-29/README.md",
+      "bytes": 6027,
+      "sha256": "6662838a9fb4b0a73bf0e405ffbba783f419453bb1c5387147b2f1f0ae136207"
+    },
+    {
+      "path": "docs/evidence/ui-component-adjustment/2026-09-29/README.md",
+      "bytes": 4768,
+      "sha256": "7bfb92cac519c2b873a08ff2c3e40ac1ec1c9bf172cf6a5b0d925d06094c0d9d"
+    },
+    {
+      "path": "docs/evidence/ui-component-foundation-independent-20260929/README.md",
+      "bytes": 4872,
+      "sha256": "75d4141b67bd7a573a44e207a5b008bd94ae285e8d88c80c5144b0d200f93025"
+    },
+    {
+      "path": "docs/evidence/ui-component-foundation-review-round1/README.md",
+      "bytes": 1524,
+      "sha256": "5e72673cbb3ff1a7d85f9fb81b6915ae9302bf966a138c627997c64cf71237b6"
+    },
+    {
+      "path": "docs/evidence/ui-component-foundation/2026-09-29/README.md",
+      "bytes": 2445,
+      "sha256": "f61cd09745605e2e5f7d4c51e35c408f382d48ea9312f2dbaba9f211a8a38098"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-arbitration/2026-09-30/inputs/DECISIONS/README.md",
+      "bytes": 3716,
+      "sha256": "13b8196456983c1080af76401ca56f19be78d2865de5f5b7d2a1bcd8e53c040a"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-arbitration/2026-09-30/inputs/DECISIONS/pending/ui-control-border-paint.md",
+      "bytes": 2119,
+      "sha256": "c61d5e1073f8bf54f3a45c334eb909688a2b042af7cc1a0a9bbeab662b9911b3"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-arbitration/2026-09-30/inputs/DECISIONS/resolved/ui-zoom-audit.md",
+      "bytes": 35413,
+      "sha256": "8819227be99f2f589ca3b03088074ce1a683b4e3a93421a0d1757f8bcb45d17b"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-arbitration/2026-09-30/inputs/DESIGN.md",
+      "bytes": 33612,
+      "sha256": "cf835a8915bafa4751c2fc234fab98145117e06027bacc70690c09b519d5cabb"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-arbitration/2026-09-30/inputs/PLAN.md",
+      "bytes": 277437,
+      "sha256": "518241fb7cbdc3b116b250fc3e42597f9c26b6bac173829a10328ac1aef9b6d8"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-arbitration/2026-09-30/inputs/REVIEW.md",
+      "bytes": 20007,
+      "sha256": "b5b842106320761f6577849e75b119d7fd175c8e8750957255d25d263ac1f0d1"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-arbitration/2026-09-30/inputs/docs/evidence/ui-zoom-adjustment/2026-09-30/README.md",
+      "bytes": 9273,
+      "sha256": "232beb627900c6f226f143ded1a8e2cb8a496786015a4e5ae79619cd4600f93e"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-recheck/2026-09-30-round-1/README.md",
+      "bytes": 2569,
+      "sha256": "d1afeccf2f13d3ac7afe86425bb29b9f2b35a506a862b45377686260d814c213"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-recheck/2026-09-30-round-1/inputs/DECISIONS/resolved/ui-control-border-paint.md",
+      "bytes": 16284,
+      "sha256": "9d0b3b5fa9a7c9868dbe1eede76a8fc21389806780dd61cf8861488fd87efbc6"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-review/2026-09-30/README.md",
+      "bytes": 3557,
+      "sha256": "ed0d0066fb285408bb45dd98d25ba7ca36d64edbcd19e5ff76cfb34dd397d9a3"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-review/2026-09-30/inputs/DECISIONS/README.md",
+      "bytes": 3716,
+      "sha256": "13b8196456983c1080af76401ca56f19be78d2865de5f5b7d2a1bcd8e53c040a"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-review/2026-09-30/inputs/DECISIONS/pending/ui-control-border-paint.md",
+      "bytes": 2119,
+      "sha256": "c61d5e1073f8bf54f3a45c334eb909688a2b042af7cc1a0a9bbeab662b9911b3"
+    },
+    {
+      "path": "docs/evidence/ui-control-border-paint-review/2026-09-30/inputs/DECISIONS/resolved/ui-zoom-audit.md",
+      "bytes": 35413,
+      "sha256": "8819227be99f2f589ca3b03088074ce1a683b4e3a93421a0d1757f8bcb45d17b"
+    },
+    {
+      "path": "docs/evidence/ui-detail-ordering/2026-09-30/README.md",
+      "bytes": 6192,
+      "sha256": "3b7fecbfb4e39abe47c4276d857d7eee3f8551edc48f41c32472ee65ec45659d"
+    },
+    {
+      "path": "docs/evidence/ui-layout-adjustment/2026-09-30/README.md",
+      "bytes": 6502,
+      "sha256": "25a62a340ef102880f2c1b0f962973e742044400a27577f5b08a2ce539b5b3b3"
+    },
+    {
+      "path": "docs/evidence/ui-layout-comparison-arbitration/2026-09-30/README.md",
+      "bytes": 1934,
+      "sha256": "72612576de21e66a29f14c65b4a61fac233b4f365808e37b7fcdb454e94f3b5c"
+    },
+    {
+      "path": "docs/evidence/ui-layout-comparison-arbitration/2026-09-30/inputs/DECISIONS/README.md",
+      "bytes": 3716,
+      "sha256": "13b8196456983c1080af76401ca56f19be78d2865de5f5b7d2a1bcd8e53c040a"
+    },
+    {
+      "path": "docs/evidence/ui-layout-comparison-arbitration/2026-09-30/inputs/DECISIONS/pending/ui-layout-comparison.md",
+      "bytes": 2374,
+      "sha256": "c3cb898a2075b96e1744e938527c4ea314b254260cb6db8ef5a9adf7eb48a03f"
+    },
+    {
+      "path": "docs/evidence/ui-layout-comparison-arbitration/2026-09-30/inputs/docs/DESIGN_REFERENCES.md",
+      "bytes": 26490,
+      "sha256": "d0e6dd40fc0c48b6cd3833324f7303b95c4be35a54b0054c710f86df4aa1ce0d"
+    },
+    {
+      "path": "docs/evidence/ui-layout-comparison-arbitration/2026-09-30/inputs/docs/UI_BLIND_DESIGN_BRIEF.md",
+      "bytes": 1406,
+      "sha256": "a6311219b7b15721fd929436a7295c34ed087f76465dd34084d29702e4552b17"
+    },
+    {
+      "path": "docs/evidence/ui-layout-comparison-arbitration/2026-09-30/inputs/docs/UI_LAYOUT_COMPARISON.md",
+      "bytes": 4669,
+      "sha256": "b6f5608bf5b040ec4b2349844262d7ba3492d059276a4fe684ccf2d999e9dd20"
+    },
+    {
+      "path": "docs/evidence/ui-layout-comparison-recheck/2026-09-30-round-1/README.md",
+      "bytes": 2932,
+      "sha256": "c6c6a8d3fa3c76076cb61c5f5b350c9c35e1f1f42c47a1ce42e27c8022611d32"
+    },
+    {
+      "path": "docs/evidence/ui-layout-comparison-recheck/2026-09-30-round-1/decision-before-review.md",
+      "bytes": 15471,
+      "sha256": "368203c21912c6e029eebf8ced50d279a04740633091553ffe81192c26c44e0e"
+    },
+    {
+      "path": "docs/evidence/ui-layout-comparison-recheck/2026-09-30-round-1/inputs/PLAN.md",
+      "bytes": 330329,
+      "sha256": "ea863cdbe88bd23c56f5e24369f63759c65c55690c73bc75d95d7bdac9469fab"
+    },
+    {
+      "path": "docs/evidence/ui-layout-comparison-recheck/2026-09-30-round-1/inputs/docs/UI_BLIND_DESIGN_BRIEF.md",
+      "bytes": 1406,
+      "sha256": "a6311219b7b15721fd929436a7295c34ed087f76465dd34084d29702e4552b17"
+    },
+    {
+      "path": "docs/evidence/ui-layout-comparison-recheck/2026-09-30-round-1/inputs/docs/UI_LAYOUT_COMPARISON.md",
+      "bytes": 4669,
+      "sha256": "b6f5608bf5b040ec4b2349844262d7ba3492d059276a4fe684ccf2d999e9dd20"
+    },
+    {
+      "path": "docs/evidence/ui-layout-comparison/2026-09-30/README.md",
+      "bytes": 4905,
+      "sha256": "cfe0aefa45cc01d1e43e9842dd92e9bf85a422cff52d2884fe1894f341a1659f"
+    },
+    {
+      "path": "docs/evidence/ui-lifecycle-exploration/2026-09-30/README.md",
+      "bytes": 4005,
+      "sha256": "cfa494a7d1d7f80138a1d6bd6a775121b85f26ac2c8a82da1d70ed8763ef96cc"
+    },
+    {
+      "path": "docs/evidence/ui-mail-controller/2026-09-30/README.md",
+      "bytes": 6643,
+      "sha256": "f44e3d9772169fb22ea27ff673086952162bc0d323e11912f7f48e3a881efae7"
+    },
+    {
+      "path": "docs/evidence/ui-mail-list-adjustment/2026-09-29/README.md",
+      "bytes": 5971,
+      "sha256": "b3124ec13065d85a8565206ee83d001b43bf55b817622bd1efab211c65f4df82"
+    },
+    {
+      "path": "docs/evidence/ui-mail-list-arbitration/2026-09-29/README.md",
+      "bytes": 5495,
+      "sha256": "e9b2cfa1bdf2bc9d53cc3c60e9d35a941add8fc64bffc534a12ca7b7a65a9de4"
+    },
+    {
+      "path": "docs/evidence/ui-mail-list-arbitration/2026-09-29/proposal.md",
+      "bytes": 1703,
+      "sha256": "d4391a69930364ab109a79821b62183a9eca1b10485c95291c6a1f849dff79f0"
+    },
+    {
+      "path": "docs/evidence/ui-mail-list-recheck/2026-09-29-round-1/README.md",
+      "bytes": 3728,
+      "sha256": "847dd8f4306a23c507f1b3cfd9e2f23762899c50a240ba6fad0bf30882e7dc4f"
+    },
+    {
+      "path": "docs/evidence/ui-mail-list-recheck/2026-09-29-round-1/builder-input/README.md",
+      "bytes": 5971,
+      "sha256": "b3124ec13065d85a8565206ee83d001b43bf55b817622bd1efab211c65f4df82"
+    },
+    {
+      "path": "docs/evidence/ui-mail-list-recheck/2026-09-29-round-1/decision-before.md",
+      "bytes": 25783,
+      "sha256": "5cefaedcb3ed38b77b67fb62cc78181d28311742552851ef8b849aeaa86158dc"
+    },
+    {
+      "path": "docs/evidence/ui-mail-list/2026-09-29/README.md",
+      "bytes": 4450,
+      "sha256": "f055da51615ec70c2af75d1d00098c2314cd1d290d34dfd9554a543ddf5b2756"
+    },
+    {
+      "path": "docs/evidence/ui-page-lifecycle/2026-09-30/README.md",
+      "bytes": 5701,
+      "sha256": "850fb844108d7311dc196f9f14d2472515969f4bbeab9141d86ef08474a8f447"
+    },
+    {
+      "path": "docs/evidence/ui-reader-arbitration/2026-09-29/proposal.md",
+      "bytes": 3285,
+      "sha256": "f764206405fa5ac84627fff9d7502dcaae3fccf857ae27bf96557592c82c3446"
+    },
+    {
+      "path": "docs/evidence/ui-reader-migration/2026-09-29/README.md",
+      "bytes": 6228,
+      "sha256": "ba76b7b9cac02fad82dd177ef1e379b33e95112c907d43dda5d683911676884d"
+    },
+    {
+      "path": "docs/evidence/ui-reader-recheck/round-1/source/DECISIONS/resolved/ui-reader-migration.md",
+      "bytes": 18931,
+      "sha256": "7f7b8668725691baf4e430ba1f2c0fd6f99ad87b0765eb20e71a2760ce68f4c5"
+    },
+    {
+      "path": "docs/evidence/ui-reader-recheck/round-1/source/DESIGN.md",
+      "bytes": 25680,
+      "sha256": "9cd1b7496e58589f50d1636a727ecc41e65315d2cbf56608c5ddd67a62538332"
+    },
+    {
+      "path": "docs/evidence/ui-reader-recheck/round-1/source/PLAN.md",
+      "bytes": 256926,
+      "sha256": "355f9d8e027e45fe57f85302429c613f507557b8370efe2cb59fb4d7661dde60"
+    },
+    {
+      "path": "docs/evidence/ui-reader-recheck/round-1/source/README.md",
+      "bytes": 20260,
+      "sha256": "5abe0834441e60e085af323f7a2dff9c2a68903cc2c71742cd6522e97992f54a"
+    },
+    {
+      "path": "docs/evidence/ui-reader-recheck/round-1/source/REVIEW.md",
+      "bytes": 16113,
+      "sha256": "e06f2cdf30740e5eb8601c72e7cd6e4349886ca6f8267ccabbaaa5b252968bed"
+    },
+    {
+      "path": "docs/evidence/ui-shell-arbitration/2026-09-29/README.md",
+      "bytes": 1356,
+      "sha256": "bfd9ae178771c2ed4af6c2393a26c8c5f1ca1e1b4b471f66246e0e411d622da4"
+    },
+    {
+      "path": "docs/evidence/ui-shell-arbitration/2026-09-29/proposal.md",
+      "bytes": 2677,
+      "sha256": "f61b4e21809d1fe37457f1d9c13ad2b0c70cc8249441deb08d77ada4e72d763a"
+    },
+    {
+      "path": "docs/evidence/ui-shell-migration/2026-09-29/README.md",
+      "bytes": 8403,
+      "sha256": "94d5b502c81742538774095a55c71162e815223f14f1c347c0724f479f1def82"
+    },
+    {
+      "path": "docs/evidence/ui-shell-recheck/2026-09-29-round-1/README.md",
+      "bytes": 5163,
+      "sha256": "9579be6109417cc6efb191eb0c68eaa7357dad86ed5db8240c51b7a76f08fca9"
+    },
+    {
+      "path": "docs/evidence/ui-state-lifecycle-arbitration/20260930T043024Z/README.md",
+      "bytes": 3680,
+      "sha256": "2de5ddc8cb1c7eec50fbd86c1558af6c016e4148ccc18081fe6cac9af1eb736e"
+    },
+    {
+      "path": "docs/evidence/ui-state-lifecycle-arbitration/20260930T043024Z/reviewed-inputs/DECISIONS/pending/ui-state-lifecycle.md",
+      "bytes": 3018,
+      "sha256": "bd7f73ecaa3c8ff1c28c391722ab22207fbde4c546d5d19cdc0ac0adb778b207"
+    },
+    {
+      "path": "docs/evidence/ui-state-lifecycle-arbitration/20260930T043024Z/reviewed-inputs/docs/UI_LIFECYCLE_EXPLORATION.md",
+      "bytes": 10246,
+      "sha256": "de3f7ff86c70548993a4487e2d84082e43f5e244d057c9d483e963f713cd8b5d"
+    },
+    {
+      "path": "docs/evidence/ui-state-lifecycle-arbitration/20260930T043024Z/reviewed-inputs/docs/evidence/ui-lifecycle-exploration/2026-09-30/README.md",
+      "bytes": 4005,
+      "sha256": "cfa494a7d1d7f80138a1d6bd6a775121b85f26ac2c8a82da1d70ed8763ef96cc"
+    },
+    {
+      "path": "docs/evidence/ui-state-lifecycle-recheck/2026-09-30-round-1/README.md",
+      "bytes": 5990,
+      "sha256": "8a72302eccee896935213bd540a651d906121a3c4c462383556bd7286f9bcee0"
+    },
+    {
+      "path": "docs/evidence/ui-state-lifecycle-recheck/2026-09-30-round-1/builder-report-reviewed.md",
+      "bytes": 4167,
+      "sha256": "58cb8af0c2df6d9c1c60bae26ab40828ead8b71fd460e3e93a4783af0eaa3c7f"
+    },
+    {
+      "path": "docs/evidence/ui-state-lifecycle-recheck/2026-09-30-round-1/supplemental-inputs/DESIGN.md",
+      "bytes": 35772,
+      "sha256": "1b656a6a898bd64af5cd29b8f758251571e29a1a61f6d6e2cacf2f8cdc95c83b"
+    },
+    {
+      "path": "docs/evidence/ui-state-lifecycle-recheck/2026-09-30-round-1/supplemental-inputs/PLAN.md",
+      "bytes": 294769,
+      "sha256": "d84ede0b3ca9e2efd8239f915390b03cbeadd667dd1f41c0fd155e3e2d7c1f3a"
+    },
+    {
+      "path": "docs/evidence/ui-state-lifecycle-recheck/2026-09-30-round-1/supplemental-inputs/README.md",
+      "bytes": 21630,
+      "sha256": "7248e7ac4740b73693b0cbf6727987fc7719cb8d42948c0bc4131f7fe734ac3c"
+    },
+    {
+      "path": "docs/evidence/ui-state-lifecycle-recheck/2026-09-30-round-1/supplemental-inputs/docs/UI_LIFECYCLE_EXPLORATION.md",
+      "bytes": 10907,
+      "sha256": "fdce11a686c4af48f65a17992bdab8bd385952d75b33efd112fcfc297cdfb142"
+    },
+    {
+      "path": "docs/evidence/ui-state-lifecycle-recheck/2026-09-30-round-1/supplemental-inputs/docs/UI_WORKSPACE_STATE.md",
+      "bytes": 6311,
+      "sha256": "dfddfdf010727945652cd6aa0bf79de67a201d1e7e887c1eeb0b81c87ef1b424"
+    },
+    {
+      "path": "docs/evidence/ui-state-lifecycle-recheck/2026-09-30-round-1/supplemental-inputs/docs/evidence/ui-workspace-controller/2026-09-30/README.md",
+      "bytes": 5050,
+      "sha256": "1183326aabfd2aa963c21354d4ff5db2420d759dea962c0b20d5d1e0311a8db8"
+    },
+    {
+      "path": "docs/evidence/ui-visual-identity-arbitration/2026-09-29/proposal.md",
+      "bytes": 4176,
+      "sha256": "e375c02bb08f28af8af130ea945d93c49b56f9c14e39409a50c4360339d47ea0"
+    },
+    {
+      "path": "docs/evidence/ui-visual-identity-independent/20260929/proposal.md",
+      "bytes": 4744,
+      "sha256": "db7c31dbe015dce84a9a0615115b6787cecee08f5b414bff2251fa489a91ac56"
+    },
+    {
+      "path": "docs/evidence/ui-visual-identity-recheck/2026-09-29-round-1/README.md",
+      "bytes": 2831,
+      "sha256": "87ce7c3ace33de6fc43e65cf844575074fd49087d1b783994878ee7c1d1c7e0b"
+    },
+    {
+      "path": "docs/evidence/ui-visual-identity-recheck/2026-09-29-round-1/decision-before.md",
+      "bytes": 22285,
+      "sha256": "daf493d778dd84851aec7b174e173554f3060e9afd75b13df7be22454761c6d5"
+    },
+    {
+      "path": "docs/evidence/ui-visual-identity/2026-09-29/README.md",
+      "bytes": 6863,
+      "sha256": "eff1b60f3758b92ae1c257c7986906ffae964a78edce8c25794b6fc5b9a4f14f"
+    },
+    {
+      "path": "docs/evidence/ui-workspace-controller/2026-09-30/README.md",
+      "bytes": 5050,
+      "sha256": "1183326aabfd2aa963c21354d4ff5db2420d759dea962c0b20d5d1e0311a8db8"
+    },
+    {
+      "path": "docs/evidence/ui-zoom-adjustment/2026-09-30/README.md",
+      "bytes": 9273,
+      "sha256": "232beb627900c6f226f143ded1a8e2cb8a496786015a4e5ae79619cd4600f93e"
+    },
+    {
+      "path": "docs/evidence/ui-zoom-arbitration/2026-09-30/README.md",
+      "bytes": 3796,
+      "sha256": "9d20dcdb2786d5df16bbb9c3506460440348fab7be3e1e29d8e75461437c2a05"
+    },
+    {
+      "path": "docs/evidence/ui-zoom-arbitration/2026-09-30/inputs/DECISIONS/README.md",
+      "bytes": 3716,
+      "sha256": "13b8196456983c1080af76401ca56f19be78d2865de5f5b7d2a1bcd8e53c040a"
+    },
+    {
+      "path": "docs/evidence/ui-zoom-arbitration/2026-09-30/inputs/DECISIONS/pending/ui-zoom-audit.md",
+      "bytes": 2341,
+      "sha256": "909a16d8bd49a51abfbdf19ac89cd39b8f9c380ce590b815b6f26bd6a4acf96b"
+    },
+    {
+      "path": "docs/evidence/ui-zoom-arbitration/2026-09-30/inputs/PLAN.md",
+      "bytes": 273016,
+      "sha256": "add94ec61cdd59ee75e47878160739a4b2ecb42d385719ef22f54ad3ed731252"
+    },
+    {
+      "path": "docs/evidence/ui-zoom-recheck/2026-09-30-round-1/README.md",
+      "bytes": 4084,
+      "sha256": "f458bc9c7048b7b7efc301703016c3bb9c45f13dcbcf68a309183433d2ce1375"
+    },
+    {
+      "path": "docs/evidence/ui-zoom-recheck/2026-09-30-round-1/inputs/DECISIONS/README.md",
+      "bytes": 3716,
+      "sha256": "13b8196456983c1080af76401ca56f19be78d2865de5f5b7d2a1bcd8e53c040a"
+    },
+    {
+      "path": "docs/evidence/ui-zoom-recheck/2026-09-30-round-1/inputs/DECISIONS/resolved/ui-zoom-audit.md",
+      "bytes": 23150,
+      "sha256": "1d5c2e6be421b136fe23d8bb486261194618ccbf5de5916cf0e3519857652623"
+    },
+    {
+      "path": "docs/evidence/ui-zoom-recheck/2026-09-30-round-1/inputs/DESIGN.md",
+      "bytes": 32470,
+      "sha256": "7bb45365d6faa24ad68cc0c860eb6ba4a5c4e75912a9efe1cb8adafba6c8d5c4"
+    },
+    {
+      "path": "docs/evidence/ui-zoom-recheck/2026-09-30-round-1/inputs/PLAN.md",
+      "bytes": 273016,
+      "sha256": "add94ec61cdd59ee75e47878160739a4b2ecb42d385719ef22f54ad3ed731252"
+    },
+    {
+      "path": "docs/evidence/ui-zoom-recheck/2026-09-30-round-1/inputs/REVIEW.md",
+      "bytes": 18602,
+      "sha256": "8b78bef5c637ff64d6525d9878bc63d06715b77e6dc867926ca10368bb424ba8"
+    },
+    {
+      "path": "docs/evidence/ui-zoom-recheck/2026-09-30-round-1/review-section.md",
+      "bytes": 8499,
+      "sha256": "3b0695b92d709825d5c59506100a22171dcce18088d2735130623912d1df9511"
+    },
+    {
+      "path": "docs/evidence/webview2/2026-09-29/README.md",
+      "bytes": 1916,
+      "sha256": "b167e6ddced44dcb3e385c4c7a817c04601010e4818297322f33b64366b0f79a"
+    },
+    {
+      "path": "docs/evidence/webview2/2026-09-29/review-1/README.md",
+      "bytes": 1974,
+      "sha256": "6cf60e853296961521eaf470562f02df80010c6c9108074e66bcf4ef339126f4"
+    },
+    {
+      "path": "docs/evidence/windows-build/2026-09-29/README.md",
+      "bytes": 2758,
+      "sha256": "d78374e4aaa405aa1f13d0bbed8b5227a81fa56c64ffa50158060c981710b04e"
+    },
+    {
+      "path": "docs/evidence/windows-core-relaunch/2026-09-29/README.md",
+      "bytes": 6689,
+      "sha256": "d6f564a285b3c1e78990d826d4fc727c3e6cb782f21dfbe872f31079b533d89b"
+    },
+    {
+      "path": "docs/evidence/windows-credentials/2026-09-29/README.md",
+      "bytes": 4634,
+      "sha256": "f56e5288d01e315abd02fb62495318d4c9ca112209f1018e9831ff1a58b571cc"
+    },
+    {
+      "path": "docs/evidence/windows-current-ui/2026-09-30/README.md",
+      "bytes": 8042,
+      "sha256": "94fc394cae433ed19bbea83fe6281f6e8449a6e0a87a887049fdf0af72444ae9"
+    },
+    {
+      "path": "docs/evidence/windows-event-stages/2026-09-30/README.md",
+      "bytes": 6993,
+      "sha256": "51cd1eafe58d0abbf91877e526e956be558dfa737f3bfe3e843b85c50900c376"
+    },
+    {
+      "path": "docs/evidence/windows-gui-identity/2026-09-29/README.md",
+      "bytes": 7104,
+      "sha256": "6dbe5e3f753944f9e43b508752f9bd477ffbf80a3dbb59456ed1024c912f6012"
+    },
+    {
+      "path": "docs/evidence/windows-keyboard-guards/2026-09-30/README.md",
+      "bytes": 8558,
+      "sha256": "571484d17d1f1b41c1399bdf0d30bea29d403b68ddd90f0b3851703b952da192"
+    },
+    {
+      "path": "docs/evidence/windows-native-accessibility/2026-09-30/README.md",
+      "bytes": 7530,
+      "sha256": "a687cd84065bbe15ecc71fd43114b6aba744537da7e9ef25d53e710fc295f589"
+    },
+    {
+      "path": "docs/evidence/windows-native-keyboard-arbitration/2026-09-30/inputs/DECISIONS/pending/windows-native-keyboard.md",
+      "bytes": 1803,
+      "sha256": "f8c5a1b78a3d05205947fd1c26143e5ee289063d3fa27cadfc9bbeb3de654df1"
+    },
+    {
+      "path": "docs/evidence/windows-native-keyboard-recheck/2026-09-30-round-1/README.md",
+      "bytes": 2449,
+      "sha256": "ecb522a88b2aa1e9173bf4fee3785418d7063c512d1fb72558acef5102948244"
+    },
+    {
+      "path": "docs/evidence/windows-native-keyboard-recheck/2026-09-30-round-1/inputs/DECISIONS/resolved/windows-native-keyboard.md",
+      "bytes": 19352,
+      "sha256": "50c6c720aa211196dc0cb2a01dcb00dd8cc3962a501cf54288eb91fb2b8808ec"
+    },
+    {
+      "path": "docs/evidence/windows-native-keyboard-recheck/2026-09-30-round-1/inputs/PLAN.md",
+      "bytes": 339689,
+      "sha256": "dbbfd4cfedf90d655f4de017dbc11be0500f3ac0108178200e6760e55f7c16aa"
+    },
+    {
+      "path": "docs/evidence/windows-native-keyboard-recheck/2026-09-30-round-1/inputs/docs/WINDOWS_VALIDATION.md",
+      "bytes": 47322,
+      "sha256": "db357fc3b05b37c4607ca90dcc8d7626d7d97776e3a6073d7a7959e8a6925f63"
+    },
+    {
+      "path": "docs/evidence/windows-native-keyboard-recheck/2026-09-30-round-1/inputs/docs/evidence/windows-keyboard-guards/2026-09-30/README.md",
+      "bytes": 8558,
+      "sha256": "571484d17d1f1b41c1399bdf0d30bea29d403b68ddd90f0b3851703b952da192"
+    },
+    {
+      "path": "docs/evidence/windows-normal-close/2026-09-29/README.md",
+      "bytes": 3414,
+      "sha256": "6a74e61a1d9842f4d1fe1a144f4521935735228aee9916fc7b28eea7c7f344d4"
+    },
+    {
+      "path": "docs/evidence/windows-password-correction/2026-09-30/README.md",
+      "bytes": 6638,
+      "sha256": "26449bbd1ae8009e46c7967f8ce8b2f3de81266771ed7dd936ec398a8cda1197"
+    },
+    {
+      "path": "docs/evidence/windows-password-recovery/2026-09-30/README.md",
+      "bytes": 8195,
+      "sha256": "70c60d4450659538f0222ac04432b6f7a65563497f1cc1f976e16935a90e0f75"
+    },
+    {
+      "path": "docs/evidence/windows-portable/2026-09-29/README.md",
+      "bytes": 3755,
+      "sha256": "cf2163ad042babe13b4d53c2d09f2e77f3fef00cc075ae689e10212e4ad4f3fd"
+    },
+    {
+      "path": "docs/evidence/windows-profile-denial/2026-09-30/README.md",
+      "bytes": 6656,
+      "sha256": "1ced35bf4225540ffff0390b8f81ac05c28626806907d9c1357ca63c90422ff1"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-arbiter-current/2026-09-29/README.md",
+      "bytes": 1512,
+      "sha256": "e6c99bb0d55241cfbff9a535fd322749b0dac4d945fb4f81ae59ce6b85d34de3"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-arbiter-current/2026-09-29/proposal.md",
+      "bytes": 2937,
+      "sha256": "25cab788db24af00fd9fa36948b79d61c34dfe4963054c858332fc6b2d18ee69"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-arbitration/2026-09-29/reviewed-inputs/DECISIONS/pending/windows-profile-gui-validation.md",
+      "bytes": 2066,
+      "sha256": "bd727751e59ed18607aa630e9c335d9ccec4c79d226c6148060f99597873f391"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-decision/2026-09-29/snapshot/DECISIONS/README.md",
+      "bytes": 3716,
+      "sha256": "13b8196456983c1080af76401ca56f19be78d2865de5f5b7d2a1bcd8e53c040a"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-decision/2026-09-29/snapshot/DECISIONS/pending/windows-profile-gui-validation.md",
+      "bytes": 2066,
+      "sha256": "bd727751e59ed18607aa630e9c335d9ccec4c79d226c6148060f99597873f391"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-independent/20260929T055113Z/snapshot/DECISIONS/README.md",
+      "bytes": 3716,
+      "sha256": "13b8196456983c1080af76401ca56f19be78d2865de5f5b7d2a1bcd8e53c040a"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-independent/20260929T055113Z/snapshot/DECISIONS/pending/windows-profile-gui-validation.md",
+      "bytes": 2066,
+      "sha256": "bd727751e59ed18607aa630e9c335d9ccec4c79d226c6148060f99597873f391"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T060908Z/reviewed-inputs/DECISIONS/README.md",
+      "bytes": 3716,
+      "sha256": "13b8196456983c1080af76401ca56f19be78d2865de5f5b7d2a1bcd8e53c040a"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T060908Z/reviewed-inputs/DECISIONS/resolved/windows-profile-gui-validation.md",
+      "bytes": 16770,
+      "sha256": "5f0535ad92e5de5cdbfa81c509e1db4d8afd73019295216eafddf34b5b6db51a"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T060908Z/reviewed-inputs/PLAN.md",
+      "bytes": 225263,
+      "sha256": "501df9c7eee4916f42fcf79fcc895e095faacfd858d681e3392bd0c7b2b65980"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T060908Z/reviewed-inputs/docs/PROFILE_DIRECTORY.md",
+      "bytes": 6069,
+      "sha256": "71e7e0c8996a7420a299739ae5fff35d39be452f3b4969a7154d276f198b4077"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T060908Z/reviewed-inputs/docs/WINDOWS_VALIDATION.md",
+      "bytes": 35823,
+      "sha256": "53b75e7f2b1356f445438c5285b191db919f70838b5f09fac8d42860a6c729ab"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T061604Z/README.md",
+      "bytes": 2394,
+      "sha256": "29fc09f708eae1f2f5bfcc054e037edfeb05b87f05fc0ab97fb3679904242346"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T061604Z/closing-documents/DECISIONS/resolved/windows-profile-gui-validation.md",
+      "bytes": 21498,
+      "sha256": "913f726155c6d82d47af00402f556e65f720706b8ebd889c3c7ab38eff3635d2"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T061604Z/closing-documents/PLAN.md",
+      "bytes": 227908,
+      "sha256": "07801936e8f7f04c9a4ec51058e201a4778bf93ab50d3c7909e97f27018bbe6c"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T061604Z/closing-documents/docs/PROFILE_DIRECTORY.md",
+      "bytes": 6802,
+      "sha256": "223970bd6b2123dd4e1190165cd4afaf38e49068e637aec2ee632bdb3b9a2b73"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T061604Z/closing-documents/docs/WINDOWS_VALIDATION.md",
+      "bytes": 37205,
+      "sha256": "e1da09281c45e7c53588f22f9a6e2a3dd564b0a1aa023dc8215877eebb37a5e2"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T061604Z/closing-documents/docs/evidence/windows-gui-identity/2026-09-29/README.md",
+      "bytes": 6961,
+      "sha256": "954495cf41c3e9f68d432a006262561d92c2a7df4f20790e413e0ee803c1aedb"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T061604Z/reviewed-inputs/DECISIONS/README.md",
+      "bytes": 3716,
+      "sha256": "13b8196456983c1080af76401ca56f19be78d2865de5f5b7d2a1bcd8e53c040a"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T061604Z/reviewed-inputs/DECISIONS/resolved/windows-profile-gui-validation.md",
+      "bytes": 16770,
+      "sha256": "5f0535ad92e5de5cdbfa81c509e1db4d8afd73019295216eafddf34b5b6db51a"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T061604Z/reviewed-inputs/PLAN.md",
+      "bytes": 225640,
+      "sha256": "4c75bcddd4414d6f417344ba6a6aea8d7ad4c07dece9bda6a97e6db6c44ee417"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T061604Z/reviewed-inputs/docs/PROFILE_DIRECTORY.md",
+      "bytes": 6802,
+      "sha256": "223970bd6b2123dd4e1190165cd4afaf38e49068e637aec2ee632bdb3b9a2b73"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui-recheck/round-1-20260929T061604Z/reviewed-inputs/docs/WINDOWS_VALIDATION.md",
+      "bytes": 37205,
+      "sha256": "e1da09281c45e7c53588f22f9a6e2a3dd564b0a1aa023dc8215877eebb37a5e2"
+    },
+    {
+      "path": "docs/evidence/windows-profile-gui/2026-09-29/README.md",
+      "bytes": 7260,
+      "sha256": "a7546b06918c1195a4422a28f2f2edff66803f23d9c7f52e3317caf0aeb10611"
+    },
+    {
+      "path": "docs/evidence/windows-profile-lock/2026-09-30/README.md",
+      "bytes": 6024,
+      "sha256": "1386dabee54c916db2a787bc6ab3f6e8de6e6eb1a88ded8186d3b8ad4e28f8e0"
+    },
+    {
+      "path": "docs/evidence/windows-profile-startup/2026-09-30/README.md",
+      "bytes": 5828,
+      "sha256": "87bb3d30805d1eb163463fc6a80403dc01771eb18c182f623ec90834f4a84bb4"
+    },
+    {
+      "path": "docs/evidence/windows-setup/2026-09-30/README.md",
+      "bytes": 9835,
+      "sha256": "fd6b01082f4f199df0da99467db2a4fd85547b76c760c8b8571e021bdc20f522"
+    },
+    {
+      "path": "docs/evidence/windows-sidecar-startup/2026-09-30/README.md",
+      "bytes": 6278,
+      "sha256": "c510fd284c415a76175bbdfbe4a5369aba5a639d3e7cd6cde73e5b4d344ed59c"
+    },
+    {
+      "path": "docs/evidence/windows-signing/2026-09-29/README.md",
+      "bytes": 6878,
+      "sha256": "6d15457976673b04c6b90eb6742349b88b558c64767b62a28e2b97118c6121b5"
+    },
+    {
+      "path": "docs/evidence/windows-transport-arbiter/2026-09-29/README.md",
+      "bytes": 4262,
+      "sha256": "21527fb7b68ce9dc563439e05fec04efa2612a096d6ad68b82fc88900d097f2b"
+    },
+    {
+      "path": "docs/evidence/windows-transport-arbiter/2026-09-29/proposal.md",
+      "bytes": 3048,
+      "sha256": "699c3b4266fbe3406d3bd8683c60b275bcbb80197b374bacf0367318b2fa4a5a"
+    },
+    {
+      "path": "docs/evidence/windows-transport-recheck/independent-20260929T042506Z/README.md",
+      "bytes": 4436,
+      "sha256": "94d5465d545ca871cb6a535e4f2cd1cda4a76317410f3a32339893abbf2f30c7"
+    },
+    {
+      "path": "docs/evidence/windows-two-profiles/2026-09-30/README.md",
+      "bytes": 7193,
+      "sha256": "7b4998f40c77a486132079e226cbe15526a02b9ec212e52d932911dc57730a50"
+    },
+    {
+      "path": "docs/evidence/workspace-review-final/2026-09-30/README.md",
+      "bytes": 4539,
+      "sha256": "8d5c1ce9d626dc8193bce2c3c5b36e74e68bb21f8e91b967dd2dd4110c630ac4"
+    },
+    {
+      "path": "eval/retrieval/README.md",
+      "bytes": 2252,
+      "sha256": "04ddfc1658cc4ebc549f7731e654488218f60c01c6328bdb285d7ed3236dc22b"
+    },
+    {
+      "path": "eval/retrieval/RESULTS.md",
+      "bytes": 1251,
+      "sha256": "d0b336b97765423e3102c198e5d6bb50f674783d0b1294799bf27cb5e0b5d29e"
+    },
+    {
+      "path": "experiments/ui-lifecycle/README.md",
+      "bytes": 1278,
+      "sha256": "4f5b1a49fc557db36587dc8c8cfc2ef29e4185cb81462acfd4f59e558ecf024b"
+    },
+    {
+      "path": "vendor/README.md",
+      "bytes": 2916,
+      "sha256": "0223b9342ac9fa3f6de117d440b856c62d2817815051930b2b252217cae4df29"
+    },
+    {
+      "path": "vendor/imap-proto/README.md",
+      "bytes": 4398,
+      "sha256": "8e9e49167b9ccfc8a867d0a9657fcd1edc7f6b8fbc2c9cd9c2804407ea104c37"
+    },
+    {
+      "path": "vendor/imap/.github/DOCS.md",
+      "bytes": 906,
+      "sha256": "6a3c2248bb234e7fde0ce6ee9d986c7c0dbd25f33807b1808a62490d47c799be"
+    },
+    {
+      "path": "vendor/imap/CHANGELOG.md",
+      "bytes": 2349,
+      "sha256": "ba4d47f244dc2499dd2b60df11bc0c42f5b64fd6cfc9eaf8f5c580751829a91e"
+    },
+    {
+      "path": "vendor/imap/README.md",
+      "bytes": 4808,
+      "sha256": "815915c129e38074eb27ca9ff2cf206aabb7e5ca73aa3ea5e4889d80d6a6f735"
+    },
+    {
+      "path": "vendor/imap/examples/README.md",
+      "bytes": 900,
+      "sha256": "2885e0cd59ff10a718be6cb236156b7facc17cfc38ebafb4993f291f174a75f8"
+    }
+  ]
+}

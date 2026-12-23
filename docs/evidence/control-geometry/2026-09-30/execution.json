@@ -1,0 +1,30 @@
+{
+  "head": "98440085f0588129bcd6a4c50ff07e667c207f89",
+  "package_capture_exit_codes": {
+    "original": 0,
+    "final": 0
+  },
+  "comparison_exit_code": 0,
+  "regression_tests": {
+    "exit_code": 0,
+    "passed": 7
+  },
+  "frontend": {
+    "exit_code": 0,
+    "passed": 93
+  },
+  "pairs": 32,
+  "max_rect_delta_css_px": 0,
+  "screenshots": 64,
+  "earlier_validation_failure": "post-capture validator assumed computed border 1px at all zooms; corrected for native fractional quantization; no geometry equality tolerance relaxed",
+  "capture_script_note": "report validation and progress labels tightened after original capture launch; both final reports checked with the committed validator; capture/navigation/scroll/computed fields unchanged",
+  "sha256": {
+    "scripts/control_geometry.py": "1a555634b42d6aae47423295d8c6e50ba844c4a98dbc8a54e7d3f4be2ec77ac8",
+    "scripts/test-control-geometry.py": "cedf736ba8197282ec8b4387195e4510c488e5654fde62bf0369053b0a7c4c50",
+    "scripts/test-control-geometry-report.py": "592654946da6a23d61f5ceb08390045d01fd1f8abf4611272572c88d50d00f6b",
+    "scripts/test-linux-gui.py": "26b81ea46e4fd631484c8c11e890f48f32b1a3178568ee939b54fc72b19223cc",
+    "scripts/gui_zoom.py": "893cd7ce0f1859d9257e2d5d1a85ad99ac522dec70e19c7417102fc2444000ae",
+    "desktop/src/mail-list.css": "46dbaf6ffad0bf42c9887c21684ed927c86fb218c65cd5520454cc1cd6fc34a9",
+    "desktop/src/mail-list.tsx": "4a5a6af5f8170d3732ab0611d1c0a95d79129593813c43634ecb1e78943af403"
+  }
+}

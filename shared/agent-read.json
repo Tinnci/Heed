@@ -1,0 +1,5252 @@
+{
+  "schema_version": "1.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "commands": {
+    "mail.search": {
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "fields": [
+        "id",
+        "mailbox_id",
+        "uid",
+        "internal_date",
+        "sender",
+        "subject",
+        "flags",
+        "body_cached",
+        "account_id",
+        "mailbox",
+        "rfc_message_id"
+      ],
+      "description": "Search local metadata and cached body; literal lexical terms ranked by BM25, or explicit substring mode. No network.",
+      "rpc_method": "search_local",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "default": "",
+            "maxLength": 256,
+            "description": "At most 256 UTF-8 bytes. Whitespace-separated literal terms are ANDed. Empty lists chronologically."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "lexical",
+              "substring"
+            ],
+            "default": "lexical",
+            "description": "Substring supports Chinese and short identifiers, ordered chronologically."
+          },
+          "account_id": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Exact local account identifier."
+          },
+          "mailbox": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Exact server mailbox name."
+          },
+          "sender": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Sender substring; SQLite ASCII case folding."
+          },
+          "since": {
+            "type": "integer",
+            "description": "Inclusive INTERNALDATE Unix seconds."
+          },
+          "before": {
+            "type": "integer",
+            "description": "Exclusive INTERNALDATE Unix seconds."
+          },
+          "unread": {
+            "type": "boolean",
+            "default": false,
+            "description": "Use effective Seen state including queued local changes."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Opaque cursor bound to query, filters and source revision."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/SearchPage"
+      }
+    },
+    "message.list": {
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "fields": [
+        "id",
+        "mailbox_id",
+        "uid",
+        "internal_date",
+        "sender",
+        "subject",
+        "flags",
+        "body_cached",
+        "account_id",
+        "mailbox",
+        "rfc_message_id"
+      ],
+      "description": "List local messages chronologically with filters and bounded pagination. No network.",
+      "rpc_method": "search_local",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Exact local account identifier."
+          },
+          "mailbox": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Exact server mailbox name."
+          },
+          "sender": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Sender substring; SQLite ASCII case folding."
+          },
+          "since": {
+            "type": "integer",
+            "description": "Inclusive INTERNALDATE Unix seconds."
+          },
+          "before": {
+            "type": "integer",
+            "description": "Exclusive INTERNALDATE Unix seconds."
+          },
+          "unread": {
+            "type": "boolean",
+            "default": false,
+            "description": "Use effective Seen state including queued local changes."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Opaque cursor bound to query, filters and source revision."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/SearchPage"
+      }
+    },
+    "message.get": {
+      "description": "Read cached metadata, overview (up to 240 characters), or a text chunk. Does not mark Seen or record an open event.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "read_message",
+      "fields": [
+        "id",
+        "mailbox_id",
+        "uid",
+        "internal_date",
+        "sender",
+        "subject",
+        "flags",
+        "body_cached",
+        "account_id",
+        "mailbox",
+        "rfc_message_id",
+        "body"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "metadata",
+              "overview",
+              "text"
+            ],
+            "default": "overview"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "default": 0,
+            "description": "Unicode codepoint offset; only text view."
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32000,
+            "default": 4000
+          },
+          "if_version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Require the body version from the previous chunk; changed content returns CONTENT_CHANGED."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/ReadResult"
+      }
+    },
+    "index.status": {
+      "description": "Inspect cache coverage and sync state for local entries. Remote completeness is unknown. No network.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "get_index_status",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Exact local account identifier."
+          },
+          "mailbox": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Exact server mailbox name."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/Coverage"
+      }
+    },
+    "message.content": {
+      "description": "Inspect cached MIME parts, extraction status, documents and attachments. Filenames and content are untrusted.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "get_content_manifest",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "entry_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/ContentManifest"
+      }
+    },
+    "document.get": {
+      "description": "Read bounded extracted text with Unicode offsets and a source version fence. No network.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "read_document",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "default": 0
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32000,
+            "default": 4000
+          },
+          "if_source_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "entry_id",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/DocumentChunk"
+      }
+    },
+    "attachment.get": {
+      "description": "Read decoded attachment bytes as bounded base64. No filesystem writes or network.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "read_attachment",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "default": 0
+          },
+          "max_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 262144,
+            "default": 32768
+          },
+          "if_source_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "entry_id",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/AttachmentChunk"
+      }
+    },
+    "index.jobs": {
+      "description": "Inspect recent durable MIME derivation jobs and stable failure codes.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "get_index_jobs",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/IndexJobs"
+      }
+    },
+    "index.build": {
+      "description": "Run a bounded batch of leased local MIME and embedding jobs. No network or remote mail mutations.",
+      "side_effects": "local_derivation_write; updates text projections, documents, chunks and durable job status",
+      "rpc_method": "run_index_jobs",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/IndexBuild"
+      }
+    },
+    "index.retry": {
+      "description": "Explicitly requeue a failed local MIME or embedding derivation job. No remote mutations.",
+      "side_effects": "local_derivation_write; resets this parse job to queued",
+      "rpc_method": "retry_index_job",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/IndexRetry"
+      }
+    },
+    "document.search": {
+      "description": "Search extracted text locally using lexical, substring, semantic or hybrid retrieval. Semantic/hybrid requires a configured offline model and aggregates the best chunk per message.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "search_content",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "default": "",
+            "maxLength": 256,
+            "description": "At most 256 UTF-8 bytes. Lexical ANDs whitespace-separated literal terms; semantic/hybrid requires nonempty natural language."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "lexical",
+              "substring",
+              "semantic",
+              "hybrid"
+            ],
+            "default": "lexical",
+            "description": "Semantic uses exact cosine; hybrid combines cosine and BM25 ranks using RRF. Neither score is a probability."
+          },
+          "account_id": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Exact local account identifier."
+          },
+          "mailbox": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Exact server mailbox name."
+          },
+          "sender": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Sender substring; SQLite ASCII case folding."
+          },
+          "since": {
+            "type": "integer",
+            "description": "Inclusive INTERNALDATE Unix seconds."
+          },
+          "before": {
+            "type": "integer",
+            "description": "Exclusive INTERNALDATE Unix seconds."
+          },
+          "unread": {
+            "type": "boolean",
+            "default": false,
+            "description": "Use effective Seen state including queued local changes."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Opaque cursor bound to profile, query, filters, entry revision and content revision."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/ContentSearchPage"
+      }
+    },
+    "index.model": {
+      "description": "Configure the verified pinned local embedding model. Reads local files, queues pure jobs; no network or remote mail changes.",
+      "side_effects": "local_index_configuration",
+      "rpc_method": "configure_embedding_model",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "directory"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/ModelConfigured"
+      }
+    },
+    "index.semantic-status": {
+      "description": "Inspect the configured offline model and local vector job coverage.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "get_semantic_status",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/SemanticStatus"
+      }
+    },
+    "tasks.cancel": {
+      "description": "Cancel currently active IMAP work in an existing shared owner; queued intents and polling remain.",
+      "side_effects": "local_cancellation; uncertain STORE remains unknown and is never resent",
+      "requires_shared_owner": true,
+      "rpc_method": "cancel_remote_work",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "cancelled": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        },
+        "required": [
+          "cancelled"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "index.background": {
+      "description": "Set durable automatic indexing admission to paused or running. Current work may finish; explicit builds remain allowed. No network or mail changes.",
+      "side_effects": "local_index_configuration",
+      "rpc_method": "set_background_indexing",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "paused",
+              "running"
+            ]
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/BackgroundIndexingStatus"
+      }
+    },
+    "index.background-status": {
+      "description": "Read durable background indexing policy and whether this owner runs automatic processing.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "get_background_indexing",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/BackgroundIndexingStatus"
+      }
+    },
+    "evidence.get": {
+      "description": "Select bounded body and explicitly selected attachment passages with source-fenced citations and omission coverage. No inference, remote fetch or mail mutation.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "get_message_evidence",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "include_body": {
+            "type": "boolean",
+            "default": true
+          },
+          "attachment_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "account_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "if_source_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_passages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16,
+            "default": 16
+          },
+          "max_documents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 8
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24000,
+            "default": 24000
+          }
+        },
+        "required": [
+          "entry_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/EvidencePacket"
+      }
+    },
+    "storage.preview": {
+      "description": "Preview bounded cleanup of old unreachable derived projections and terminal jobs. Raw MIME, blobs, referenced sources and queued work remain. No disk shrink.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "preview_storage_cleanup",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "retention_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650,
+            "default": 30
+          },
+          "max_sources": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10
+          },
+          "max_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 1000
+          },
+          "after_source": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CleanupPreview"
+      }
+    },
+    "storage.apply": {
+      "description": "Apply the exact preview after rechecking profile, versions and reachability in one transaction. No remote changes or deletion of raw mail.",
+      "side_effects": "local_derivation_delete; explicitly removes only previewed unreachable derived content",
+      "rpc_method": "apply_storage_cleanup",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "preview_token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192
+          }
+        },
+        "required": [
+          "preview_token"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CleanupApplied"
+      }
+    },
+    "analysis.model": {
+      "description": "Verify and explicitly configure the pinned isolated local generation model. No download.",
+      "side_effects": "local_analysis_configuration",
+      "rpc_method": "configure_analysis_model",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "directory"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "model_id": {
+            "type": "string"
+          },
+          "changed": {
+            "type": "boolean"
+          },
+          "experimental": {
+            "const": true
+          },
+          "automatic_requests": {
+            "const": false
+          }
+        },
+        "required": [
+          "model_id",
+          "changed",
+          "experimental",
+          "automatic_requests"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "analysis.request": {
+      "description": "Queue an experimental cited summary over cached body and explicitly selected attachment evidence. No mail action.",
+      "side_effects": "local_analysis_write",
+      "rpc_method": "analyze_message",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "include_body": {
+            "type": "boolean",
+            "default": true
+          },
+          "attachment_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "account_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "if_source_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_passages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16,
+            "default": 16
+          },
+          "max_documents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 8
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24000,
+            "default": 24000
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "request_id",
+          "entry_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/AnalysisReceipt"
+      }
+    },
+    "analysis.job": {
+      "description": "Inspect durable analysis state and source/model freshness.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "get_analysis_job",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/AnalysisJob"
+      }
+    },
+    "analysis.result": {
+      "description": "Read current cited analysis and immutable evidence; stale output is withheld.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "read_analysis_result",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/AnalysisResult"
+      }
+    },
+    "analysis.cancel": {
+      "description": "Cancel this local analysis request and invalidate its publication lease.",
+      "side_effects": "local_cancellation",
+      "rpc_method": "cancel_analysis_job",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/AnalysisJob"
+      }
+    },
+    "analysis.run": {
+      "description": "Run at most one queued experimental analysis job with isolated offline inference.",
+      "side_effects": "local_analysis_write",
+      "rpc_method": "run_analysis_jobs",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "processed": {
+                "const": false
+              }
+            },
+            "required": [
+              "processed"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "processed": {
+                "const": true
+              },
+              "job_id": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "cancelled",
+                  "obsolete"
+                ]
+              },
+              "accepted": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "processed",
+              "job_id",
+              "state",
+              "accepted"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "analysis.status": {
+      "description": "Read experimental analysis configuration and durable pending work; actual permission and asset checks run before inference.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "get_analysis_status",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "experimental": {
+            "const": true
+          },
+          "task": {
+            "const": "email_summary_v2"
+          },
+          "configured_model": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "model_id": {
+                    "type": "string"
+                  },
+                  "manifest": {
+                    "$ref": "#/$defs/AnalysisManifest"
+                  }
+                },
+                "required": [
+                  "model_id",
+                  "manifest"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "permission_boundary": {
+            "type": "string",
+            "enum": [
+              "linux_bubblewrap_required",
+              "unavailable"
+            ]
+          },
+          "asset_verification": {
+            "const": "on_configuration_and_each_execution"
+          },
+          "automatic_requests": {
+            "const": false
+          },
+          "automatic_processing": {
+            "type": "boolean"
+          },
+          "pending": {
+            "type": "boolean"
+          },
+          "active_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "experimental",
+          "task",
+          "configured_model",
+          "permission_boundary",
+          "asset_verification",
+          "automatic_requests",
+          "automatic_processing",
+          "pending",
+          "active_job_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "analysis.ask": {
+      "description": "Queue an answer to a question over this cached email body and explicitly selected attachments, citing source passages.",
+      "side_effects": "local_analysis_write",
+      "rpc_method": "answer_message",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "include_body": {
+            "type": "boolean",
+            "default": true
+          },
+          "attachment_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "account_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "if_source_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_passages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16,
+            "default": 16
+          },
+          "max_documents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 8
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24000,
+            "default": 24000
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "request_id",
+          "entry_id",
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/AnalysisReceipt"
+      }
+    },
+    "message.insights": {
+      "description": "Extract dates, amounts, contact links and action candidates from selected cached body/attachment text with original source spans; no model or mail actions.",
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "rpc_method": "get_message_insights",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "include_body": {
+            "type": "boolean",
+            "default": true
+          },
+          "attachment_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "account_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "if_source_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_passages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16,
+            "default": 16
+          },
+          "max_documents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 8
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24000,
+            "default": 24000
+          }
+        },
+        "required": [
+          "entry_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MessageInsights"
+      }
+    },
+    "conversation.list": {
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "description": "Read account-scoped reply-header conversation membership from cached mail. No network or subject fallback.",
+      "rpc_method": "list_conversations",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1
+          },
+          "mailbox": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "account_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/ConversationPage"
+      }
+    },
+    "conversation.get": {
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "description": "Read account-scoped reply-header conversation membership from cached mail. No network or subject fallback.",
+      "rpc_method": "get_conversation",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1
+          },
+          "account_id": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "mailbox": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "if_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64
+          }
+        },
+        "required": [
+          "entry_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/ConversationDetail"
+      }
+    },
+    "evidence.scope": {
+      "side_effects": "read_only_remote; opens existing local profile with normal recovery",
+      "description": "Collect bounded cited evidence across explicitly selected emails in one account. Each selection is a JSON object. No generation or network.",
+      "rpc_method": "get_scoped_evidence",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "selections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entry_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "include_body": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "attachment_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "default": []
+                },
+                "if_source_version": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "entry_id"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "max_passages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16,
+            "default": 16
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24000,
+            "default": 24000
+          },
+          "max_documents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 8
+          }
+        },
+        "required": [
+          "account_id",
+          "selections"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/ScopedEvidencePacket"
+      }
+    }
+  },
+  "$defs": {
+    "LocalSummary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "mailbox_id": {
+          "type": "string"
+        },
+        "uid": {
+          "type": "integer"
+        },
+        "internal_date": {
+          "type": "integer"
+        },
+        "sender": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "body_cached": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "mailbox_id",
+        "uid",
+        "internal_date",
+        "sender",
+        "subject",
+        "flags",
+        "body_cached"
+      ],
+      "additionalProperties": false
+    },
+    "LocalSeenOperation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "command_id": {
+          "type": "string"
+        },
+        "entry_id": {
+          "type": "string"
+        },
+        "desired_seen": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "command_id",
+        "entry_id",
+        "desired_seen",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "LocalSubmission": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "command_id": {
+          "type": "string"
+        },
+        "account_id": {
+          "type": "string"
+        },
+        "message_id": {
+          "type": "string"
+        },
+        "mime_sha256": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "sent_copy_status": {
+          "type": "string"
+        },
+        "response_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "command_id",
+        "account_id",
+        "message_id",
+        "mime_sha256",
+        "status",
+        "sent_copy_status",
+        "response_code"
+      ],
+      "additionalProperties": false
+    },
+    "LocalSyncStatus": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "type": "string"
+        },
+        "mailbox": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "string"
+        },
+        "last_started_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_success_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_error_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "next_attempt_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_report": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "mailbox_id": {
+                  "type": "string"
+                },
+                "inserted": {
+                  "type": "integer"
+                },
+                "updated": {
+                  "type": "integer"
+                },
+                "deactivated": {
+                  "type": "integer"
+                },
+                "uidvalidity_reset": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "mailbox_id",
+                "inserted",
+                "updated",
+                "deactivated",
+                "uidvalidity_reset"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "account_id",
+        "mailbox",
+        "phase",
+        "last_started_at",
+        "last_success_at",
+        "last_error_at",
+        "error_code",
+        "next_attempt_at",
+        "last_report"
+      ],
+      "additionalProperties": false
+    },
+    "SearchHit": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "mailbox_id": {
+          "type": "string"
+        },
+        "uid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "internal_date": {
+          "type": "integer"
+        },
+        "sender": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "body_cached": {
+          "type": "boolean"
+        },
+        "account_id": {
+          "type": "string"
+        },
+        "mailbox": {
+          "type": "string"
+        },
+        "rfc_message_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "message_id": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "normalized_message"
+            }
+          },
+          "required": [
+            "message_id",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "match": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "subject",
+                "sender",
+                "body"
+              ]
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 480
+            }
+          },
+          "required": [
+            "field",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "relevance": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "enum": [
+                "bm25",
+                "chronological"
+              ]
+            },
+            "score": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "method",
+            "score"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "account_id",
+        "mailbox",
+        "rfc_message_id",
+        "source",
+        "match",
+        "relevance"
+      ],
+      "additionalProperties": false
+    },
+    "Body": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 32000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cached": {
+          "type": "boolean"
+        },
+        "total_chars": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "locator": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "normalized_body"
+            },
+            "unit": {
+              "const": "unicode_codepoint"
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "page_number": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "unit",
+            "start",
+            "end",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "text",
+        "cached",
+        "total_chars",
+        "offset",
+        "end_offset",
+        "truncated",
+        "next_offset",
+        "locator",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "Coverage": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "source_revision": {
+          "type": "integer"
+        },
+        "scope": {
+          "const": "locally_synchronized_active_entries"
+        },
+        "remote_completeness": {
+          "const": "unknown"
+        },
+        "messages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metadata_indexed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bodies_indexed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bodies_missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "raw_cached": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attachments_indexed": {
+          "const": false
+        },
+        "semantic_indexed": {
+          "const": false
+        },
+        "mailboxes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "account_id": {
+                "type": "string"
+              },
+              "mailbox": {
+                "type": "string"
+              },
+              "scan_in_progress": {
+                "type": "boolean"
+              },
+              "history_cursor_uid": {
+                "type": "integer"
+              },
+              "sync_phase": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "last_success_at": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "account_id",
+              "mailbox",
+              "scan_in_progress",
+              "history_cursor_uid",
+              "sync_phase",
+              "last_success_at"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "content": {
+          "$ref": "#/$defs/ContentCoverage"
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_revision",
+        "scope",
+        "remote_completeness",
+        "messages",
+        "metadata_indexed",
+        "bodies_indexed",
+        "bodies_missing",
+        "raw_cached",
+        "attachments_indexed",
+        "semantic_indexed",
+        "mailboxes",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "SearchPage": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "source_trust": {
+          "const": "untrusted"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SearchHit"
+          }
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "next_cursor"
+          ],
+          "additionalProperties": false
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "source_revision": {
+              "type": "integer"
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "coverage": {
+              "$ref": "#/$defs/Coverage"
+            }
+          },
+          "required": [
+            "source_revision",
+            "has_more",
+            "coverage"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_trust",
+        "items",
+        "page",
+        "meta"
+      ],
+      "additionalProperties": false
+    },
+    "ReadResult": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "source_trust": {
+          "const": "untrusted"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "metadata",
+            "overview",
+            "text"
+          ]
+        },
+        "message": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "mailbox_id": {
+              "type": "string"
+            },
+            "uid": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "internal_date": {
+              "type": "integer"
+            },
+            "sender": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "body_cached": {
+              "type": "boolean"
+            },
+            "account_id": {
+              "type": "string"
+            },
+            "mailbox": {
+              "type": "string"
+            },
+            "rfc_message_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "body": {
+              "$ref": "#/$defs/Body"
+            }
+          },
+          "required": [
+            "id",
+            "account_id",
+            "mailbox",
+            "rfc_message_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_trust",
+        "view",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "suggested_action": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "retryable",
+            "suggested_action"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "ContentManifest": {
+      "type": "object",
+      "properties": {
+        "entry_id": {
+          "type": "string"
+        },
+        "source_trust": {
+          "const": "untrusted"
+        },
+        "raw_cached": {
+          "type": "boolean"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "source_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parser_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "part_key": {
+                "type": "string"
+              },
+              "parent": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "media_type": {
+                "type": "string"
+              },
+              "filename": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "disposition": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "offset_space": {
+                "type": "string"
+              },
+              "raw_start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "raw_end": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "decoded_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "encoding_problem": {
+                "type": "boolean"
+              },
+              "extraction": {
+                "type": "string"
+              },
+              "attachment_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "part_key",
+              "parent",
+              "media_type",
+              "filename",
+              "disposition",
+              "offset_space",
+              "raw_start",
+              "raw_end",
+              "decoded_bytes",
+              "encoding_problem",
+              "extraction",
+              "attachment_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "part_key": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "indexed_chars": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total_chars": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "page_number": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "section_label": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "part_key",
+              "kind",
+              "indexed_chars",
+              "total_chars",
+              "truncated"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "part_key": {
+                "type": "string"
+              },
+              "filename": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "media_type": {
+                "type": "string"
+              },
+              "decoded_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "extraction": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "part_key",
+              "filename",
+              "media_type",
+              "decoded_bytes",
+              "extraction"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "not_cached",
+                "queued",
+                "running",
+                "failed",
+                "cancelled",
+                "outdated",
+                "partial",
+                "complete"
+              ]
+            },
+            "freshness": {
+              "type": "string",
+              "enum": [
+                "missing",
+                "outdated",
+                "current"
+              ]
+            },
+            "scope": {
+              "const": "cached_source"
+            },
+            "remote_completeness": {
+              "const": "unknown"
+            },
+            "expected_parser_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "part_states": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "required": [
+            "state",
+            "freshness",
+            "scope",
+            "remote_completeness"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "entry_id",
+        "source_trust",
+        "raw_cached",
+        "parts",
+        "documents",
+        "attachments",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "DocumentChunk": {
+      "type": "object",
+      "properties": {
+        "entry_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "source_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parser_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "part_key": {
+          "type": "string"
+        },
+        "source_trust": {
+          "const": "untrusted"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 32000
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "indexed_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "index_truncated": {
+          "type": "boolean"
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "locator": {
+          "type": "object",
+          "properties": {
+            "document_id": {
+              "type": "string"
+            },
+            "unit": {
+              "const": "unicode_codepoint"
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "page_number": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "section_label": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "document_id",
+            "unit",
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "entry_id",
+        "id",
+        "source_id",
+        "source_version",
+        "parser_version",
+        "part_key",
+        "source_trust",
+        "text",
+        "offset",
+        "end_offset",
+        "indexed_chars",
+        "total_chars",
+        "index_truncated",
+        "next_offset",
+        "locator"
+      ],
+      "additionalProperties": false
+    },
+    "AttachmentChunk": {
+      "type": "object",
+      "properties": {
+        "entry_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "source_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parser_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "part_key": {
+          "type": "string"
+        },
+        "source_trust": {
+          "const": "untrusted"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "encoding": {
+          "const": "base64"
+        },
+        "data": {
+          "type": "string",
+          "maxLength": 349528
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "entry_id",
+        "id",
+        "source_id",
+        "source_version",
+        "parser_version",
+        "part_key",
+        "source_trust",
+        "sha256",
+        "encoding",
+        "data",
+        "offset",
+        "end_offset",
+        "total_bytes",
+        "next_offset"
+      ],
+      "additionalProperties": false
+    },
+    "IndexJobs": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "parse_mime",
+                  "embed_chunk"
+                ]
+              },
+              "parser_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "obsolete"
+                ]
+              },
+              "attempts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "last_error": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "model_id": {
+                "type": "string"
+              },
+              "chunk_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "source_id",
+              "kind",
+              "parser_version",
+              "status",
+              "attempts",
+              "last_error"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "IndexBuild": {
+      "type": "object",
+      "properties": {
+        "processed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "succeeded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "obsolete": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "budget_exhausted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "processed",
+        "succeeded",
+        "failed",
+        "obsolete",
+        "budget_exhausted"
+      ],
+      "additionalProperties": false
+    },
+    "ContentCoverage": {
+      "type": "object",
+      "properties": {
+        "parser_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "raw_sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parsed_sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "documents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated_documents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attachments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unsupported_parts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scope": {
+          "const": "unique_sources_of_locally_active_entries"
+        },
+        "semantic_indexed": {
+          "type": "boolean"
+        },
+        "chunks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attachment_text_documents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chunk_search_enabled": {
+          "const": true
+        },
+        "freshness": {
+          "type": "string",
+          "enum": [
+            "current",
+            "outdated"
+          ]
+        },
+        "remote_completeness": {
+          "const": "unknown"
+        }
+      },
+      "required": [
+        "parser_version",
+        "raw_sources",
+        "parsed_sources",
+        "documents",
+        "truncated_documents",
+        "attachments",
+        "unsupported_parts",
+        "scope",
+        "semantic_indexed",
+        "chunks",
+        "attachment_text_documents",
+        "chunk_search_enabled"
+      ],
+      "additionalProperties": false
+    },
+    "IndexRetry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "queued": {
+          "type": "boolean"
+        },
+        "changed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "queued",
+        "changed"
+      ],
+      "additionalProperties": false
+    },
+    "ContentSearchPage": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "source_trust": {
+          "const": "untrusted"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entry_id": {
+                "type": "string"
+              },
+              "account_id": {
+                "type": "string"
+              },
+              "mailbox": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "sender": {
+                "type": "string"
+              },
+              "internal_date": {
+                "type": "integer"
+              },
+              "rfc_message_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "source_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "parser_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "part_key": {
+                "type": "string"
+              },
+              "document_id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "body",
+                  "attachment_text"
+                ]
+              },
+              "chunk_id": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "object",
+                "properties": {
+                  "document_id": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "const": "unicode_codepoint"
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "page_number": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "section_label": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "document_id",
+                  "unit",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              "match": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "const": "document"
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 480
+                  }
+                },
+                "required": [
+                  "field",
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              "relevance": {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "bm25",
+                      "chronological",
+                      "cosine",
+                      "rrf"
+                    ]
+                  },
+                  "score": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "components": {
+                    "type": "object",
+                    "properties": {
+                      "semantic_rank": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "lexical_rank": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "cosine": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "rrf_k": {
+                        "const": 60
+                      },
+                      "model_id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "semantic_rank",
+                      "lexical_rank",
+                      "cosine",
+                      "rrf_k",
+                      "model_id"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "method",
+                  "score"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "entry_id",
+              "account_id",
+              "mailbox",
+              "subject",
+              "sender",
+              "internal_date",
+              "rfc_message_id",
+              "source_id",
+              "source_version",
+              "parser_version",
+              "part_key",
+              "document_id",
+              "kind",
+              "chunk_id",
+              "locator",
+              "match",
+              "relevance"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "next_cursor"
+          ],
+          "additionalProperties": false
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "entry_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "content_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "coverage": {
+              "$ref": "#/$defs/ContentCoverage"
+            },
+            "retrieval": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "enum": [
+                    "semantic",
+                    "hybrid"
+                  ]
+                },
+                "model_id": {
+                  "type": "string"
+                },
+                "semantic_revision": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "indexed_chunks": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "vectors_scanned": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "aggregation": {
+                  "const": "best_chunk_per_entry"
+                },
+                "max_results": {
+                  "const": 500
+                },
+                "lexical_chunk_window": {
+                  "const": 5000
+                },
+                "index_coverage_scope": {
+                  "const": "active_profile"
+                },
+                "scan_complete": {
+                  "const": true
+                },
+                "scores_are_probabilities": {
+                  "const": false
+                }
+              },
+              "required": [
+                "mode",
+                "model_id",
+                "semantic_revision",
+                "indexed_chunks",
+                "vectors_scanned",
+                "aggregation",
+                "max_results",
+                "lexical_chunk_window",
+                "index_coverage_scope",
+                "scan_complete",
+                "scores_are_probabilities"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "entry_revision",
+            "content_revision",
+            "has_more",
+            "coverage"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_trust",
+        "items",
+        "page",
+        "meta"
+      ],
+      "additionalProperties": false
+    },
+    "SemanticStatus": {
+      "type": "object",
+      "properties": {
+        "model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dimension": {
+          "const": 384
+        },
+        "preprocessing": {
+          "const": "e5-prefix-window-v1"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "indexed_chunks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vectors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "available_in_binary": {
+          "type": "boolean"
+        },
+        "jobs": {
+          "type": "object",
+          "properties": {
+            "queued": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "running": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "succeeded": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "obsolete": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "model_id",
+        "dimension",
+        "preprocessing",
+        "revision",
+        "indexed_chunks",
+        "vectors",
+        "available_in_binary",
+        "jobs"
+      ],
+      "additionalProperties": false
+    },
+    "ModelConfigured": {
+      "type": "object",
+      "properties": {
+        "model_id": {
+          "type": "string"
+        },
+        "changed": {
+          "type": "boolean"
+        },
+        "dimension": {
+          "const": 384
+        },
+        "preprocessing": {
+          "const": "e5-prefix-window-v1"
+        }
+      },
+      "required": [
+        "model_id",
+        "changed",
+        "dimension",
+        "preprocessing"
+      ],
+      "additionalProperties": false
+    },
+    "MessageDetail": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "mailbox_id": {
+          "type": "string"
+        },
+        "uid": {
+          "type": "integer"
+        },
+        "internal_date": {
+          "type": "integer"
+        },
+        "sender": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "body_cached": {
+          "type": "boolean"
+        },
+        "rfc_message_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "body_page": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "total_chars": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end_offset": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "next_offset": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "version",
+            "total_chars",
+            "offset",
+            "end_offset",
+            "truncated",
+            "next_offset"
+          ],
+          "additionalProperties": false
+        },
+        "source_trust": {
+          "const": "untrusted"
+        }
+      },
+      "required": [
+        "id",
+        "mailbox_id",
+        "uid",
+        "internal_date",
+        "sender",
+        "subject",
+        "flags",
+        "body_cached",
+        "rfc_message_id",
+        "body",
+        "body_page",
+        "source_trust"
+      ],
+      "additionalProperties": false
+    },
+    "BackgroundIndexingStatus": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "paused",
+            "running"
+          ]
+        },
+        "automatic_processing": {
+          "type": "boolean"
+        },
+        "pause_behavior": {
+          "const": "finish_current"
+        },
+        "explicit_runs_allowed": {
+          "const": true
+        }
+      },
+      "required": [
+        "mode",
+        "automatic_processing",
+        "pause_behavior",
+        "explicit_runs_allowed"
+      ],
+      "additionalProperties": false
+    },
+    "EvidencePassage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "document_id": {
+          "type": "string"
+        },
+        "part_key": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "body",
+            "attachment_text"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "text_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "locator": {
+          "type": "object",
+          "properties": {
+            "document_id": {
+              "type": "string"
+            },
+            "unit": {
+              "const": "unicode_codepoint"
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "page_number": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "section_label": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "document_id",
+            "unit",
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "unclassified",
+                  "quoted_line",
+                  "signature_candidate"
+                ]
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 1500
+        }
+      },
+      "required": [
+        "id",
+        "document_id",
+        "part_key",
+        "kind",
+        "text",
+        "text_sha256",
+        "locator",
+        "sections"
+      ],
+      "additionalProperties": false
+    },
+    "EvidenceOmission": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attachment_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "unavailable_text",
+            "body_unavailable",
+            "document_budget",
+            "passage_or_text_budget",
+            "extraction_truncated"
+          ]
+        },
+        "extraction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "omitted_chars": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "document_id",
+        "attachment_id",
+        "reason",
+        "extraction",
+        "omitted_chars"
+      ],
+      "additionalProperties": false
+    },
+    "EvidencePacket": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "policy": {
+          "const": "summary_round_robin_v1"
+        },
+        "source_trust": {
+          "const": "untrusted"
+        },
+        "packet_id": {
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "entry_id": {
+          "type": "string"
+        },
+        "account_id": {
+          "type": "string"
+        },
+        "mailbox": {
+          "type": "string"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_version": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parser_version": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "include_body": {
+              "type": "boolean"
+            },
+            "attachment_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "include_body",
+            "attachment_ids"
+          ],
+          "additionalProperties": false
+        },
+        "budgets": {
+          "type": "object",
+          "properties": {
+            "max_passages": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "max_documents": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "max_chars": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24000
+            }
+          },
+          "required": [
+            "max_passages",
+            "max_documents",
+            "max_chars"
+          ],
+          "additionalProperties": false
+        },
+        "passages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidencePassage"
+          },
+          "maxItems": 16
+        },
+        "omissions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceOmission"
+          },
+          "maxItems": 1040
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "extraction": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "not_cached",
+                    "queued",
+                    "running",
+                    "failed",
+                    "cancelled",
+                    "outdated",
+                    "partial",
+                    "complete"
+                  ]
+                },
+                "freshness": {
+                  "type": "string",
+                  "enum": [
+                    "missing",
+                    "outdated",
+                    "current"
+                  ]
+                },
+                "scope": {
+                  "const": "cached_source"
+                },
+                "remote_completeness": {
+                  "const": "unknown"
+                },
+                "expected_parser_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "part_states": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "required": [
+                "state",
+                "freshness",
+                "scope",
+                "remote_completeness"
+              ],
+              "additionalProperties": false
+            },
+            "selected_text_complete": {
+              "type": "boolean"
+            },
+            "eligible_documents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "selected_documents": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "selected_chars": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 24000
+            },
+            "remote_completeness": {
+              "const": "unknown"
+            },
+            "token_budget_applied": {
+              "const": false
+            }
+          },
+          "required": [
+            "extraction",
+            "selected_text_complete",
+            "eligible_documents",
+            "selected_documents",
+            "selected_chars",
+            "remote_completeness",
+            "token_budget_applied"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "policy",
+        "source_trust",
+        "packet_id",
+        "profile_id",
+        "entry_id",
+        "account_id",
+        "mailbox",
+        "source_id",
+        "source_version",
+        "parser_version",
+        "scope",
+        "budgets",
+        "passages",
+        "omissions",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "CleanupCounts": {
+      "type": "object",
+      "properties": {
+        "mime_parts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attachments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "documents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chunks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vectors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "index_jobs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "embedding_jobs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "logical_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "mime_parts",
+        "attachments",
+        "documents",
+        "chunks",
+        "vectors",
+        "index_jobs",
+        "embedding_jobs",
+        "logical_bytes"
+      ],
+      "additionalProperties": false
+    },
+    "CleanupApplied": {
+      "type": "object",
+      "properties": {
+        "sources": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "counts": {
+          "$ref": "#/$defs/CleanupCounts"
+        },
+        "disk_space_reclaimed": {
+          "const": false
+        }
+      },
+      "required": [
+        "sources",
+        "counts",
+        "disk_space_reclaimed"
+      ],
+      "additionalProperties": false
+    },
+    "CleanupPreview": {
+      "type": "object",
+      "properties": {
+        "preview_token": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "cutoff_unix_seconds": {
+          "type": "integer"
+        },
+        "sources": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "counts": {
+          "$ref": "#/$defs/CleanupCounts"
+        },
+        "disk_space_reclaimed": {
+          "const": false
+        },
+        "scanned_sources": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "skipped_oversized_sources": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "scan_limit_reached": {
+          "type": "boolean"
+        },
+        "next_source": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retained": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 6,
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "preview_token",
+        "cutoff_unix_seconds",
+        "sources",
+        "counts",
+        "disk_space_reclaimed",
+        "scanned_sources",
+        "skipped_oversized_sources",
+        "scan_limit_reached",
+        "next_source",
+        "retained"
+      ],
+      "additionalProperties": false
+    },
+    "AnalysisReceipt": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "state": {
+          "const": "queued"
+        },
+        "task": {
+          "type": "string",
+          "enum": [
+            "email_summary_v2",
+            "email_question_v1"
+          ]
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "packet_id": {
+          "type": "string"
+        },
+        "experimental": {
+          "const": true
+        }
+      },
+      "required": [
+        "job_id",
+        "request_id",
+        "state",
+        "task",
+        "model_id",
+        "packet_id",
+        "experimental"
+      ],
+      "additionalProperties": false
+    },
+    "AnalysisJob": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancelled",
+            "obsolete"
+          ]
+        },
+        "task": {
+          "type": "string",
+          "enum": [
+            "email_summary_v2",
+            "email_question_v1",
+            "email_summary_v1"
+          ]
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "packet_id": {
+          "type": "string"
+        },
+        "experimental": {
+          "const": true
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "last_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "integer"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "freshness": {
+          "type": "string",
+          "enum": [
+            "current",
+            "stale"
+          ]
+        },
+        "task_payload": {
+          "$ref": "#/$defs/AnalysisTask"
+        }
+      },
+      "required": [
+        "job_id",
+        "request_id",
+        "state",
+        "task",
+        "model_id",
+        "packet_id",
+        "experimental",
+        "attempts",
+        "last_error",
+        "created_at",
+        "started_at",
+        "finished_at",
+        "freshness",
+        "task_payload"
+      ],
+      "additionalProperties": false
+    },
+    "AnalysisOutput": {
+      "type": "object",
+      "properties": {
+        "claims": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "citations": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "text",
+              "citations"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "claims"
+      ],
+      "additionalProperties": false
+    },
+    "AnalysisResult": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancelled",
+            "obsolete"
+          ]
+        },
+        "freshness": {
+          "type": "string",
+          "enum": [
+            "current",
+            "stale"
+          ]
+        },
+        "artifact_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidencePacket"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AnalysisOutput"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "experimental": {
+          "const": true
+        },
+        "task": {
+          "type": "string",
+          "enum": [
+            "email_summary_v2",
+            "email_question_v1",
+            "email_summary_v1"
+          ]
+        },
+        "task_payload": {
+          "$ref": "#/$defs/AnalysisTask"
+        }
+      },
+      "required": [
+        "job_id",
+        "state",
+        "freshness",
+        "artifact_id",
+        "evidence",
+        "output",
+        "experimental",
+        "task",
+        "task_payload"
+      ],
+      "additionalProperties": false
+    },
+    "AnalysisManifest": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer"
+        },
+        "engine_revision": {
+          "type": "string"
+        },
+        "engine_sha256": {
+          "type": "string"
+        },
+        "model_revision": {
+          "type": "string"
+        },
+        "model_sha256": {
+          "type": "string"
+        },
+        "template": {
+          "type": "string"
+        },
+        "context_tokens": {
+          "type": "integer"
+        },
+        "output_tokens": {
+          "type": "integer"
+        },
+        "threads": {
+          "type": "integer"
+        },
+        "deadline_seconds": {
+          "type": "integer"
+        },
+        "max_output_bytes": {
+          "type": "integer"
+        },
+        "memory_bytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "engine_revision",
+        "engine_sha256",
+        "model_revision",
+        "model_sha256",
+        "template",
+        "context_tokens",
+        "output_tokens",
+        "threads",
+        "deadline_seconds",
+        "max_output_bytes",
+        "memory_bytes"
+      ],
+      "additionalProperties": false
+    },
+    "MessageInsights": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "entry_id": {
+          "type": "string"
+        },
+        "source_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "packet_id": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "date",
+                  "amount",
+                  "email",
+                  "url",
+                  "action_candidate"
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "normalized": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "attribution": {
+                "type": "string",
+                "enum": [
+                  "quoted",
+                  "signature_candidate",
+                  "unclassified"
+                ]
+              },
+              "citations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "locator": {
+                "type": "object",
+                "properties": {
+                  "document_id": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "const": "unicode_codepoint"
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "page_number": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "section_label": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "document_id",
+                  "unit",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "text",
+              "normalized",
+              "attribution",
+              "citations",
+              "locator"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "items_truncated": {
+          "type": "boolean"
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "extraction": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "not_cached",
+                    "queued",
+                    "running",
+                    "failed",
+                    "cancelled",
+                    "outdated",
+                    "partial",
+                    "complete"
+                  ]
+                },
+                "freshness": {
+                  "type": "string",
+                  "enum": [
+                    "missing",
+                    "outdated",
+                    "current"
+                  ]
+                },
+                "scope": {
+                  "const": "cached_source"
+                },
+                "remote_completeness": {
+                  "const": "unknown"
+                },
+                "expected_parser_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "part_states": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "required": [
+                "state",
+                "freshness",
+                "scope",
+                "remote_completeness"
+              ],
+              "additionalProperties": false
+            },
+            "selected_text_complete": {
+              "type": "boolean"
+            },
+            "eligible_documents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "selected_documents": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "selected_chars": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 24000
+            },
+            "remote_completeness": {
+              "const": "unknown"
+            },
+            "token_budget_applied": {
+              "const": false
+            }
+          },
+          "required": [
+            "extraction",
+            "selected_text_complete",
+            "eligible_documents",
+            "selected_documents",
+            "selected_chars",
+            "remote_completeness",
+            "token_budget_applied"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "entry_id",
+        "source_version",
+        "packet_id",
+        "items",
+        "items_truncated",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "AnalysisTask": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "summary"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "question"
+            },
+            "question": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "question"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ConversationSummary": {
+      "type": "object",
+      "properties": {
+        "conversation_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "account_id": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "member_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "last_internal_date": {
+          "type": "integer"
+        },
+        "mailboxes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "cached_headers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing_headers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "truncated_headers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "invalid_headers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reference_limits": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ambiguous_reference_ids": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "remote_completeness": {
+              "const": "unknown"
+            },
+            "subject_fallback": {
+              "const": false
+            }
+          },
+          "required": [
+            "cached_headers",
+            "missing_headers",
+            "truncated_headers",
+            "invalid_headers",
+            "reference_limits",
+            "ambiguous_reference_ids",
+            "remote_completeness",
+            "subject_fallback"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "conversation_id",
+        "version",
+        "account_id",
+        "subject",
+        "member_count",
+        "last_internal_date",
+        "mailboxes",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "ConversationPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConversationSummary"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "account_id": {
+              "type": "string"
+            },
+            "mailbox": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "account_id",
+            "mailbox"
+          ],
+          "additionalProperties": false
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "object",
+          "properties": {
+            "mail": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "content": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "mail",
+            "content"
+          ],
+          "additionalProperties": false
+        },
+        "policy": {
+          "const": "references_graph_v1"
+        },
+        "source_trust": {
+          "const": "untrusted"
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor",
+        "scope",
+        "profile_id",
+        "revision",
+        "policy",
+        "source_trust"
+      ],
+      "additionalProperties": false
+    },
+    "ConversationDetail": {
+      "type": "object",
+      "properties": {
+        "conversation_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "account_id": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "member_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entry_id": {
+                "type": "string"
+              },
+              "mailbox": {
+                "type": "string"
+              },
+              "internal_date": {
+                "type": "integer"
+              },
+              "sender": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "rfc_message_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source_version": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "header_state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entry_id",
+              "mailbox",
+              "internal_date",
+              "sender",
+              "subject",
+              "rfc_message_id",
+              "source_id",
+              "source_version",
+              "header_state"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "cached_headers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing_headers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "truncated_headers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "invalid_headers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reference_limits": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ambiguous_reference_ids": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "remote_completeness": {
+              "const": "unknown"
+            },
+            "subject_fallback": {
+              "const": false
+            }
+          },
+          "required": [
+            "cached_headers",
+            "missing_headers",
+            "truncated_headers",
+            "invalid_headers",
+            "reference_limits",
+            "ambiguous_reference_ids",
+            "remote_completeness",
+            "subject_fallback"
+          ],
+          "additionalProperties": false
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "account_id": {
+              "type": "string"
+            },
+            "mailbox": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "account_id",
+            "mailbox"
+          ],
+          "additionalProperties": false
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "object",
+          "properties": {
+            "mail": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "content": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "mail",
+            "content"
+          ],
+          "additionalProperties": false
+        },
+        "policy": {
+          "const": "references_graph_v1"
+        },
+        "source_trust": {
+          "const": "untrusted"
+        }
+      },
+      "required": [
+        "conversation_id",
+        "version",
+        "account_id",
+        "subject",
+        "member_count",
+        "items",
+        "coverage",
+        "next_cursor",
+        "scope",
+        "profile_id",
+        "revision",
+        "policy",
+        "source_trust"
+      ],
+      "additionalProperties": false
+    },
+    "ScopedEvidencePacket": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "policy": {
+          "const": "explicit_multi_email_round_robin_v1"
+        },
+        "source_trust": {
+          "const": "untrusted"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "account_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "selections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "entry_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "include_body": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "attachment_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    },
+                    "maxItems": 8,
+                    "uniqueItems": true,
+                    "default": []
+                  },
+                  "if_source_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "entry_id"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "account_id",
+            "selections"
+          ],
+          "additionalProperties": false
+        },
+        "profile_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "packet_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "budgets": {
+          "type": "object",
+          "properties": {
+            "max_passages": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "max_chars": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24000
+            },
+            "max_documents": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            }
+          },
+          "required": [
+            "max_passages",
+            "max_chars",
+            "max_documents"
+          ],
+          "additionalProperties": false
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidencePacket"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "passages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "document_id": {
+                "type": "string"
+              },
+              "part_key": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "body",
+                  "attachment_text"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 1500
+              },
+              "text_sha256": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "locator": {
+                "type": "object",
+                "properties": {
+                  "document_id": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "const": "unicode_codepoint"
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "page_number": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "section_label": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "document_id",
+                  "unit",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "unclassified",
+                        "quoted_line",
+                        "signature_candidate"
+                      ]
+                    },
+                    "start": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "end": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "start",
+                    "end"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 1500
+              },
+              "entry_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "source_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source_version": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "document_id",
+              "part_key",
+              "kind",
+              "text",
+              "text_sha256",
+              "locator",
+              "sections",
+              "entry_id",
+              "source_id",
+              "source_version"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 16
+        },
+        "omissions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "document_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "attachment_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "unavailable_text",
+                  "body_unavailable",
+                  "document_budget",
+                  "passage_or_text_budget",
+                  "extraction_truncated"
+                ]
+              },
+              "extraction": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "omitted_chars": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "entry_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "document_id",
+              "attachment_id",
+              "reason",
+              "extraction",
+              "omitted_chars",
+              "entry_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "selected_text_complete": {
+              "type": "boolean"
+            },
+            "selected_entries": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "selected_documents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "selected_chars": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 24000
+            },
+            "remote_completeness": {
+              "const": "unknown"
+            },
+            "token_budget_applied": {
+              "const": false
+            }
+          },
+          "required": [
+            "selected_text_complete",
+            "selected_entries",
+            "selected_documents",
+            "selected_chars",
+            "remote_completeness",
+            "token_budget_applied"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "policy",
+        "source_trust",
+        "scope",
+        "profile_id",
+        "packet_id",
+        "budgets",
+        "sources",
+        "passages",
+        "omissions",
+        "coverage"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

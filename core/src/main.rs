@@ -1,0 +1,409 @@
+use std::error::Error;
+use std::io;
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use heed_core::application::ReadStore;
+use heed_core::db::Database;
+use heed_core::imap_source::{
+    ImapConfig, fetch_message_body, probe_imap, scan_mailbox, sync_incremental,
+};
+use heed_core::model::FixtureSnapshot;
+use heed_core::priority::{EvaluationFixture, evaluate};
+use heed_core::protocol::{read_frame, write_response};
+use heed_core::remote_work::configured_timeout;
+use heed_core::sent_copy::{
+    SentCopyConfig, flush_one as flush_sent_copy, reconcile as reconcile_sent_copy,
+};
+use heed_core::smtp_source::{SmtpConfig, flush_one};
+use heed_core::{content_service, error::CoreError};
+use serde_json::{Value, json};
+
+fn main() {
+    if std::env::args().nth(1).as_deref() == Some("embed-content") {
+        let result = std::env::args_os()
+            .nth(2)
+            .ok_or_else(|| std::io::Error::other("model directory required"))
+            .map_err(|e| -> Box<dyn Error> { e.into() })
+            .and_then(|p| heed_core::embedding::child_main(Path::new(&p)));
+        if result.is_err() {
+            eprintln!("embedding worker failed");
+            std::process::exit(1);
+        }
+        return;
+    }
+    if std::env::args().nth(1).as_deref() == Some("parse-content") {
+        if let Err(error) = heed_core::parse_worker::child_main() {
+            let code = error
+                .downcast_ref::<heed_core::error::CoreError>()
+                .map_or("PARSE_FAILED", |e| e.code());
+            eprintln!("{}", json!({"code":code}));
+            std::process::exit(1);
+        }
+        return;
+    }
+    if let Err(error) = run() {
+        eprintln!(
+            "heed-core: {}",
+            heed_core::redact::redact_url_userinfo(&error.to_string())
+        );
+        std::process::exit(1);
+    }
+}
+
+fn emit_metrics_if_requested() {
+    if std::env::var("HEED_METRICS_STDERR")
+        .ok()
+        .is_some_and(|v| heed_core::read_only::is_truthy(&v))
+    {
+        eprintln!("heed-metrics: {}", heed_core::runtime_metrics::snapshot());
+    }
+}
+
+fn run() -> Result<(), Box<dyn Error>> {
+    let args: Vec<String> = std::env::args().collect();
+    if let Some(command) = args.get(1)
+        && heed_core::read_only::is_enabled()
+        && heed_core::read_only::is_blocked_cli_command(command)
+    {
+        return Err("read-only mode (HEED_READ_ONLY=1) blocks modifying or sending mail".into());
+    }
+    match args.as_slice() {
+        [_, command, db_path, destination] if command == "backup-db" => {
+            if !Path::new(db_path).is_file() { return Err("source database does not exist".into()); }
+            let database = Database::open(Path::new(db_path))?;
+            database.backup_to(Path::new(destination))?;
+            println!("{}", json!({"backup": destination}));
+            Ok(())
+        }
+        [_, command, db_path] if matches!(command.as_str(), "serve" | "serve-shared" | "owner") => {
+            start_server(command, Path::new(db_path), None)
+        }
+        [_, command, db_path, config_path] if matches!(command.as_str(), "serve" | "serve-shared" | "owner") => {
+            start_server(command, Path::new(db_path), Some(config_path))
+        }
+        [_, command, db_path] if command == "rebuild-priority" => {
+            let mut database = Database::open(Path::new(db_path))?;
+            let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64;
+            let revision = database.rebuild_priority_scores(now)?;
+            println!("{}", json!({"source_revision": revision, "model_version": 1}));
+            Ok(())
+        }
+        [_, command, fixture_path] if command == "evaluate-priority" => {
+            let fixture: EvaluationFixture = serde_json::from_slice(&std::fs::read(fixture_path)?)?;
+            let report = evaluate(&fixture)?;
+            println!("{}", serde_json::to_string(&report)?);
+            Ok(())
+        }
+        [_, command, db_path, fixture_path] if command == "sync-fixture" => {
+            let fixture: FixtureSnapshot = serde_json::from_slice(&std::fs::read(fixture_path)?)?;
+            let mut database = Database::open(Path::new(db_path))?;
+            println!(
+                "{}",
+                serde_json::to_string(&database.sync_snapshot(&fixture)?)?
+            );
+            Ok(())
+        }
+        [_, command, db_path, draft_path] if command == "prepare-mail" => {
+            let draft: Value = serde_json::from_slice(&std::fs::read(draft_path)?)?;
+            let prepared = heed_core::local_application::PreparedLocal::parse("prepare_submission", &draft)?;
+            let mut database = Database::open(Path::new(db_path))?;
+            let result = heed_core::local_application::LocalService::new(&mut database).execute_prepared(prepared)?;
+            println!("{}", result.value);
+            Ok(())
+        }
+        [_, command, db_path, config_path] if command == "sync-imap" => {
+            let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
+            let password = std::env::var("HEED_IMAP_PASSWORD")
+                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let mut database = Database::open(Path::new(db_path))?;
+            let report = scan_mailbox(&config, &password, &mut database)
+                .map_err(|error| heed_core::sync_error::sync_error_code(error.as_ref()))?;
+            emit_metrics_if_requested();
+            println!("{}", serde_json::to_string(&report)?);
+            Ok(())
+        }
+        [_, command, db_path, config_path] if command == "sync-incremental" => {
+            let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
+            let password = std::env::var("HEED_IMAP_PASSWORD")
+                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let mut database = Database::open(Path::new(db_path))?;
+            database.begin_sync_attempt(&config.account_id, &config.mailbox, now_seconds())?;
+            let result = sync_incremental(&config, &password, &mut database);
+            let outcome = result.as_ref()
+                .map_err(|error| heed_core::sync_error::sync_error_code(error.as_ref()));
+            database.finish_sync_attempt(
+                &config.account_id,
+                &config.mailbox,
+                now_seconds(),
+                None,
+                outcome,
+            )?;
+            let report = result
+                .map_err(|error| heed_core::sync_error::sync_error_code(error.as_ref()))?;
+            emit_metrics_if_requested();
+            println!("{}", serde_json::to_string(&report)?);
+            Ok(())
+        }
+        [_, command, config_path] if command == "probe-imap" => {
+            let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
+            let password = std::env::var("HEED_IMAP_PASSWORD")
+                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            println!("{}", serde_json::to_string_pretty(&probe_imap(&config, &password)?)?);
+            Ok(())
+        }
+        [_, command, db_path, config_path, entry_id] if command == "fetch-body" => {
+            let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
+            let password = std::env::var("HEED_IMAP_PASSWORD")
+                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let database = Database::open(Path::new(db_path))?;
+            let reference = database.remote_entry_ref(entry_id, &config.account_id)?
+                .ok_or(CoreError::NotFound)?;
+            let raw = fetch_message_body(&config, &password, &reference)?;
+            let database = Arc::new(Mutex::new(database));
+            emit_metrics_if_requested();
+            println!("{}", content_service::ingest(&database, &std::env::current_exe()?, entry_id,
+                &config.account_id, &reference, &raw)?);
+            Ok(())
+        }
+        [_, command, db_path, entry_id, mime_path] if matches!(command.as_str(), "cache-mime" | "ingest-mime") => {
+            use std::io::Read;
+            let mut raw = Vec::new();
+            std::fs::File::open(mime_path)?.take((heed_core::content::MAX_MIME_BYTES+1) as u64).read_to_end(&mut raw)?;
+            if raw.len() > heed_core::content::MAX_MIME_BYTES { return Err(CoreError::ContentTooLarge.into()); }
+            let mut database = Database::open(Path::new(db_path))?;
+            let context = database.message(entry_id, 0, 1, None)?.ok_or(CoreError::NotFound)?;
+            let reference = database.remote_entry_ref(entry_id, &context.account_id)?.ok_or(CoreError::NotFound)?;
+            let value = if command == "cache-mime" {
+                let changed = database.cache_raw_source(entry_id, &context.account_id, &reference, &raw, now_seconds())?;
+                json!({"entry_id":entry_id,"cached":true,"changed":changed,"source_id":heed_core::content::digest(&raw)})
+            } else {
+                content_service::ingest(&Arc::new(Mutex::new(database)), &std::env::current_exe()?,
+                    entry_id, &context.account_id, &reference, &raw)?
+            };
+            println!("{value}");
+            Ok(())
+        }
+        [_, command, db_path, config_path] if command == "flush-seen" => {
+            let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
+            let password = std::env::var("HEED_IMAP_PASSWORD")
+                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let database = Arc::new(Mutex::new(Database::open(Path::new(db_path))?));
+            let control=heed_core::remote_work::RemoteControl::new(configured_timeout(heed_core::seen_service::BATCH_WALL_TIME)?);
+            let batch = heed_core::seen_service::run_batch(
+                &heed_core::seen_service::SharedSeenStore(&database),
+                &heed_core::seen_service::ImapSeenRemote { config: &config, password: &password, control:Some(&control) },
+                &config.account_id, &config.mailbox, now_seconds, || control.check().is_err(),
+            )?;
+            for receipt in batch.operations {
+                println!("{}", serde_json::to_string(&receipt)?);
+            }
+            emit_metrics_if_requested();
+            Ok(())
+        }
+        [_, command, db_path, config_path] if command == "flush-smtp" => {
+            let config: SmtpConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
+            let password = std::env::var("HEED_SMTP_PASSWORD").ok();
+            let mut database = Database::open(Path::new(db_path))?;
+            while let Some(record) = flush_one(&config, password.as_deref(), &mut database)? {
+                println!("{}", serde_json::to_string(&record)?);
+                if record.status == "outcome_unknown" {
+                    break;
+                }
+            }
+            Ok(())
+        }
+        [_, command, db_path, config_path] if command == "flush-sent" => {
+            let config: SentCopyConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
+            let password = std::env::var("HEED_IMAP_PASSWORD")
+                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let mut database = Database::open(Path::new(db_path))?;
+            while let Some(record) = flush_sent_copy(&config, &password, &mut database)? {
+                println!("{}", serde_json::to_string(&record)?);
+                if record.sent_copy_status == "outcome_unknown" {
+                    break;
+                }
+            }
+            Ok(())
+        }
+        [_, command, db_path, config_path, command_id] if command == "reconcile-sent" => {
+            let config: SentCopyConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
+            let password = std::env::var("HEED_IMAP_PASSWORD")
+                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let mut database = Database::open(Path::new(db_path))?;
+            println!("{}", serde_json::to_string(&reconcile_sent_copy(&config, &password, &mut database, command_id)?)?);
+            Ok(())
+        }
+        _ => {
+            Err("usage: heed-core serve|serve-shared <database> [imap-config.json] | cache-mime|ingest-mime <database> <entry-id> <source.eml> | rebuild-priority <database> | evaluate-priority <fixture.json> | sync-fixture <database> <fixture.json> | prepare-mail <database> <draft.json> | probe-imap <config.json> | sync-imap <database> <config.json> | sync-incremental <database> <config.json> | fetch-body <database> <config.json> <entry-id> | flush-seen <database> <config.json> | flush-smtp <database> <config.json> | flush-sent <database> <config.json> | reconcile-sent <database> <config.json> <command-id>".into())
+        }
+    }
+}
+
+use heed_core::runtime::{CoreRuntime, SyncConfig};
+
+fn now_seconds() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |v| v.as_secs() as i64)
+}
+
+fn start_server(
+    command: &str,
+    path: &Path,
+    config_path: Option<&str>,
+) -> Result<(), Box<dyn Error>> {
+    let (sync_config, fingerprint) = if let Some(config_path) = config_path {
+        let bytes = std::fs::read(config_path)?;
+        let config: ImapConfig = serde_json::from_slice(&bytes)?;
+        let password = std::env::var("HEED_IMAP_PASSWORD")
+            .map_err(|_| "HEED_IMAP_PASSWORD must be set for background synchronization")?;
+        let seconds: u64 = std::env::var("HEED_POLL_SECONDS")
+            .ok()
+            .map(|v| v.parse())
+            .transpose()?
+            .unwrap_or(60);
+        if !(1..=3600).contains(&seconds) {
+            return Err("HEED_POLL_SECONDS must be between 1 and 3600".into());
+        }
+        let timeouts = (
+            configured_timeout(Duration::from_secs(300))?.as_secs(),
+            heed_core::imap_source::configured_read_timeout()?.as_secs(),
+        );
+        let fingerprint = owner_config_fingerprint(
+            &config,
+            seconds,
+            timeouts,
+            heed_core::read_only::is_enabled(),
+        );
+        (
+            Some((config, password, Duration::from_secs(seconds))),
+            Some(fingerprint),
+        )
+    } else {
+        (None, None)
+    };
+    if command == "serve" {
+        return serve(path, sync_config);
+    }
+    #[cfg(unix)]
+    {
+        if command == "serve-shared" {
+            return heed_core::local_owner::proxy(path, config_path, fingerprint.as_deref());
+        }
+        let canonical = heed_core::local_owner::canonical_profile(path)?;
+        let runtime = Arc::new(CoreRuntime::open(
+            &canonical,
+            sync_config,
+            true,
+            std::env::current_exe()?,
+        )?);
+        let stopping = Arc::clone(&runtime);
+        heed_core::local_owner::serve(
+            &canonical,
+            fingerprint,
+            move |frame| runtime.response(frame),
+            move || stopping.prepare_shutdown(),
+        )
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = fingerprint;
+        Err("shared core transport is currently available on Unix only; use serve".into())
+    }
+}
+
+fn serve(path: &Path, sync_config: SyncConfig) -> Result<(), Box<dyn Error>> {
+    let runtime = Arc::new(CoreRuntime::open(
+        path,
+        sync_config,
+        false,
+        std::env::current_exe()?,
+    )?);
+    let control_runtime = Arc::clone(&runtime);
+    let _control = heed_core::control_channel::start(move |frame| control_runtime.response(frame))?;
+    let mut input = io::stdin().lock();
+    let mut output = io::stdout().lock();
+    while let Some(frame) = read_frame(&mut input)? {
+        write_response(&mut output, &runtime.response(&frame))?;
+    }
+    Ok(())
+}
+
+/// Computes the shared-owner identity fingerprint using incremental SHA-256 over
+/// non-secret fields only so raw credentials are never serialized into memory buffers.
+fn owner_config_fingerprint(
+    config: &ImapConfig,
+    poll_seconds: u64,
+    timeouts: (u64, u64),
+    read_only: bool,
+) -> String {
+    use sha2::{Digest, Sha256};
+
+    fn hash_str(hasher: &mut Sha256, value: &str) {
+        hasher.update((value.len() as u64).to_be_bytes());
+        hasher.update(value.as_bytes());
+    }
+
+    let transport = match config.transport {
+        heed_core::imap_source::Transport::ImplicitTls => "implicit_tls",
+        heed_core::imap_source::Transport::StartTls => "start_tls",
+        heed_core::imap_source::Transport::LocalPlaintext => "local_plaintext",
+    };
+
+    let mut hasher = Sha256::new();
+    hasher.update(b"heed-owner-fp-v2");
+    hash_str(&mut hasher, &config.account_id);
+    hash_str(&mut hasher, &config.host);
+    hasher.update(config.port.to_be_bytes());
+    hash_str(&mut hasher, &config.username);
+    hash_str(&mut hasher, &config.mailbox);
+    hash_str(&mut hasher, transport);
+    hasher.update(poll_seconds.to_be_bytes());
+    hasher.update(timeouts.0.to_be_bytes());
+    hasher.update(timeouts.1.to_be_bytes());
+    hasher.update([u8::from(read_only)]);
+    format!("{:x}", hasher.finalize())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use heed_core::imap_source::Transport;
+
+    fn sample_config() -> ImapConfig {
+        ImapConfig {
+            account_id: "work".into(),
+            host: "imap.example.test".into(),
+            port: 993,
+            username: "user@example.test".into(),
+            mailbox: "INBOX".into(),
+            transport: Transport::ImplicitTls,
+        }
+    }
+
+    #[test]
+    fn owner_fingerprint_is_deterministic_and_sensitive_to_non_secret_fields() {
+        let base = sample_config();
+        let fp1 = owner_config_fingerprint(&base, 60, (300, 30), false);
+        let fp2 = owner_config_fingerprint(&base, 60, (300, 30), false);
+        assert_eq!(fp1, fp2);
+        assert_eq!(fp1.len(), 64);
+
+        let mut other_mailbox = base.clone();
+        other_mailbox.mailbox = "Archive".into();
+        assert_ne!(
+            fp1,
+            owner_config_fingerprint(&other_mailbox, 60, (300, 30), false)
+        );
+        assert_ne!(fp1, owner_config_fingerprint(&base, 60, (300, 30), true));
+        assert_ne!(fp1, owner_config_fingerprint(&base, 120, (300, 30), false));
+        let mut other_transport = base;
+        other_transport.transport = Transport::StartTls;
+        assert_ne!(
+            fp1,
+            owner_config_fingerprint(&other_transport, 60, (300, 30), false)
+        );
+    }
+}

@@ -1,0 +1,224 @@
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
+import { Button } from "./components/ui/button";
+import { Input } from "./components/ui/input";
+import { Badge } from "./components/ui/badge";
+import "./mail-list.css";
+
+import type { MailListState as Snapshot } from "./mail-workspace";
+export type { MessageSummary } from "./mail-workspace";
+
+type Actions = {
+  search: (query: string) => void;
+  more: () => void;
+  open: (id: string, keyboard: boolean) => void;
+  shortcuts: () => void;
+};
+type SearchHandle = { clear(): void };
+
+function revealControlFocus({ currentTarget }: { currentTarget: HTMLElement }) {
+  // Native focus scrolling only accounts for the border box in WebKit.
+  // Respect the local scroll margin so the external ring also stays visible.
+  currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function MailList({
+  state,
+  actions,
+  ref,
+}: {
+  state: Snapshot;
+  actions: Actions;
+  ref: Ref<SearchHandle>;
+}) {
+  const [draft, setDraft] = useState("");
+  const composing = useRef(false);
+  const compositionEndTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(compositionEndTimer.current), []);
+  useImperativeHandle(ref, () => ({ clear: () => setDraft("") }), []);
+  return (
+    <>
+      <div className="mail-list-header">
+        <div className="mail-list-context">
+          <p id="mailbox-label" title={state.mailbox}>
+            {state.mailbox}
+          </p>
+          <Button
+            id="shortcuts-button"
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Shift+/"
+            onClick={actions.shortcuts}
+          >
+            快捷键 ?
+          </Button>
+        </div>
+        <div className="mail-list-title">
+          <h1>{state.query ? "搜索结果" : "全部邮件"}</h1>
+          <Badge id="message-count" variant="secondary">
+            {state.query === null
+              ? "尚未加载"
+              : `${state.messages.length}${state.hasMore ? "+" : ""} 封`}
+          </Badge>
+        </div>
+        <p className="mail-list-description" title={state.query || undefined}>
+          {state.query ? `“${state.query}” · 最多 100 封` : "按时间排序 · 最新在前"}
+        </p>
+      </div>
+      <form
+        id="search-form"
+        className="mail-search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (composing.current) return;
+          // Read the submitted form value, including the browser's native clear action.
+          const rawQuery = new FormData(event.currentTarget).get("query");
+          const value = typeof rawQuery === "string" ? rawQuery : "";
+          setDraft(value);
+          if (state.available) actions.search(value.trim());
+        }}
+      >
+        <label htmlFor="search-input" className="sr-only">
+          搜索邮件
+        </label>
+        <Input
+          id="search-input"
+          name="query"
+          type="search"
+          placeholder="搜索邮件"
+          autoComplete="off"
+          aria-describedby="search-scope"
+          disabled={!state.available}
+          value={draft}
+          onFocus={revealControlFocus}
+          onCompositionStart={() => {
+            clearTimeout(compositionEndTimer.current);
+            composing.current = true;
+          }}
+          onCompositionEnd={() => {
+            // Some WebViews dispatch the confirming Enter/submit after compositionend.
+            // Guard the remainder of that task, then allow the next deliberate Enter.
+            compositionEndTimer.current = setTimeout(() => {
+              composing.current = false;
+            }, 0);
+          }}
+          onKeyDown={(event) => {
+            if (composing.current || event.nativeEvent.isComposing || event.keyCode === 229) {
+              event.stopPropagation();
+              if (event.key === "Enter") event.preventDefault();
+            }
+          }}
+          onChange={(event) => {
+            const value = event.currentTarget.value;
+            setDraft(value);
+            if (!value && !composing.current && state.available) actions.search("");
+          }}
+        />
+        <Button type="submit" disabled={!state.available}>
+          搜索
+        </Button>
+      </form>
+      <p id="search-scope" className="mail-search-scope">
+        本地发件人、主题与已缓存正文
+      </p>
+      <div
+        id="list-message"
+        className="mail-list-status"
+        role="status"
+        tabIndex={state.status ? 0 : undefined}
+      >
+        {state.status}
+      </div>
+      <div
+        id="message-list"
+        className="message-list"
+        tabIndex={-1}
+        role="group"
+        aria-label="邮件列表"
+        aria-busy={state.loading}
+      >
+        {state.messages.map((message) => {
+          const unread = !message.flags.some((flag) => flag.toLowerCase() === "\\seen");
+          const sender = message.sender || "未知发件人";
+          const subject = message.subject || "无主题";
+          const date = new Date(message.internal_date * 1000);
+          const validDate = Number.isFinite(date.getTime());
+          const fullDate = validDate
+            ? date.toLocaleString("zh-CN", { dateStyle: "full", timeStyle: "short" })
+            : "时间未知";
+          return (
+            <Button
+              key={message.id}
+              type="button"
+              variant="ghost"
+              data-message-id={message.id}
+              disabled={!state.available}
+              aria-current={state.selectedId === message.id ? "true" : undefined}
+              aria-label={`${unread ? "未读" : "已读"}，${sender}，${subject}，${fullDate}，${message.body_cached ? "正文已缓存" : "正文未缓存"}`}
+              className={`message-row${unread ? " unread" : ""}${state.selectedId === message.id ? " selected" : ""}`}
+              onClick={(event) => actions.open(message.id, event.detail === 0)}
+            >
+              <span className="row-top">
+                <strong title={sender}>{sender}</strong>
+                <time dateTime={validDate ? date.toISOString() : undefined} title={fullDate}>
+                  {validDate
+                    ? date.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })
+                    : "时间未知"}
+                </time>
+              </span>
+              <span className="row-subject" title={subject}>
+                {subject}
+              </span>
+              <span className="row-meta">
+                <span className="row-read-state">
+                  <span className="unread-dot" aria-hidden="true" />
+                  {unread ? "未读" : "已读"}
+                </span>
+                <Badge
+                  variant="outline"
+                  title={
+                    message.body_cached ? "正文已缓存，可离线阅读" : "正文未缓存；联网后打开可下载"
+                  }
+                >
+                  {message.body_cached ? "已缓存" : "未缓存"}
+                </Badge>
+              </span>
+            </Button>
+          );
+        })}
+      </div>
+      <Button
+        id="more-button"
+        className="mail-more"
+        type="button"
+        variant="outline"
+        onFocus={revealControlFocus}
+        hidden={!state.hasMore}
+        disabled={!state.available || !state.canLoadMore}
+        onClick={actions.more}
+      >
+        加载更多
+      </Button>
+    </>
+  );
+}
+
+// One React root owns this complete subtree. The controller may read nodes and
+// move focus, but updates content only through snapshots or clearSearch().
+// Synchronous commits let the existing visibility tracker observe committed rows.
+export function mountMailList(container: HTMLElement, actions: Actions, initial: Snapshot) {
+  const root = createRoot(container);
+  const ref: { current: SearchHandle | null } = { current: null };
+  function update(state: Snapshot) {
+    flushSync(() => root.render(<MailList state={state} actions={actions} ref={ref} />));
+  }
+  update(initial);
+  return {
+    update,
+    clearSearch: () => flushSync(() => ref.current?.clear()),
+    dispose: () => root.unmount(),
+  };
+}

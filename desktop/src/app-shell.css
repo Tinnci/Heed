@@ -1,0 +1,240 @@
+@import "./component-base.css";
+
+/* Uses the same scoped component tokens as the mail list; no second theme source. */
+.app-shell {
+  flex-shrink: 0;
+}
+.app-shell .topbar {
+  height: 60px;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+}
+.app-shell .brand {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: var(--heed-font-shell);
+  color: var(--foreground);
+}
+.app-shell .brand-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--heed-radius-control);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: var(--heed-font-shell);
+  font-weight: 700;
+}
+.app-shell .sync-details {
+  position: relative;
+  justify-self: end;
+  min-width: 0;
+  max-width: 100%;
+}
+.app-shell .shell-sync-trigger {
+  cursor: pointer;
+  padding: 8px 4px;
+  color: var(--muted-foreground);
+  font-size: var(--heed-font-control);
+}
+.app-shell .sync-state {
+  display: inline-block;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.app-shell .sync-state::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.app-shell .sync-state[data-phase="error"]::before {
+  background: var(--destructive);
+}
+.app-shell .sync-state[data-phase="offline"]::before {
+  background: var(--muted-foreground);
+}
+.app-shell .sync-panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(350px, calc(100vw - 32px));
+  max-height: calc(100vh - 90px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--heed-radius-panel);
+  box-shadow: 0 8px 28px var(--shadow-ink);
+  color: var(--foreground);
+  background: var(--popover);
+  font-size: var(--heed-font-control);
+}
+.app-shell .sync-panel dl {
+  margin: 0;
+}
+.app-shell .sync-panel dt {
+  color: var(--muted-foreground);
+  margin-top: 10px;
+}
+.app-shell .sync-panel dt:first-child {
+  margin-top: 0;
+}
+.app-shell .sync-panel dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.app-shell .sync-panel p {
+  margin-bottom: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.app-shell .core-recovery {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--destructive);
+  background: var(--background);
+  color: var(--destructive);
+}
+.app-shell .core-recovery p {
+  flex: 1;
+  margin: 0;
+  font-size: var(--heed-font-control);
+  line-height: 1.5;
+}
+.app-shell .core-recovery button {
+  flex-shrink: 0;
+}
+.app-shell .theme-note {
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--background);
+  color: var(--destructive);
+  font-size: var(--heed-font-control);
+}
+.app-shell .shell-tools {
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+}
+.app-shell .shell-tools::backdrop {
+  background: var(--backdrop);
+}
+.app-shell .shell-tools-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.app-shell .shell-tools h2 {
+  font-size: var(--heed-font-shell);
+  margin: 0;
+}
+/* Without global preflight, ghost buttons need an explicit native-button base. */
+.app-shell [data-variant="ghost"] {
+  background: transparent;
+  color: var(--foreground);
+}
+.app-shell [data-variant="ghost"]:hover:not(:disabled) {
+  background: var(--muted);
+}
+.app-shell .theme-control {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: var(--heed-font-control);
+}
+.app-shell .theme-control select {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--heed-radius-control);
+  color: var(--foreground);
+  background: var(--background);
+}
+.app-shell #theme-scope {
+  margin: 8px 0 20px;
+  font-size: var(--heed-font-meta);
+  color: var(--muted-foreground);
+}
+.app-shell .shell-tools > button {
+  display: flex;
+  width: 100%;
+  margin-top: 8px;
+}
+.app-shell summary:focus-visible,
+.app-shell select:focus-visible,
+.app-shell .sync-panel:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+
+.app-shell #tools-theme-note {
+  color: var(--destructive);
+  font-size: var(--heed-font-control);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.app-shell #sync-summary {
+  margin-top: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 719px) {
+  .app-shell .topbar {
+    height: auto;
+    min-height: 60px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .app-shell .brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .app-shell #tools-button {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .app-shell .sync-details {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: stretch;
+  }
+  .app-shell #sync-button {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .app-shell .sync-panel {
+    left: 0;
+    right: auto;
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 110px);
+  }
+  .app-shell .core-recovery {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+}
