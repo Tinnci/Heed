@@ -411,7 +411,7 @@ def _windows_temp_root() -> Path | None:
         wsl = subprocess.check_output(["wslpath", "-u", raw], text=True, timeout=10).strip()
         path = Path(wsl)
         return path if path.is_dir() else None
-    except OSError, subprocess.SubprocessError:
+    except (OSError, subprocess.SubprocessError):  # fmt: skip
         return None
 
 

@@ -129,6 +129,50 @@
               "office_max_sections"
             ],
             "additionalProperties": false
+          },
+          "read_only": {
+            "type": "boolean"
+          },
+          "build": {
+            "type": "object",
+            "properties": {
+              "sha": {
+                "type": "string"
+              },
+              "distance": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "dirty": {
+                "type": "boolean"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "stable",
+                  "rc",
+                  "dev"
+                ]
+              },
+              "display": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sha",
+              "distance",
+              "dirty",
+              "channel",
+              "display"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [

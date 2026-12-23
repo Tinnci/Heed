@@ -30,6 +30,7 @@ export type MailServiceState = Readonly<{
   syncBusy: boolean;
   connected: boolean;
   readOnly: boolean;
+  coreVersion?: string | null;
 }>;
 
 // One instance owns mail I/O orchestration and observations. The workspace owns
@@ -453,6 +454,18 @@ export function createMailController(
       const readOnly = Boolean(
         hello && typeof hello === "object" && "read_only" in hello && hello.read_only === true,
       );
+      const coreVersion =
+        hello && typeof hello === "object"
+          ? "build" in hello &&
+            hello.build &&
+            typeof hello.build === "object" &&
+            "display" in hello.build &&
+            typeof hello.build.display === "string"
+            ? hello.build.display
+            : "core_version" in hello && typeof hello.core_version === "string"
+              ? hello.core_version
+              : null
+          : null;
       localSearch = capabilities.includes("search_local");
       if (!page.connected()) return;
       ports.ready(profile, capabilities);
@@ -461,6 +474,7 @@ export function createMailController(
         canSync: profile.online && !readOnly,
         configured: Boolean(profile.account_id),
         readOnly,
+        coreVersion,
       });
       if (!profile.account_id && !profile.setup_blocked) {
         await refreshStatus();

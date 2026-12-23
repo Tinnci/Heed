@@ -21,6 +21,19 @@ use heed_core::{content_service, error::CoreError};
 use serde_json::{Value, json};
 
 fn main() {
+    if matches!(
+        std::env::args().nth(1).as_deref(),
+        Some("--version" | "-V" | "version")
+    ) {
+        let info = heed_core::contract::build_info();
+        println!(
+            "heed-core {}",
+            info["display"]
+                .as_str()
+                .unwrap_or(env!("CARGO_PKG_VERSION"))
+        );
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("embed-content") {
         let result = std::env::args_os()
             .nth(2)
@@ -236,7 +249,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             Ok(())
         }
         _ => {
-            Err("usage: heed-core serve|serve-shared <database> [imap-config.json] | cache-mime|ingest-mime <database> <entry-id> <source.eml> | rebuild-priority <database> | evaluate-priority <fixture.json> | sync-fixture <database> <fixture.json> | prepare-mail <database> <draft.json> | probe-imap <config.json> | sync-imap <database> <config.json> | sync-incremental <database> <config.json> | fetch-body <database> <config.json> <entry-id> | flush-seen <database> <config.json> | flush-smtp <database> <config.json> | flush-sent <database> <config.json> | reconcile-sent <database> <config.json> <command-id>".into())
+            Err("usage: heed-core --version|-V|version | serve|serve-shared <database> [imap-config.json] | owner <database> [imap-config.json] | backup-db <database> <destination> | cache-mime|ingest-mime <database> <entry-id> <source.eml> | rebuild-priority <database> | evaluate-priority <fixture.json> | sync-fixture <database> <fixture.json> | prepare-mail <database> <draft.json> | probe-imap <config.json> | sync-imap <database> <config.json> | sync-incremental <database> <config.json> | fetch-body <database> <config.json> <entry-id> | flush-seen <database> <config.json> | flush-smtp <database> <config.json> | flush-sent <database> <config.json> | reconcile-sent <database> <config.json> <command-id>".into())
         }
     }
 }

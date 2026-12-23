@@ -337,6 +337,12 @@ def main():
         "--config", type=Path, help="IMAP JSON config; password from HEED_IMAP_PASSWORD"
     )
     parser.add_argument("--core", type=Path, default=DEFAULT_CORE, help="heed-core binary")
+    parser.add_argument(
+        "--version",
+        "-V",
+        action="store_true",
+        help="print core version and build metadata (no database required)",
+    )
     parser.add_argument("--pretty", action="store_true", help="indent JSON output")
     parser.add_argument(
         "--compact",
@@ -473,6 +479,31 @@ def main():
         "logout",
         help="delete the scoped OS-keyring credential for --config",
     )
+    if any(arg in ("--version", "-V") for arg in sys.argv[1:]):
+        core_bin = DEFAULT_CORE
+        raw_args = sys.argv[1:]
+        for idx, arg in enumerate(raw_args):
+            if arg == "--core" and idx + 1 < len(raw_args):
+                core_bin = Path(raw_args[idx + 1])
+            elif arg.startswith("--core="):
+                core_bin = Path(arg.split("=", 1)[1])
+        if not core_bin.is_file():
+            raise CoreError(
+                f"core binary missing: {core_bin}; run cargo build -p heed-core",
+                "CORE_NOT_FOUND",
+                "Run cargo build -p heed-core or pass --core <path>.",
+            )
+        proc = subprocess.run(
+            [str(core_bin), "--version"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        if proc.returncode != 0 or not proc.stdout.strip():
+            raise CoreError(proc.stderr.strip() or f"{core_bin} --version exited {proc.returncode}")
+        print(proc.stdout.strip())
+        return
     if not sys.argv[1:]:
         parser.print_help()
         return
