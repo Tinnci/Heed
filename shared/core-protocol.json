@@ -199,7 +199,8 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 100,
-            "default": 20
+            "default": 20,
+            "description": "limit (default: 20)"
           },
           "cursor": {
             "type": "string",
@@ -223,7 +224,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "Target id"
           },
           "view": {
             "type": "string",
@@ -232,7 +234,8 @@
               "overview",
               "text"
             ],
-            "default": "overview"
+            "default": "overview",
+            "description": "view (default: overview)"
           },
           "offset": {
             "type": "integer",
@@ -245,7 +248,8 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 32000,
-            "default": 4000
+            "default": 4000,
+            "description": "max chars (default: 4000)"
           },
           "if_version": {
             "type": "integer",
@@ -308,12 +312,14 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Opaque pagination cursor from a previous page"
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 100
+            "maximum": 100,
+            "description": "Maximum number of items to return"
           }
         },
         "required": [],
@@ -366,12 +372,14 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Opaque pagination cursor from a previous page"
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 100
+            "maximum": 100,
+            "description": "Maximum number of items to return"
           }
         },
         "required": [],
@@ -522,20 +530,24 @@
           "id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target id"
           },
           "offset": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "get_message parameter: offset"
           },
           "max_chars": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 32000
+            "maximum": 32000,
+            "description": "get_message parameter: max chars"
           },
           "if_version": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "get_message parameter: if version"
           }
         },
         "required": [
@@ -565,7 +577,8 @@
           "id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target id"
           }
         },
         "required": [
@@ -615,12 +628,14 @@
           "query": {
             "type": "string",
             "x-maxUtf8Bytes": 256,
-            "pattern": "^[^\\u0000]*$"
+            "pattern": "^[^\\u0000]*$",
+            "description": "search parameter: query"
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 100
+            "maximum": 100,
+            "description": "Maximum number of items to return"
           }
         },
         "required": [
@@ -646,12 +661,14 @@
         "properties": {
           "after_sequence": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "get_changes parameter: after sequence"
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000
+            "maximum": 1000,
+            "description": "Maximum number of items to return"
           }
         },
         "required": [],
@@ -694,13 +711,15 @@
             "type": "string",
             "minLength": 1,
             "x-maxUtf8Bytes": 1024,
-            "pattern": "^[^\\u0000]*$"
+            "pattern": "^[^\\u0000]*$",
+            "description": "Target account id"
           },
           "mailbox": {
             "type": "string",
             "minLength": 1,
             "x-maxUtf8Bytes": 1024,
-            "pattern": "^[^\\u0000]*$"
+            "pattern": "^[^\\u0000]*$",
+            "description": "get_sync_status parameter: mailbox"
           }
         },
         "required": [
@@ -783,7 +802,8 @@
             "type": "string",
             "minLength": 1,
             "x-maxUtf8Bytes": 1024,
-            "pattern": "^[^\\u0000]*$"
+            "pattern": "^[^\\u0000]*$",
+            "description": "Target entry id"
           },
           "kind": {
             "enum": [
@@ -791,7 +811,8 @@
               "opened",
               "priority_up",
               "priority_down"
-            ]
+            ],
+            "description": "kind (shown, opened, priority_up, priority_down)"
           }
         },
         "required": [
@@ -824,7 +845,8 @@
         "properties": {
           "after_sequence": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "export_interactions parameter: after sequence"
           },
           "through_sequence": {
             "anyOf": [
@@ -835,12 +857,14 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "export_interactions parameter: through sequence"
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 500
+            "maximum": 500,
+            "description": "Maximum number of items to return"
           }
         },
         "required": [],
@@ -943,10 +967,12 @@
           "keep_days": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 3650
+            "maximum": 3650,
+            "description": "prune_shown_events parameter: keep days"
           },
           "dry_run": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "prune_shown_events parameter: dry run"
           }
         },
         "required": [],
@@ -998,16 +1024,19 @@
             "type": "string",
             "minLength": 1,
             "x-maxUtf8Bytes": 128,
-            "pattern": "^[^\\u0000]*$"
+            "pattern": "^[^\\u0000]*$",
+            "description": "Target command id"
           },
           "entry_id": {
             "type": "string",
             "minLength": 1,
             "x-maxUtf8Bytes": 1024,
-            "pattern": "^[^\\u0000]*$"
+            "pattern": "^[^\\u0000]*$",
+            "description": "Target entry id"
           },
           "seen": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "set_seen parameter: seen"
           }
         },
         "required": [
@@ -1034,7 +1063,8 @@
             "type": "string",
             "minLength": 1,
             "x-maxUtf8Bytes": 128,
-            "pattern": "^[^\\u0000]*$"
+            "pattern": "^[^\\u0000]*$",
+            "description": "Target command id"
           }
         },
         "required": [
@@ -1066,7 +1096,8 @@
             "type": "string",
             "minLength": 1,
             "x-maxUtf8Bytes": 1024,
-            "pattern": "^[^\\u0000]*$"
+            "pattern": "^[^\\u0000]*$",
+            "description": "Target id"
           }
         },
         "required": [
@@ -1098,19 +1129,22 @@
             "type": "string",
             "minLength": 1,
             "x-maxUtf8Bytes": 128,
-            "pattern": "^[^\\u0000]*$"
+            "pattern": "^[^\\u0000]*$",
+            "description": "Target command id"
           },
           "account_id": {
             "type": "string",
             "minLength": 1,
             "x-maxUtf8Bytes": 1024,
-            "pattern": "^[^\\u0000]*$"
+            "pattern": "^[^\\u0000]*$",
+            "description": "Target account id"
           },
           "from": {
             "type": "string",
             "minLength": 1,
             "x-maxUtf8Bytes": 1024,
-            "pattern": "^(?![\\s\\S]*[\\r\\n\\u0000])"
+            "pattern": "^(?![\\s\\S]*[\\r\\n\\u0000])",
+            "description": "prepare_submission parameter: from"
           },
           "to": {
             "type": "array",
@@ -1121,16 +1155,19 @@
               "pattern": "^(?![\\s\\S]*[\\r\\n\\u0000])"
             },
             "minItems": 1,
-            "maxItems": 100
+            "maxItems": 100,
+            "description": "prepare_submission parameter: to"
           },
           "subject": {
             "type": "string",
             "x-maxUtf8Bytes": 16384,
-            "pattern": "^(?![\\s\\S]*[\\r\\n\\u0000])"
+            "pattern": "^(?![\\s\\S]*[\\r\\n\\u0000])",
+            "description": "prepare_submission parameter: subject"
           },
           "body": {
             "type": "string",
-            "x-maxUtf8Bytes": 9437184
+            "x-maxUtf8Bytes": 9437184,
+            "description": "prepare_submission parameter: body"
           }
         },
         "required": [
@@ -1160,7 +1197,8 @@
             "type": "string",
             "minLength": 1,
             "x-maxUtf8Bytes": 128,
-            "pattern": "^[^\\u0000]*$"
+            "pattern": "^[^\\u0000]*$",
+            "description": "Target command id"
           }
         },
         "required": [
@@ -1190,7 +1228,8 @@
         "properties": {
           "entry_id": {
             "type": "string",
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target entry id"
           }
         },
         "required": [
@@ -1213,27 +1252,32 @@
         "properties": {
           "entry_id": {
             "type": "string",
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target entry id"
           },
           "id": {
             "type": "string",
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target id"
           },
           "offset": {
             "type": "integer",
             "minimum": 0,
             "maximum": 2147483647,
-            "default": 0
+            "default": 0,
+            "description": "offset (default: 0)"
           },
           "max_chars": {
             "type": "integer",
             "minimum": 1,
             "maximum": 32000,
-            "default": 4000
+            "default": 4000,
+            "description": "max chars (default: 4000)"
           },
           "if_source_version": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "read_document parameter: if source version"
           }
         },
         "required": [
@@ -1257,27 +1301,32 @@
         "properties": {
           "entry_id": {
             "type": "string",
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target entry id"
           },
           "id": {
             "type": "string",
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target id"
           },
           "offset": {
             "type": "integer",
             "minimum": 0,
             "maximum": 2147483647,
-            "default": 0
+            "default": 0,
+            "description": "offset (default: 0)"
           },
           "max_bytes": {
             "type": "integer",
             "minimum": 1,
             "maximum": 262144,
-            "default": 32768
+            "default": 32768,
+            "description": "max bytes (default: 32768)"
           },
           "if_source_version": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "read_attachment parameter: if source version"
           }
         },
         "required": [
@@ -1303,7 +1352,8 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 100,
-            "default": 20
+            "default": 20,
+            "description": "limit (default: 20)"
           }
         },
         "required": [],
@@ -1326,7 +1376,8 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 100,
-            "default": 1
+            "default": 1,
+            "description": "limit (default: 1)"
           }
         },
         "required": [],
@@ -1346,7 +1397,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target id"
           }
         },
         "required": [
@@ -1416,7 +1468,8 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 100,
-            "default": 20
+            "default": 20,
+            "description": "limit (default: 20)"
           },
           "cursor": {
             "type": "string",
@@ -1442,7 +1495,8 @@
         "properties": {
           "directory": {
             "type": "string",
-            "maxLength": 4096
+            "maxLength": 4096,
+            "description": "configure_embedding_model parameter: directory"
           }
         },
         "required": [
@@ -1715,7 +1769,8 @@
             "enum": [
               "paused",
               "running"
-            ]
+            ],
+            "description": "mode (paused, running)"
           }
         },
         "required": [
@@ -1738,11 +1793,13 @@
           "entry_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target entry id"
           },
           "include_body": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "include body (default: True)"
           },
           "attachment_ids": {
             "type": "array",
@@ -1752,34 +1809,40 @@
               "maxLength": 1024
             },
             "maxItems": 8,
-            "uniqueItems": true
+            "uniqueItems": true,
+            "description": "get_message_evidence parameter: attachment ids"
           },
           "account_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target account id"
           },
           "if_source_version": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "get_message_evidence parameter: if source version"
           },
           "max_passages": {
             "type": "integer",
             "minimum": 1,
             "maximum": 16,
-            "default": 16
+            "default": 16,
+            "description": "max passages (default: 16)"
           },
           "max_documents": {
             "type": "integer",
             "minimum": 1,
             "maximum": 8,
-            "default": 8
+            "default": 8,
+            "description": "max documents (default: 8)"
           },
           "max_chars": {
             "type": "integer",
             "minimum": 1,
             "maximum": 24000,
-            "default": 24000
+            "default": 24000,
+            "description": "max chars (default: 24000)"
           }
         },
         "required": [
@@ -1803,23 +1866,27 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 3650,
-            "default": 30
+            "default": 30,
+            "description": "retention days (default: 30)"
           },
           "max_sources": {
             "type": "integer",
             "minimum": 1,
             "maximum": 20,
-            "default": 10
+            "default": 10,
+            "description": "max sources (default: 10)"
           },
           "max_rows": {
             "type": "integer",
             "minimum": 1,
             "maximum": 5000,
-            "default": 1000
+            "default": 1000,
+            "description": "max rows (default: 1000)"
           },
           "after_source": {
             "type": "string",
-            "maxLength": 128
+            "maxLength": 128,
+            "description": "preview_storage_cleanup parameter: after source"
           }
         },
         "required": [],
@@ -1840,7 +1907,8 @@
           "preview_token": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 8192
+            "maxLength": 8192,
+            "description": "apply_storage_cleanup parameter: preview token"
           }
         },
         "required": [
@@ -1863,7 +1931,8 @@
           "directory": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "description": "configure_analysis_model parameter: directory"
           }
         },
         "required": [
@@ -1907,11 +1976,13 @@
           "entry_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target entry id"
           },
           "include_body": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "include body (default: True)"
           },
           "attachment_ids": {
             "type": "array",
@@ -1921,39 +1992,46 @@
               "maxLength": 1024
             },
             "maxItems": 8,
-            "uniqueItems": true
+            "uniqueItems": true,
+            "description": "analyze_message parameter: attachment ids"
           },
           "account_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target account id"
           },
           "if_source_version": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "analyze_message parameter: if source version"
           },
           "max_passages": {
             "type": "integer",
             "minimum": 1,
             "maximum": 16,
-            "default": 16
+            "default": 16,
+            "description": "max passages (default: 16)"
           },
           "max_documents": {
             "type": "integer",
             "minimum": 1,
             "maximum": 8,
-            "default": 8
+            "default": 8,
+            "description": "max documents (default: 8)"
           },
           "max_chars": {
             "type": "integer",
             "minimum": 1,
             "maximum": 24000,
-            "default": 24000
+            "default": 24000,
+            "description": "max chars (default: 24000)"
           },
           "request_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Target request id"
           }
         },
         "required": [
@@ -1975,7 +2053,8 @@
         "type": "object",
         "properties": {
           "job_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Target job id"
           }
         },
         "required": [
@@ -1996,7 +2075,8 @@
         "type": "object",
         "properties": {
           "job_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Target job id"
           }
         },
         "required": [
@@ -2017,7 +2097,8 @@
         "type": "object",
         "properties": {
           "job_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Target job id"
           }
         },
         "required": [
@@ -2187,11 +2268,13 @@
           "entry_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target entry id"
           },
           "include_body": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "include body (default: True)"
           },
           "attachment_ids": {
             "type": "array",
@@ -2201,44 +2284,52 @@
               "maxLength": 1024
             },
             "maxItems": 8,
-            "uniqueItems": true
+            "uniqueItems": true,
+            "description": "answer_message parameter: attachment ids"
           },
           "account_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target account id"
           },
           "if_source_version": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "answer_message parameter: if source version"
           },
           "max_passages": {
             "type": "integer",
             "minimum": 1,
             "maximum": 16,
-            "default": 16
+            "default": 16,
+            "description": "max passages (default: 16)"
           },
           "max_documents": {
             "type": "integer",
             "minimum": 1,
             "maximum": 8,
-            "default": 8
+            "default": 8,
+            "description": "max documents (default: 8)"
           },
           "max_chars": {
             "type": "integer",
             "minimum": 1,
             "maximum": 24000,
-            "default": 24000
+            "default": 24000,
+            "description": "max chars (default: 24000)"
           },
           "request_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Target request id"
           },
           "question": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "answer_message parameter: question"
           }
         },
         "required": [
@@ -2263,11 +2354,13 @@
           "entry_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target entry id"
           },
           "include_body": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "include body (default: True)"
           },
           "attachment_ids": {
             "type": "array",
@@ -2277,34 +2370,40 @@
               "maxLength": 1024
             },
             "maxItems": 8,
-            "uniqueItems": true
+            "uniqueItems": true,
+            "description": "get_message_insights parameter: attachment ids"
           },
           "account_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target account id"
           },
           "if_source_version": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "get_message_insights parameter: if source version"
           },
           "max_passages": {
             "type": "integer",
             "minimum": 1,
             "maximum": 16,
-            "default": 16
+            "default": 16,
+            "description": "max passages (default: 16)"
           },
           "max_documents": {
             "type": "integer",
             "minimum": 1,
             "maximum": 8,
-            "default": 8
+            "default": 8,
+            "description": "max documents (default: 8)"
           },
           "max_chars": {
             "type": "integer",
             "minimum": 1,
             "maximum": 24000,
-            "default": 24000
+            "default": 24000,
+            "description": "max chars (default: 24000)"
           }
         },
         "required": [
@@ -2327,21 +2426,25 @@
           "account_id": {
             "type": "string",
             "maxLength": 1024,
-            "minLength": 1
+            "minLength": 1,
+            "description": "Target account id"
           },
           "mailbox": {
             "type": "string",
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "list_conversations parameter: mailbox"
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
             "maximum": 100,
-            "default": 20
+            "default": 20,
+            "description": "limit (default: 20)"
           },
           "cursor": {
             "type": "string",
-            "maxLength": 4096
+            "maxLength": 4096,
+            "description": "Opaque pagination cursor from a previous page"
           }
         },
         "required": [
@@ -2364,30 +2467,36 @@
           "entry_id": {
             "type": "string",
             "maxLength": 1024,
-            "minLength": 1
+            "minLength": 1,
+            "description": "Target entry id"
           },
           "account_id": {
             "type": "string",
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target account id"
           },
           "mailbox": {
             "type": "string",
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "get_conversation parameter: mailbox"
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
             "maximum": 100,
-            "default": 50
+            "default": 50,
+            "description": "limit (default: 50)"
           },
           "cursor": {
             "type": "string",
-            "maxLength": 4096
+            "maxLength": 4096,
+            "description": "Opaque pagination cursor from a previous page"
           },
           "if_version": {
             "type": "string",
             "maxLength": 64,
-            "minLength": 64
+            "minLength": 64,
+            "description": "get_conversation parameter: if version"
           }
         },
         "required": [
@@ -2410,7 +2519,8 @@
           "account_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1024
+            "maxLength": 1024,
+            "description": "Target account id"
           },
           "selections": {
             "type": "array",
@@ -2448,25 +2558,29 @@
               "additionalProperties": false
             },
             "minItems": 1,
-            "maxItems": 8
+            "maxItems": 8,
+            "description": "get_scoped_evidence parameter: selections"
           },
           "max_passages": {
             "type": "integer",
             "minimum": 1,
             "maximum": 16,
-            "default": 16
+            "default": 16,
+            "description": "max passages (default: 16)"
           },
           "max_chars": {
             "type": "integer",
             "minimum": 1,
             "maximum": 24000,
-            "default": 24000
+            "default": 24000,
+            "description": "max chars (default: 24000)"
           },
           "max_documents": {
             "type": "integer",
             "minimum": 1,
             "maximum": 8,
-            "default": 8
+            "default": 8,
+            "description": "max documents (default: 8)"
           }
         },
         "required": [

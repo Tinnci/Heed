@@ -159,7 +159,9 @@ impl LocalAnalysisBackend {
         #[cfg(target_os = "linux")]
         {
             use std::os::unix::{io::AsRawFd, process::CommandExt};
-            let probe_file = open_asset(Path::new("/usr/bin/true"))?;
+            let probe_path = std::fs::canonicalize(Path::new("/usr/bin/true"))
+                .unwrap_or_else(|_| Path::new("/usr/bin/true").to_path_buf());
+            let probe_file = open_asset(&probe_path)?;
             let probe_fd = probe_file.as_raw_fd();
             let started = Instant::now();
             let deadline = Duration::from_secs(self.manifest.deadline_seconds.into());

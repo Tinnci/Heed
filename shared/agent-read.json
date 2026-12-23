@@ -298,7 +298,7 @@
           "if_source_version": {
             "type": "integer",
             "minimum": 1,
-            "description": "document.get parameter: if source version"
+            "description": "read_document parameter: if source version"
           }
         },
         "required": [
@@ -345,7 +345,7 @@
           "if_source_version": {
             "type": "integer",
             "minimum": 1,
-            "description": "attachment.get parameter: if source version"
+            "description": "read_attachment parameter: if source version"
           }
         },
         "required": [
@@ -506,7 +506,7 @@
           "directory": {
             "type": "string",
             "maxLength": 4096,
-            "description": "index.model parameter: directory"
+            "description": "configure_embedding_model parameter: directory"
           }
         },
         "required": [
@@ -624,7 +624,7 @@
             },
             "maxItems": 8,
             "uniqueItems": true,
-            "description": "evidence.get parameter: attachment ids"
+            "description": "get_message_evidence parameter: attachment ids"
           },
           "account_id": {
             "type": "string",
@@ -635,7 +635,7 @@
           "if_source_version": {
             "type": "integer",
             "minimum": 1,
-            "description": "evidence.get parameter: if source version"
+            "description": "get_message_evidence parameter: if source version"
           },
           "max_passages": {
             "type": "integer",
@@ -699,7 +699,7 @@
           "after_source": {
             "type": "string",
             "maxLength": 128,
-            "description": "storage.preview parameter: after source"
+            "description": "preview_storage_cleanup parameter: after source"
           }
         },
         "required": [],
@@ -720,7 +720,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 8192,
-            "description": "storage.apply parameter: preview token"
+            "description": "apply_storage_cleanup parameter: preview token"
           }
         },
         "required": [
@@ -743,7 +743,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096,
-            "description": "analysis.model parameter: directory"
+            "description": "configure_analysis_model parameter: directory"
           }
         },
         "required": [
@@ -803,7 +803,7 @@
             },
             "maxItems": 8,
             "uniqueItems": true,
-            "description": "analysis.request parameter: attachment ids"
+            "description": "analyze_message parameter: attachment ids"
           },
           "account_id": {
             "type": "string",
@@ -814,7 +814,7 @@
           "if_source_version": {
             "type": "integer",
             "minimum": 1,
-            "description": "analysis.request parameter: if source version"
+            "description": "analyze_message parameter: if source version"
           },
           "max_passages": {
             "type": "integer",
@@ -1089,7 +1089,7 @@
             },
             "maxItems": 8,
             "uniqueItems": true,
-            "description": "analysis.ask parameter: attachment ids"
+            "description": "answer_message parameter: attachment ids"
           },
           "account_id": {
             "type": "string",
@@ -1100,7 +1100,7 @@
           "if_source_version": {
             "type": "integer",
             "minimum": 1,
-            "description": "analysis.ask parameter: if source version"
+            "description": "answer_message parameter: if source version"
           },
           "max_passages": {
             "type": "integer",
@@ -1133,7 +1133,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 1024,
-            "description": "analysis.ask parameter: question"
+            "description": "answer_message parameter: question"
           }
         },
         "required": [
@@ -1174,7 +1174,7 @@
             },
             "maxItems": 8,
             "uniqueItems": true,
-            "description": "message.insights parameter: attachment ids"
+            "description": "get_message_insights parameter: attachment ids"
           },
           "account_id": {
             "type": "string",
@@ -1185,7 +1185,7 @@
           "if_source_version": {
             "type": "integer",
             "minimum": 1,
-            "description": "message.insights parameter: if source version"
+            "description": "get_message_insights parameter: if source version"
           },
           "max_passages": {
             "type": "integer",
@@ -1234,7 +1234,7 @@
           "mailbox": {
             "type": "string",
             "maxLength": 1024,
-            "description": "conversation.list parameter: mailbox"
+            "description": "list_conversations parameter: mailbox"
           },
           "limit": {
             "type": "integer",
@@ -1279,7 +1279,7 @@
           "mailbox": {
             "type": "string",
             "maxLength": 1024,
-            "description": "conversation.get parameter: mailbox"
+            "description": "get_conversation parameter: mailbox"
           },
           "limit": {
             "type": "integer",
@@ -1297,7 +1297,7 @@
             "type": "string",
             "maxLength": 64,
             "minLength": 64,
-            "description": "conversation.get parameter: if version"
+            "description": "get_conversation parameter: if version"
           }
         },
         "required": [
@@ -1359,7 +1359,7 @@
             },
             "minItems": 1,
             "maxItems": 8,
-            "description": "evidence.scope parameter: selections"
+            "description": "get_scoped_evidence parameter: selections"
           },
           "max_passages": {
             "type": "integer",
