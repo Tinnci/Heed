@@ -191,7 +191,7 @@ impl Database {
     fn from_connection(connection: Connection) -> Result<Self> {
         connection.busy_timeout(Duration::from_secs(5))?;
         let version: i64 = connection.pragma_query_value(None, "user_version", |row| row.get(0))?;
-        if version > 18 {
+        if version > 19 {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
                 "database schema is newer than this core",
@@ -526,6 +526,36 @@ impl Database {
                 )?;
             }
             connection.execute_batch("PRAGMA user_version=18; COMMIT;")?;
+        }
+        if version < 19 {
+            connection.execute_batch(
+                "BEGIN IMMEDIATE;
+                 CREATE VIRTUAL TABLE IF NOT EXISTS entries_fts_trigram USING fts5(
+                     sender, subject, body,
+                     content='mailbox_entries', content_rowid='rowid',
+                     tokenize='trigram'
+                 );
+                 CREATE TRIGGER IF NOT EXISTS entries_trigram_ai AFTER INSERT ON mailbox_entries BEGIN
+                     INSERT INTO entries_fts_trigram(rowid, sender, subject, body)
+                     VALUES (new.rowid, new.sender, new.subject, new.body);
+                 END;
+                 CREATE TRIGGER IF NOT EXISTS entries_trigram_ad AFTER DELETE ON mailbox_entries BEGIN
+                     INSERT INTO entries_fts_trigram(entries_fts_trigram, rowid, sender, subject, body)
+                     VALUES ('delete', old.rowid, old.sender, old.subject, old.body);
+                 END;
+                 CREATE TRIGGER IF NOT EXISTS entries_trigram_au
+                 AFTER UPDATE OF sender, subject, body ON mailbox_entries
+                 WHEN old.sender IS NOT new.sender OR old.subject IS NOT new.subject
+                   OR old.body IS NOT new.body BEGIN
+                     INSERT INTO entries_fts_trigram(entries_fts_trigram, rowid, sender, subject, body)
+                     VALUES ('delete', old.rowid, old.sender, old.subject, old.body);
+                     INSERT INTO entries_fts_trigram(rowid, sender, subject, body)
+                     VALUES (new.rowid, new.sender, new.subject, new.body);
+                 END;
+                 INSERT INTO entries_fts_trigram(entries_fts_trigram) VALUES('rebuild');
+                 PRAGMA user_version=19;
+                 COMMIT;",
+            )?;
         }
         storage_lifecycle_store::migrate(&connection)?;
         Ok(Self {

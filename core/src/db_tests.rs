@@ -461,7 +461,7 @@ fn same_uid_in_two_mailboxes_is_two_entries() {
 #[test]
 fn newer_schema_is_rejected_before_mutation() {
     let connection = Connection::open_in_memory().unwrap();
-    connection.pragma_update(None, "user_version", 18).unwrap();
+    connection.pragma_update(None, "user_version", 20).unwrap();
     assert!(Database::from_connection(connection).is_err());
 }
 
@@ -534,7 +534,7 @@ fn migrates_existing_v1_database_to_body_cache_schema() {
         .connection
         .pragma_query_value(None, "user_version", |row| row.get(0))
         .unwrap();
-    assert_eq!(version, 18);
+    assert_eq!(version, 19);
     assert_eq!(db.list_messages(None, 10).unwrap().items.len(), 1);
 }
 
@@ -682,7 +682,7 @@ fn migrates_existing_v2_database_to_scan_schema() {
         .connection
         .pragma_query_value(None, "user_version", |row| row.get(0))
         .unwrap();
-    assert_eq!(version, 18);
+    assert_eq!(version, 19);
     assert_eq!(db.list_messages(None, 10).unwrap().items.len(), 1);
 }
 
@@ -791,7 +791,7 @@ fn migrates_existing_v3_submission_table() {
             |row| row.get(0),
         )
         .unwrap();
-    assert_eq!((version, count), (18, 1));
+    assert_eq!((version, count), (19, 1));
 }
 
 #[test]
@@ -907,12 +907,117 @@ fn migrates_existing_v4_database_to_priority_schema() {
         .connection
         .pragma_query_value(None, "user_version", |row| row.get(0))
         .unwrap();
-    assert_eq!(version, 18);
+    assert_eq!(version, 19);
     assert_eq!(
         db.list_priority(None, 10, 1_700_000_000)
             .unwrap()
             .items
             .len(),
         1
+    );
+}
+
+#[test]
+fn cjk_search_uses_trigram_fts_and_falls_back_for_short_terms() {
+    let mut db = Database::in_memory().unwrap();
+    db.sync_snapshot(&snapshot(7, true, &[1])).unwrap();
+    let entry = db.list_messages(None, 1).unwrap().items.remove(0);
+    db.connection
+        .execute(
+            "UPDATE mailbox_entries SET subject = ?1, body = ?2 WHERE id = ?3",
+            params!["项目周报", "今天提交软件开发日报并同步测试进度", &entry.id],
+        )
+        .unwrap();
+
+    // Direct check against the trigram virtual table proves trigger upkeep on UPDATE.
+    let trigram_hits: i64 = db
+        .connection
+        .query_row(
+            "SELECT count(*) FROM entries_fts_trigram WHERE entries_fts_trigram MATCH ?1",
+            [crate::application::literal_fts("软件开发日报")],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(trigram_hits, 1);
+
+    // Lexical mode routes >= 3 char CJK queries through entries_fts_trigram with bm25.
+    let lexical = db
+        .search_local(&LocalSearchParams {
+            query: "软件开发日报".into(),
+            mode: "lexical".into(),
+            account_id: None,
+            mailbox: None,
+            sender: None,
+            since: None,
+            before: None,
+            unread: false,
+            limit: 10,
+            cursor: None,
+        })
+        .unwrap();
+    assert_eq!(lexical["items"].as_array().unwrap().len(), 1);
+    assert_eq!(lexical["items"][0]["relevance"]["method"], "bm25");
+    assert_eq!(lexical["items"][0]["match"]["field"], "body");
+
+    // Substring mode also hits entries_fts_trigram while preserving chronological contract.
+    let sub = db
+        .search_local(&LocalSearchParams {
+            query: "软件开发日报".into(),
+            mode: "substring".into(),
+            account_id: None,
+            mailbox: None,
+            sender: None,
+            since: None,
+            before: None,
+            unread: false,
+            limit: 10,
+            cursor: None,
+        })
+        .unwrap();
+    assert_eq!(sub["items"].as_array().unwrap().len(), 1);
+    assert_eq!(sub["items"][0]["relevance"]["method"], "chronological");
+
+    // Updating body removes the old trigram entry and indexes the new text.
+    db.connection
+        .execute(
+            "UPDATE mailbox_entries SET body = ?1 WHERE id = ?2",
+            params!["已改为版本发布总结日报", &entry.id],
+        )
+        .unwrap();
+    let old_hits = db
+        .search_local(&LocalSearchParams {
+            query: "软件开发日报".into(),
+            mode: "lexical".into(),
+            account_id: None,
+            mailbox: None,
+            sender: None,
+            since: None,
+            before: None,
+            unread: false,
+            limit: 10,
+            cursor: None,
+        })
+        .unwrap();
+    assert!(old_hits["items"].as_array().unwrap().is_empty());
+
+    // 2-char CJK query cannot form a trigram and still matches via instr() fallback.
+    let short_hits = db
+        .search_local(&LocalSearchParams {
+            query: "日报".into(),
+            mode: "lexical".into(),
+            account_id: None,
+            mailbox: None,
+            sender: None,
+            since: None,
+            before: None,
+            unread: false,
+            limit: 10,
+            cursor: None,
+        })
+        .unwrap();
+    assert_eq!(short_hits["items"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        short_hits["items"][0]["relevance"]["method"],
+        "chronological"
     );
 }

@@ -60,7 +60,7 @@ fn published_binary_imports_fixture_and_speaks_framed_rpc() {
         }),
     );
     assert_eq!(hello["result"]["protocol_version"], 1);
-    assert_eq!(hello["result"]["schema_version"], 18);
+    assert_eq!(hello["result"]["schema_version"], 19);
     let list = exchange(
         &mut input,
         &mut output,
@@ -162,7 +162,7 @@ fn second_core_process_cannot_open_the_same_profile_until_first_exits() {
             "jsonrpc": "2.0", "id": 1, "method": "hello", "params": {}
         }),
     );
-    assert_eq!(hello["result"]["schema_version"], 18);
+    assert_eq!(hello["result"]["schema_version"], 19);
     let blocked = Command::new(executable)
         .arg("rebuild-priority")
         .arg(&database)

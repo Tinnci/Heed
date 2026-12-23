@@ -208,7 +208,13 @@ pub fn read_password_with_fallback(
     let key = scoped_key(profile_dir, account_id, protocol);
     let raw = match read_entry(&key) {
         Ok(value) => value,
-        Err(CredentialError::Missing) => read_entry(account_id)?,
+        Err(CredentialError::Missing) => {
+            let legacy = read_entry(account_id)?;
+            eprintln!(
+                "heed-desktop: loaded credential via legacy unscoped account key; re-save account password to migrate"
+            );
+            legacy
+        }
         Err(error) => return Err(error),
     };
     let envelope =
@@ -216,21 +222,6 @@ pub fn read_password_with_fallback(
     envelope
         .into_password_secret()
         .ok_or_else(|| CredentialError::InvalidFormat("credential is not a password".into()))
-}
-
-#[allow(dead_code)]
-pub fn delete_password_scoped(
-    profile_dir: &Path,
-    account_id: &str,
-    protocol: CredentialProtocol,
-) -> Result<(), CredentialError> {
-    let key = scoped_key(profile_dir, account_id, protocol);
-    let entry =
-        keyring::Entry::new(CREDENTIAL_SERVICE, &key).map_err(CredentialError::from_keyring)?;
-    match entry.delete_credential() {
-        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(error) => Err(CredentialError::from_keyring(error)),
-    }
 }
 
 fn read_entry(key: &str) -> Result<String, CredentialError> {

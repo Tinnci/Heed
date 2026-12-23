@@ -5,6 +5,16 @@ static ACTIVE: AtomicBool = AtomicBool::new(false);
 pub fn active() -> bool {
     ACTIVE.load(Ordering::Acquire)
 }
+pub fn is_confined() -> bool {
+    active()
+}
+pub fn mode_label() -> &'static str {
+    if is_confined() {
+        "linux-seccomp"
+    } else {
+        "unconfined"
+    }
+}
 pub fn supported() -> bool {
     cfg!(all(target_os = "linux", target_arch = "x86_64"))
 }
@@ -117,4 +127,20 @@ pub fn enter() -> std::io::Result<()> {
         ACTIVE.store(true, Ordering::Release);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mode_label_matches_confinement_state() {
+        let label = mode_label();
+        assert!(!label.is_empty());
+        if is_confined() {
+            assert_eq!(label, "linux-seccomp");
+        } else {
+            assert_eq!(label, "unconfined");
+        }
+    }
 }

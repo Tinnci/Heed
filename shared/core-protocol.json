@@ -1,6 +1,6 @@
 {
   "protocol_version": 1,
-  "schema_version": 18,
+  "schema_version": 19,
   "supported_schema_versions": [
     7,
     8,
@@ -13,7 +13,8 @@
     15,
     16,
     17,
-    18
+    18,
+    19
   ],
   "agent_read_version": "1.5",
   "max_frame_bytes": 4194304,

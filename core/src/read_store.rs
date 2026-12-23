@@ -81,14 +81,35 @@ impl ReadStore for Database {
     }
 
     fn search_entries(&self, input: &LocalSearchParams, offset: usize) -> Result<Vec<Value>> {
-        let lexical = input.mode == "lexical" && !input.query.trim().is_empty();
+        let trimmed = input.query.trim();
+        let has_non_ascii = !trimmed.is_ascii();
+        let use_trigram = !trimmed.is_empty()
+            && has_non_ascii
+            && trimmed
+                .split_whitespace()
+                .all(|term| term.chars().count() >= 3);
+        let lexical = input.mode == "lexical" && !trimmed.is_empty() && !has_non_ascii;
+        let ranked = input.mode == "lexical" && (lexical || use_trigram);
         // Literal terms are quoted; mail content and user punctuation never become FTS syntax.
-        let query = if lexical {
-            crate::application::literal_fts(&input.query)
+        let query = if lexical || use_trigram {
+            crate::application::literal_fts(trimmed)
         } else {
             input.query.clone()
         };
-        let (join, condition, ranking, excerpt) = if lexical {
+        let (join, condition, ranking, excerpt) = if use_trigram {
+            let ranking = if ranked {
+                "bm25(entries_fts_trigram,2.0,5.0,1.0)"
+            } else {
+                "0.0"
+            };
+            ("JOIN entries_fts_trigram ON entries_fts_trigram.rowid=e.rowid", "entries_fts_trigram MATCH ?1",
+             ranking,
+             "json_object('field',CASE WHEN instr(highlight(entries_fts_trigram,1,'[[',']]'),'[[')>0 THEN 'subject'
+                WHEN instr(highlight(entries_fts_trigram,0,'[[',']]'),'[[')>0 THEN 'sender' ELSE 'body' END,
+                'text',CASE WHEN instr(highlight(entries_fts_trigram,1,'[[',']]'),'[[')>0 THEN snippet(entries_fts_trigram,1,'[[',']]',' … ',32)
+                WHEN instr(highlight(entries_fts_trigram,0,'[[',']]'),'[[')>0 THEN snippet(entries_fts_trigram,0,'[[',']]',' … ',32)
+                ELSE snippet(entries_fts_trigram,2,'[[',']]',' … ',32) END)")
+        } else if lexical {
             ("JOIN entries_fts ON entries_fts.rowid=e.rowid", "entries_fts MATCH ?1",
              "bm25(entries_fts,5.0,2.0,1.0)",
              "json_object('field',CASE WHEN instr(highlight(entries_fts,0,'[[',']]'),'[[')>0 THEN 'subject'
@@ -120,7 +141,7 @@ impl ReadStore for Database {
             object.insert("mailbox".into(),r.get::<_,String>(10)?.into());
             object.insert("rfc_message_id".into(),r.get::<_,Option<String>>(11)?.into());
             let rank: f64 = r.get(12)?;
-            object.insert("relevance".into(),json!({"method":if lexical {"bm25"} else {"chronological"},"score":if lexical {Some(-rank)} else {None}}));
+            object.insert("relevance".into(),json!({"method":if ranked {"bm25"} else {"chronological"},"score":if ranked {Some(-rank)} else {None}}));
             let matched: String = r.get(13)?;
             let mut matched: Value = serde_json::from_str(&matched).expect("SQLite JSON");
             // FTS snippets can be long for an unbroken token; keep the wire bounded.

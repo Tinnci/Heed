@@ -255,7 +255,7 @@ def main():
         assert migrated["raw_cached"] and migrated["parser_version"] == 0
         assert cli("index.jobs")["items"]
         with sqlite3.connect(database) as db:
-            assert db.execute("PRAGMA user_version").fetchone()[0] == 18
+            assert db.execute("PRAGMA user_version").fetchone()[0] == 19
             assert (
                 db.execute(
                     "SELECT id,mailbox_id,uidvalidity,uid,body FROM mailbox_entries ORDER BY id"

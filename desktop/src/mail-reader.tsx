@@ -125,54 +125,53 @@ function ContentPanel({
         </fieldset>
       )}
       {content.manifest && (
-        <AnalysisPanel
-          key={JSON.stringify([entry, content.manifest.source_version, [...attachments].sort()])}
-          entry={entry}
-          version={content.manifest.source_version}
-          attachments={attachments}
-          client={client}
-          allowed={allowed}
-          openSource={(passage, version) => {
-            void controller.read(passage.document_id, passage.locator.start, version);
-          }}
-        />
-      )}
-      {content.manifest && (
-        <AnalysisPanel
-          task="question"
-          key={JSON.stringify([
-            "question",
-            entry,
-            content.manifest.source_version,
-            [...attachments].sort(),
-          ])}
-          entry={entry}
-          version={content.manifest.source_version}
-          attachments={attachments}
-          client={client}
-          allowed={allowed}
-          openSource={(passage, version) => {
-            void controller.read(passage.document_id, passage.locator.start, version);
-          }}
-        />
-      )}
-      {content.manifest && (
-        <InsightsPanel
-          key={JSON.stringify([
-            "insights",
-            entry,
-            content.manifest.source_version,
-            [...attachments].sort(),
-          ])}
-          entry={entry}
-          version={content.manifest.source_version}
-          attachments={attachments}
-          client={client}
-          allowed={allowed}
-          openSource={(document, offset, version) => {
-            void controller.read(document, offset, version);
-          }}
-        />
+        <details className="reader-analysis-disclosure">
+          <summary>分析与洞察</summary>
+          <AnalysisPanel
+            key={JSON.stringify([entry, content.manifest.source_version, [...attachments].sort()])}
+            entry={entry}
+            version={content.manifest.source_version}
+            attachments={attachments}
+            client={client}
+            allowed={allowed}
+            openSource={(passage, version) => {
+              void controller.read(passage.document_id, passage.locator.start, version);
+            }}
+          />
+          <AnalysisPanel
+            task="question"
+            key={JSON.stringify([
+              "question",
+              entry,
+              content.manifest.source_version,
+              [...attachments].sort(),
+            ])}
+            entry={entry}
+            version={content.manifest.source_version}
+            attachments={attachments}
+            client={client}
+            allowed={allowed}
+            openSource={(passage, version) => {
+              void controller.read(passage.document_id, passage.locator.start, version);
+            }}
+          />
+          <InsightsPanel
+            key={JSON.stringify([
+              "insights",
+              entry,
+              content.manifest.source_version,
+              [...attachments].sort(),
+            ])}
+            entry={entry}
+            version={content.manifest.source_version}
+            attachments={attachments}
+            client={client}
+            allowed={allowed}
+            openSource={(document, offset, version) => {
+              void controller.read(document, offset, version);
+            }}
+          />
+        </details>
       )}
 
       {content.evidence && (
