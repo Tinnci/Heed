@@ -182,6 +182,18 @@ fn run() -> Result<(), Box<dyn Error>> {
             );
             Ok(())
         }
+        [_, command, db_path, config_path, rest @ ..] if command == "backfill-bodies" => {
+            println!(
+                "{}",
+                serde_json::to_string(&run_backfill_bodies(
+                    Path::new(db_path),
+                    Path::new(config_path),
+                    rest
+                )?)?
+            );
+            emit_metrics_if_requested();
+            Ok(())
+        }
         [_, command, db_path, config_path, entry_id] if command == "fetch-body" => {
             let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
             let password = std::env::var("HEED_IMAP_PASSWORD")
@@ -265,12 +277,149 @@ fn run() -> Result<(), Box<dyn Error>> {
             Ok(())
         }
         _ => {
-            Err("usage: heed-core --version|-V|version | serve|serve-shared <database> [imap-config.json] | owner <database> [imap-config.json] | backup-db <database> <destination> | sweep-blobs <database> [--apply] | cache-mime|ingest-mime <database> <entry-id> <source.eml> | rebuild-priority <database> | evaluate-priority <fixture.json> | sync-fixture <database> <fixture.json> | prepare-mail <database> <draft.json> | probe-imap <config.json> | sync-imap <database> <config.json> | sync-incremental <database> <config.json> | fetch-body <database> <config.json> <entry-id> | flush-seen <database> <config.json> | flush-smtp <database> <config.json> | flush-sent <database> <config.json> | reconcile-sent <database> <config.json> <command-id>".into())
+            Err("usage: heed-core --version|-V|version | serve|serve-shared <database> [imap-config.json] | owner <database> [imap-config.json] | backup-db <database> <destination> | sweep-blobs <database> [--apply] | cache-mime|ingest-mime <database> <entry-id> <source.eml> | rebuild-priority <database> | evaluate-priority <fixture.json> | sync-fixture <database> <fixture.json> | prepare-mail <database> <draft.json> | probe-imap <config.json> | sync-imap <database> <config.json> | sync-incremental <database> <config.json> | backfill-bodies <database> <config.json> [--limit N] [--max-bytes M] | fetch-body <database> <config.json> <entry-id> | flush-seen <database> <config.json> | flush-smtp <database> <config.json> | flush-sent <database> <config.json> | reconcile-sent <database> <config.json> <command-id>".into())
         }
     }
 }
 
 use heed_core::runtime::{CoreRuntime, SyncConfig};
+
+fn parse_backfill_options(args: &[String]) -> Result<(usize, usize), Box<dyn Error>> {
+    let mut limit: usize = 20;
+    let mut max_bytes: usize = 20 * 1024 * 1024;
+    let mut i = 0;
+    while i < args.len() {
+        let arg = args[i].as_str();
+        if arg == "--limit" {
+            i += 1;
+            let val = args
+                .get(i)
+                .ok_or_else(|| CoreError::InvalidArgument("--limit requires a value".into()))?;
+            limit = val
+                .parse::<usize>()
+                .map_err(|_| CoreError::InvalidArgument("invalid --limit value".into()))?;
+        } else if let Some(val) = arg.strip_prefix("--limit=") {
+            limit = val
+                .parse::<usize>()
+                .map_err(|_| CoreError::InvalidArgument("invalid --limit value".into()))?;
+        } else if arg == "--max-bytes" {
+            i += 1;
+            let val = args
+                .get(i)
+                .ok_or_else(|| CoreError::InvalidArgument("--max-bytes requires a value".into()))?;
+            max_bytes = val
+                .parse::<usize>()
+                .map_err(|_| CoreError::InvalidArgument("invalid --max-bytes value".into()))?;
+        } else if let Some(val) = arg.strip_prefix("--max-bytes=") {
+            max_bytes = val
+                .parse::<usize>()
+                .map_err(|_| CoreError::InvalidArgument("invalid --max-bytes value".into()))?;
+        } else {
+            return Err(CoreError::InvalidArgument(format!(
+                "unknown backfill-bodies option: {arg}"
+            ))
+            .into());
+        }
+        i += 1;
+    }
+    if !(1..=200).contains(&limit) {
+        return Err(CoreError::InvalidArgument("--limit must be between 1 and 200".into()).into());
+    }
+    if max_bytes == 0 {
+        return Err(CoreError::InvalidArgument("--max-bytes must be greater than 0".into()).into());
+    }
+    Ok((limit, max_bytes))
+}
+
+fn run_backfill_bodies(
+    db_path: &Path,
+    config_path: &Path,
+    args: &[String],
+) -> Result<Value, Box<dyn Error>> {
+    use heed_core::db::RemoteEntryRef;
+    use heed_core::imap_source::fetch_message_bodies_batch;
+    use rusqlite::{Connection, OpenFlags};
+
+    let (limit, max_bytes) = parse_backfill_options(args)?;
+    let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
+    let password = std::env::var("HEED_IMAP_PASSWORD")
+        .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+    let database = Database::open(db_path)?;
+    let (items, missing_before) = {
+        let conn = Connection::open_with_flags(db_path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        let missing_before: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM mailbox_entries e
+             JOIN mailboxes m ON m.id = e.mailbox_id
+             WHERE m.account_id = ?1 AND m.server_name = ?2 AND e.active = 1
+               AND NOT EXISTS (SELECT 1 FROM entry_sources s WHERE s.entry_id = e.id)",
+            rusqlite::params![config.account_id, config.mailbox],
+            |row| row.get(0),
+        )?;
+        let mut stmt = conn.prepare(
+            "SELECT e.id, m.server_name, e.uidvalidity, e.uid
+             FROM mailbox_entries e
+             JOIN mailboxes m ON m.id = e.mailbox_id
+             WHERE m.account_id = ?1 AND m.server_name = ?2 AND e.active = 1
+               AND NOT EXISTS (SELECT 1 FROM entry_sources s WHERE s.entry_id = e.id)
+             ORDER BY e.internal_date DESC, e.uid DESC
+             LIMIT ?3",
+        )?;
+        let rows = stmt
+            .query_map(
+                rusqlite::params![config.account_id, config.mailbox, limit as i64],
+                |row| {
+                    let entry_id: String = row.get(0)?;
+                    let mailbox: String = row.get(1)?;
+                    let uidvalidity: i64 = row.get(2)?;
+                    let uid: i64 = row.get(3)?;
+                    Ok((entry_id, mailbox, uidvalidity, uid))
+                },
+            )?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let items: Vec<(String, RemoteEntryRef)> = rows
+            .into_iter()
+            .filter_map(|(entry_id, mailbox, uidvalidity, uid)| {
+                Some((
+                    entry_id,
+                    RemoteEntryRef {
+                        mailbox,
+                        uidvalidity: u64::try_from(uidvalidity).ok()?,
+                        uid: u64::try_from(uid).ok()?,
+                    },
+                ))
+            })
+            .collect();
+        (items, missing_before.max(0) as usize)
+    };
+    let database = Arc::new(Mutex::new(database));
+    let exe = std::env::current_exe()?;
+    let summary = fetch_message_bodies_batch(
+        &config,
+        &password,
+        &items,
+        max_bytes,
+        |entry_id, reference, raw| {
+            content_service::ingest(
+                &database,
+                &exe,
+                entry_id,
+                &config.account_id,
+                reference,
+                &raw,
+            )?;
+            Ok(())
+        },
+    )?;
+    let remaining_missing = missing_before.saturating_sub(summary.fetched);
+    Ok(json!({
+        "requested": summary.requested,
+        "fetched": summary.fetched,
+        "skipped": summary.skipped,
+        "bytes": summary.bytes,
+        "remaining_missing": remaining_missing,
+        "stopped_reason": summary.stopped_reason,
+    }))
+}
 
 fn run_sweep_blobs(db_path: &Path, apply: bool) -> Result<Value, Box<dyn Error>> {
     use std::collections::HashSet;

@@ -392,6 +392,14 @@ def build_server(default_db: str | None = None, *, shared_core: bool = False) ->
         """Run one bounded incremental IMAP sync with an explicit config and timeout (1-120s)."""
         if err := _validate_int_range("timeout", timeout, 1, 120):
             return err
+        if not read_only and os.environ.get("HEED_MCP_ALLOW_WRITE") != "1":
+            return {
+                "ok": False,
+                "error": {
+                    "code": "READ_ONLY_MODE",
+                    "message": "read_only=False is blocked unless HEED_MCP_ALLOW_WRITE=1 is set on the MCP server",
+                },
+            }
         extra_env = {"HEED_READ_ONLY": "1"} if read_only else None
         return _call_heed(
             ["sync"],

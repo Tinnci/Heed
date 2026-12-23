@@ -311,7 +311,21 @@ def core_config_for_command(args) -> Path | None:
     return None
 
 
-def run_core_command(binary: Path, command: str, *args: Path, config_path: Path | None = None):
+def exit_code_for_error(code: str) -> int:
+    if code in ("INVALID_ARGUMENT", "INVALID_CONFIG"):
+        return 2
+    if code == "NOT_FOUND":
+        return 3
+    if code in ("READ_ONLY_MODE", "ONLINE_REQUIRED"):
+        return 4
+    if code in ("PROFILE_IN_USE", "CORE_BUSY"):
+        return 5
+    if code in ("REMOTE_TIMEOUT", "LOCAL_TASK_TIMEOUT", "imap_deadline_exceeded"):
+        return 6
+    return 1
+
+
+def run_core_command(binary: Path, command: str, *args: object, config_path: Path | None = None):
     env = env_with_keyring_password(config_path)
     result = subprocess.run(
         [str(binary), command, *(str(arg) for arg in args)],
@@ -431,6 +445,17 @@ def main():
         help="include shared error meaning; does not run synchronization",
     )
     commands.add_parser("sync", help="run one bounded incremental IMAP sync")
+    backfill = commands.add_parser(
+        "backfill-bodies",
+        help="fetch missing raw MIME bodies newest-first over one read-only IMAP session",
+    )
+    backfill.add_argument("--limit", type=int, default=20, help="max messages (1–200, default 20)")
+    backfill.add_argument(
+        "--max-bytes",
+        type=int,
+        default=20 * 1024 * 1024,
+        help="max cumulative bytes (default 20 MiB)",
+    )
     pruning = commands.add_parser(
         "prune-shown", help="preview expired shown events; opens/feedback are retained"
     )
@@ -707,6 +732,28 @@ def main():
             args.pretty,
         )
         return
+    if args.command == "backfill-bodies":
+        load_config(args.config)
+        if not (1 <= args.limit <= 200):
+            raise CoreError("limit must be between 1 and 200", "INVALID_ARGUMENT")
+        if args.max_bytes <= 0:
+            raise CoreError("max_bytes must be > 0", "INVALID_ARGUMENT")
+        emit(
+            run_core_command(
+                args.core,
+                "backfill-bodies",
+                args.db,
+                args.config,
+                "--limit",
+                args.limit,
+                "--max-bytes",
+                args.max_bytes,
+                config_path=args.config,
+            )[0],
+            args.pretty,
+            compact=args.compact,
+        )
+        return
     if args.command == "read" and args.fetch:
         load_config(args.config)
         run_core_command(
@@ -755,7 +802,7 @@ def main():
                 },
             )
             if result is None:
-                raise CoreError("message not found")
+                raise CoreError("message not found", "NOT_FOUND")
             if args.record_open:
                 core.call("record_interaction", {"entry_id": args.id, "kind": "opened"})
         elif args.command == "search":
@@ -852,4 +899,4 @@ if __name__ == "__main__":
             json.dumps({"schema_version": "1.0", "error": payload}, ensure_ascii=False),
             file=sys.stderr,
         )
-        raise SystemExit(2 if payload["code"] == "INVALID_ARGUMENT" else 1) from error
+        raise SystemExit(exit_code_for_error(payload["code"])) from error

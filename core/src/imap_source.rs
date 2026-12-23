@@ -654,34 +654,7 @@ pub fn fetch_message_body_controlled(
     finish_imap_timer(timer, control, result)
 }
 
-fn fetch_message_body_inner(
-    config: &ImapConfig,
-    password: &str,
-    reference: &RemoteEntryRef,
-    control: &RemoteControl,
-) -> Result<Vec<u8>> {
-    if config.mailbox != reference.mailbox {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "config mailbox does not match entry",
-        )
-        .into());
-    }
-    let mode = connection_mode(config)?;
-    let client = connect_for_commands(config, mode, control)?;
-    let mut session = client
-        .login(&config.username, password)
-        .map_err(|(error, _)| crate::sync_error::login_failure(error))?;
-    crate::imap_identity::identify(&mut session)?;
-    let mailbox = session.examine(&reference.mailbox)?;
-    if mailbox.uid_validity.map(u64::from) != Some(reference.uidvalidity) {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "mailbox UIDVALIDITY changed; synchronize before fetching",
-        )
-        .into());
-    }
-    let uid = u32::try_from(reference.uid)?;
+fn fetch_body_on_session<T: Read + Write>(session: &mut Session<T>, uid: u32) -> Result<Vec<u8>> {
     const MAX_MIME: usize = crate::content::MAX_MIME_BYTES;
     let bounded_error = |error: imap::Error| -> Box<dyn Error> {
         if matches!(&error, imap::Error::Io(io) if io.get_ref().is_some_and(|source| source.is::<imap::error::ResponseLimitExceeded>()))
@@ -725,6 +698,135 @@ fn fetch_message_body_inner(
     if raw.len() != size as usize {
         return Err(crate::error::CoreError::ContentChanged.into());
     }
+    Ok(raw)
+}
+
+#[derive(Debug, Clone)]
+pub struct BodyBackfillSummary {
+    pub requested: usize,
+    pub fetched: usize,
+    pub skipped: usize,
+    pub bytes: usize,
+    pub stopped_reason: &'static str,
+}
+
+/// Fetches multiple missing MIME bodies over a single read-only EXAMINE session
+/// using `BODY.PEEK[]`, stopping cleanly on limit, byte budget, or deadline.
+pub fn fetch_message_bodies_batch(
+    config: &ImapConfig,
+    password: &str,
+    items: &[(String, RemoteEntryRef)],
+    max_bytes: usize,
+    mut on_message: impl FnMut(&str, &RemoteEntryRef, Vec<u8>) -> Result<()>,
+) -> Result<BodyBackfillSummary> {
+    let control = default_control(300)?;
+    let timer = crate::runtime_metrics::Timer::track("imap_backfill_bodies");
+    let result = control.result((|| -> Result<BodyBackfillSummary> {
+        let mut summary = BodyBackfillSummary {
+            requested: items.len(),
+            fetched: 0,
+            skipped: 0,
+            bytes: 0,
+            stopped_reason: "completed",
+        };
+        if items.is_empty() {
+            return Ok(summary);
+        }
+        let mode = connection_mode(config)?;
+        let client = connect_for_commands(config, mode, &control)?;
+        let mut session = client
+            .login(&config.username, password)
+            .map_err(|(error, _)| crate::sync_error::login_failure(error))?;
+        crate::imap_identity::identify(&mut session)?;
+        let mailbox = session.examine(&config.mailbox)?;
+        let live_validity = mailbox.uid_validity.map(u64::from);
+        for (entry_id, reference) in items {
+            if summary.bytes >= max_bytes {
+                summary.stopped_reason = "max_bytes";
+                break;
+            }
+            match control.remaining() {
+                Ok(rem) if rem >= Duration::from_secs(2) => {}
+                _ => {
+                    summary.stopped_reason = "deadline";
+                    break;
+                }
+            }
+            if config.mailbox != reference.mailbox || live_validity != Some(reference.uidvalidity) {
+                summary.skipped += 1;
+                continue;
+            }
+            let Ok(uid) = u32::try_from(reference.uid) else {
+                summary.skipped += 1;
+                continue;
+            };
+            let raw = match fetch_body_on_session(&mut session, uid) {
+                Ok(raw) => raw,
+                Err(err) => {
+                    if control.check().is_err() {
+                        summary.stopped_reason = "deadline";
+                        break;
+                    }
+                    if matches!(
+                        err.downcast_ref::<crate::error::CoreError>(),
+                        Some(
+                            crate::error::CoreError::ContentTooLarge
+                                | crate::error::CoreError::ContentChanged
+                        )
+                    ) || err
+                        .downcast_ref::<io::Error>()
+                        .is_some_and(|e| e.kind() == io::ErrorKind::NotFound)
+                    {
+                        summary.skipped += 1;
+                        continue;
+                    }
+                    return Err(err);
+                }
+            };
+            if summary.bytes > 0 && summary.bytes.saturating_add(raw.len()) > max_bytes {
+                summary.stopped_reason = "max_bytes";
+                break;
+            }
+            let raw_len = raw.len();
+            on_message(entry_id, reference, raw)?;
+            summary.fetched += 1;
+            summary.bytes = summary.bytes.saturating_add(raw_len);
+        }
+        let _ = session.logout();
+        Ok(summary)
+    })());
+    finish_imap_timer(timer, &control, result)
+}
+
+fn fetch_message_body_inner(
+    config: &ImapConfig,
+    password: &str,
+    reference: &RemoteEntryRef,
+    control: &RemoteControl,
+) -> Result<Vec<u8>> {
+    if config.mailbox != reference.mailbox {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "config mailbox does not match entry",
+        )
+        .into());
+    }
+    let mode = connection_mode(config)?;
+    let client = connect_for_commands(config, mode, control)?;
+    let mut session = client
+        .login(&config.username, password)
+        .map_err(|(error, _)| crate::sync_error::login_failure(error))?;
+    crate::imap_identity::identify(&mut session)?;
+    let mailbox = session.examine(&reference.mailbox)?;
+    if mailbox.uid_validity.map(u64::from) != Some(reference.uidvalidity) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "mailbox UIDVALIDITY changed; synchronize before fetching",
+        )
+        .into());
+    }
+    let uid = u32::try_from(reference.uid)?;
+    let raw = fetch_body_on_session(&mut session, uid)?;
     let _ = session.logout();
     Ok(raw)
 }

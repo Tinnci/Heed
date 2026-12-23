@@ -246,6 +246,19 @@ class HeedMcpTests(unittest.TestCase):
         self.assertFalse(err["ok"])
         self.assertEqual(err["error"]["code"], "INVALID_ARGUMENT")
 
+        # sync_once blocks read_only=False unless HEED_MCP_ALLOW_WRITE=1
+        with patch.dict(heed_mcp.os.environ, {}, clear=False):
+            heed_mcp.os.environ.pop("HEED_MCP_ALLOW_WRITE", None)
+            blocked = registered["heed_sync_once"]("/tmp/imap.json", read_only=False)  # type: ignore[operator]
+            self.assertFalse(blocked["ok"])
+            self.assertEqual(blocked["error"]["code"], "READ_ONLY_MODE")
+
+        with patch.dict(heed_mcp.os.environ, {"HEED_MCP_ALLOW_WRITE": "1"}, clear=False):
+            with patch.object(heed_mcp, "_call_heed", return_value={"inserted": 0}) as mocked:
+                allowed = registered["heed_sync_once"]("/tmp/imap.json", read_only=False)  # type: ignore[operator]
+                self.assertEqual(allowed, {"inserted": 0})
+                self.assertIsNone(mocked.call_args.kwargs["extra_env"])
+
         # batch_get validates entry_ids bounds, leading '-', view, and max_chars
         self.assertEqual(
             registered["heed_message_batch_get"]([])["error"]["code"],  # type: ignore[operator]

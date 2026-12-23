@@ -111,6 +111,27 @@ class HeedAuthTests(unittest.TestCase):
             )
         )
 
+    def test_semantic_exit_codes(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "heed_cli_mod", Path(__file__).with_name("heed-cli.py")
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        self.assertEqual(mod.exit_code_for_error("INVALID_ARGUMENT"), 2)
+        self.assertEqual(mod.exit_code_for_error("INVALID_CONFIG"), 2)
+        self.assertEqual(mod.exit_code_for_error("NOT_FOUND"), 3)
+        self.assertEqual(mod.exit_code_for_error("READ_ONLY_MODE"), 4)
+        self.assertEqual(mod.exit_code_for_error("ONLINE_REQUIRED"), 4)
+        self.assertEqual(mod.exit_code_for_error("PROFILE_IN_USE"), 5)
+        self.assertEqual(mod.exit_code_for_error("CORE_BUSY"), 5)
+        self.assertEqual(mod.exit_code_for_error("REMOTE_TIMEOUT"), 6)
+        self.assertEqual(mod.exit_code_for_error("LOCAL_TASK_TIMEOUT"), 6)
+        self.assertEqual(mod.exit_code_for_error("imap_deadline_exceeded"), 6)
+        self.assertEqual(mod.exit_code_for_error("CORE_ERROR"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
