@@ -109,7 +109,17 @@ def add_commands(commands):
             if "default" in prop:
                 options["default"] = prop["default"]
             if key in spec["inputSchema"].get("required", []):
-                parser.add_argument(key, **options)
+                if key in ("id", "entry_id") and len(required) == 1:
+                    parser.add_argument(key, nargs="?", default=None, **options)
+                    flag_name = "--" + key.replace("_", "-")
+                    parser.add_argument(
+                        flag_name,
+                        dest=f"opt_{key}",
+                        default=None,
+                        help=f"Named alias for positional <{key}>",
+                    )
+                else:
+                    parser.add_argument(key, **options)
             else:
                 parser.add_argument("--" + key.replace("_", "-"), **options)
         if "fields" in spec:
@@ -323,11 +333,23 @@ def run(args, core_type, emit):
         raise AgentError(
             "INVALID_ARGUMENT", "this command requires --shared-core and an existing online owner"
         )
-    params = {
-        key: getattr(args, key)
-        for key in spec["inputSchema"]["properties"]
-        if getattr(args, key) is not None
-    }
+    params = {}
+    for key in spec["inputSchema"]["properties"]:
+        pos_val = getattr(args, key, None)
+        opt_val = getattr(args, f"opt_{key}", None)
+        if pos_val is not None and opt_val is not None and pos_val != opt_val:
+            raise AgentError(
+                "INVALID_ARGUMENT",
+                f"conflicting positional <{key}> and --{key.replace('_', '-')} values",
+            )
+        val = opt_val if opt_val is not None else pos_val
+        if val is None and key in spec["inputSchema"].get("required", []):
+            raise AgentError(
+                "INVALID_ARGUMENT",
+                f"missing required argument <{key}> (pass positional or --{key.replace('_', '-')})",
+            )
+        if val is not None:
+            params[key] = val
     validate(params, spec["inputSchema"])
     if args.format == "text" and params.get("view") != "text":
         raise AgentError("INVALID_ARGUMENT", "--format text requires --view text")
