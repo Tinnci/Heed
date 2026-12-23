@@ -662,6 +662,85 @@
       }
     },
     {
+      "name": "backfill_bodies",
+      "desktop": false,
+      "requires_online": true,
+      "application_read": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20,
+            "description": "Maximum number of missing entries to inspect"
+          },
+          "max_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20971520,
+            "description": "Maximum cumulative bytes to fetch in this round"
+          },
+          "max_message_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 524288,
+            "description": "Per-message RFC822.SIZE ceiling before falling back to text-part fetch"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "requested": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fetched": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "text_only_fetched": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped_oversized": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "remaining_missing": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stopped_reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requested",
+          "fetched",
+          "text_only_fetched",
+          "skipped",
+          "skipped_oversized",
+          "bytes",
+          "remaining_missing",
+          "stopped_reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "search",
       "desktop": true,
       "requires_online": false,

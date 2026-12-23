@@ -214,6 +214,55 @@ class HeedAuthTests(unittest.TestCase):
                 )
             ),
         )
+        self.assertEqual(
+            mod.core_config_for_command(
+                SimpleNamespace(
+                    command="backfill-bodies",
+                    method=None,
+                    config=cfg_path,
+                    shared_core=True,
+                    fetch=False,
+                )
+            ),
+            cfg_path,
+        )
+        self.assertIsNone(
+            mod.core_config_for_command(
+                SimpleNamespace(
+                    command="backfill-bodies",
+                    method=None,
+                    config=cfg_path,
+                    shared_core=False,
+                    fetch=False,
+                )
+            ),
+        )
+
+        # Verify backfill-headers and sweep-blobs invoke expected core commands
+        captured.clear()
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "imap.json"
+            cfg.write_text(json.dumps({"account_id": "acct"}))
+            with mock.patch.dict(os.environ, {"HEED_IMAP_PASSWORD": "env-secret"}, clear=False):
+                with mock.patch("subprocess.run", side_effect=fake_run):
+                    mod.run_core_command(
+                        Path("/bin/heed-core"),
+                        "backfill-headers",
+                        Path(tmp) / "db",
+                        cfg,
+                        "--limit",
+                        50,
+                        config_path=cfg,
+                    )
+                    mod.run_core_command(
+                        Path("/bin/heed-core"), "sweep-blobs", Path(tmp) / "db", "--apply"
+                    )
+        self.assertEqual(captured[0]["cmd"][1], "backfill-headers")
+        self.assertIn("--password-stdin", captured[0]["cmd"])
+        self.assertNotIn("HEED_IMAP_PASSWORD", captured[0]["env"])
+        self.assertEqual(captured[1]["cmd"][1], "sweep-blobs")
+        self.assertIn("--apply", captured[1]["cmd"])
+        self.assertNotIn("--password-stdin", captured[1]["cmd"])
 
 
 if __name__ == "__main__":

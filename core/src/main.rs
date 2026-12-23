@@ -92,19 +92,74 @@ fn read_imap_password(from_stdin: bool) -> Result<String, Box<dyn Error>> {
     }
 }
 
+fn read_password_from_fd(fd: i32) -> Result<String, Box<dyn Error>> {
+    #[cfg(unix)]
+    {
+        use std::io::BufRead;
+        use std::os::unix::io::FromRawFd;
+        if fd < 3 {
+            return Err(CoreError::InvalidArgument("--password-fd must be >= 3".into()).into());
+        }
+        let file = unsafe { std::fs::File::from_raw_fd(fd) };
+        let mut line = String::new();
+        io::BufReader::new(file).read_line(&mut line)?;
+        while line.ends_with('\n') || line.ends_with('\r') {
+            line.pop();
+        }
+        if line.is_empty() {
+            return Err(
+                CoreError::InvalidArgument("empty password on --password-fd".into()).into(),
+            );
+        }
+        Ok(line)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = fd;
+        Err(CoreError::InvalidArgument("--password-fd is supported on Unix only".into()).into())
+    }
+}
+
 fn run() -> Result<(), Box<dyn Error>> {
     let raw_args: Vec<String> = std::env::args().collect();
     let is_server = raw_args
         .get(1)
         .is_some_and(|c| matches!(c.as_str(), "serve" | "serve-shared" | "owner"));
     let mut password_from_stdin = false;
+    let mut password_fd: Option<i32> = None;
     let mut args = Vec::with_capacity(raw_args.len());
-    for (idx, arg) in raw_args.into_iter().enumerate() {
+    let mut idx = 0usize;
+    while idx < raw_args.len() {
+        let arg = &raw_args[idx];
         if idx >= 2 && !is_server && arg == "--password-stdin" {
             password_from_stdin = true;
-        } else {
-            args.push(arg);
+            idx += 1;
+            continue;
         }
+        if idx >= 2 && is_server && arg == "--password-fd" {
+            let val = raw_args
+                .get(idx + 1)
+                .ok_or_else(|| CoreError::InvalidArgument("--password-fd requires an fd".into()))?;
+            let fd = val
+                .parse::<i32>()
+                .map_err(|_| CoreError::InvalidArgument("invalid --password-fd".into()))?;
+            password_fd = Some(fd);
+            idx += 2;
+            continue;
+        }
+        if idx >= 2
+            && is_server
+            && let Some(val) = arg.strip_prefix("--password-fd=")
+        {
+            let fd = val
+                .parse::<i32>()
+                .map_err(|_| CoreError::InvalidArgument("invalid --password-fd".into()))?;
+            password_fd = Some(fd);
+            idx += 1;
+            continue;
+        }
+        args.push(arg.clone());
+        idx += 1;
     }
     if let Some(command) = args.get(1)
         && heed_core::read_only::is_enabled()
@@ -121,10 +176,10 @@ fn run() -> Result<(), Box<dyn Error>> {
             Ok(())
         }
         [_, command, db_path] if matches!(command.as_str(), "serve" | "serve-shared" | "owner") => {
-            start_server(command, Path::new(db_path), None)
+            start_server(command, Path::new(db_path), None, password_fd)
         }
         [_, command, db_path, config_path] if matches!(command.as_str(), "serve" | "serve-shared" | "owner") => {
-            start_server(command, Path::new(db_path), Some(config_path))
+            start_server(command, Path::new(db_path), Some(config_path), password_fd)
         }
         [_, command, db_path] if command == "rebuild-priority" => {
             let mut database = Database::open(Path::new(db_path))?;
@@ -222,6 +277,19 @@ fn run() -> Result<(), Box<dyn Error>> {
             emit_metrics_if_requested();
             Ok(())
         }
+        [_, command, db_path, config_path, rest @ ..] if command == "backfill-headers" => {
+            println!(
+                "{}",
+                serde_json::to_string(&run_backfill_headers(
+                    Path::new(db_path),
+                    Path::new(config_path),
+                    password_from_stdin,
+                    rest
+                )?)?
+            );
+            emit_metrics_if_requested();
+            Ok(())
+        }
         [_, command, db_path, config_path, entry_id] if command == "fetch-body" => {
             let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
             let password = read_imap_password(password_from_stdin)?;
@@ -305,7 +373,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             Ok(())
         }
         _ => {
-            Err("usage: heed-core --version|-V|version | serve|serve-shared <database> [imap-config.json] | owner <database> [imap-config.json] | backup-db <database> <destination> | sweep-blobs <database> [--apply] | cache-mime|ingest-mime <database> <entry-id> <source.eml> | rebuild-priority <database> | evaluate-priority <fixture.json> | sync-fixture <database> <fixture.json> | prepare-mail <database> <draft.json> | probe-imap <config.json> [--password-stdin] | sync-imap <database> <config.json> [--password-stdin] | sync-incremental <database> <config.json> [--password-stdin] | backfill-bodies <database> <config.json> [--limit N] [--max-bytes M] [--max-message-bytes M] [--password-stdin] | fetch-body <database> <config.json> <entry-id> [--password-stdin] | flush-seen <database> <config.json> [--password-stdin] | flush-smtp <database> <config.json> [--password-stdin] | flush-sent <database> <config.json> [--password-stdin] | reconcile-sent <database> <config.json> <command-id> [--password-stdin]".into())
+            Err("usage: heed-core --version|-V|version | serve|serve-shared <database> [imap-config.json] [--password-fd N] | owner <database> [imap-config.json] [--password-fd N] | backup-db <database> <destination> | sweep-blobs <database> [--apply] | cache-mime|ingest-mime <database> <entry-id> <source.eml> | rebuild-priority <database> | evaluate-priority <fixture.json> | sync-fixture <database> <fixture.json> | prepare-mail <database> <draft.json> | probe-imap <config.json> [--password-stdin] | sync-imap <database> <config.json> [--password-stdin] | sync-incremental <database> <config.json> [--password-stdin] | backfill-bodies <database> <config.json> [--limit N] [--max-bytes M] [--max-message-bytes M] [--password-stdin] | backfill-headers <database> <config.json> [--limit N] [--password-stdin] | fetch-body <database> <config.json> <entry-id> [--password-stdin] | flush-seen <database> <config.json> [--password-stdin] | flush-smtp <database> <config.json> [--password-stdin] | flush-sent <database> <config.json> [--password-stdin] | reconcile-sent <database> <config.json> <command-id> [--password-stdin]".into())
         }
     }
 }
@@ -378,68 +446,84 @@ fn parse_backfill_options(args: &[String]) -> Result<(usize, usize, usize), Box<
     Ok((limit, max_bytes, max_message_bytes))
 }
 
+fn run_backfill_headers(
+    db_path: &Path,
+    config_path: &Path,
+    password_from_stdin: bool,
+    args: &[String],
+) -> Result<Value, Box<dyn Error>> {
+    let mut limit: Option<usize> = None;
+    let mut i = 0;
+    while i < args.len() {
+        let arg = args[i].as_str();
+        if arg == "--limit" {
+            i += 1;
+            let val = args
+                .get(i)
+                .ok_or_else(|| CoreError::InvalidArgument("--limit requires a value".into()))?;
+            let n = val
+                .parse::<usize>()
+                .map_err(|_| CoreError::InvalidArgument("invalid --limit value".into()))?;
+            if n == 0 {
+                return Err(
+                    CoreError::InvalidArgument("--limit must be greater than 0".into()).into(),
+                );
+            }
+            limit = Some(n);
+        } else if let Some(val) = arg.strip_prefix("--limit=") {
+            let n = val
+                .parse::<usize>()
+                .map_err(|_| CoreError::InvalidArgument("invalid --limit value".into()))?;
+            if n == 0 {
+                return Err(
+                    CoreError::InvalidArgument("--limit must be greater than 0".into()).into(),
+                );
+            }
+            limit = Some(n);
+        } else {
+            return Err(CoreError::InvalidArgument(format!(
+                "unknown backfill-headers option: {arg}"
+            ))
+            .into());
+        }
+        i += 1;
+    }
+    let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
+    let password = read_imap_password(password_from_stdin)?;
+    let mut database = Database::open(db_path)?;
+    let (items, missing_before) =
+        database.backfill_header_candidates(&config.account_id, &config.mailbox, limit)?;
+    let summary = heed_core::imap_source::fetch_thread_headers_batch(
+        &config,
+        &password,
+        &items,
+        |entry_id, in_reply_to, references_json| {
+            database.update_thread_headers(entry_id, in_reply_to, references_json)
+        },
+    )?;
+    let remaining_missing = missing_before.saturating_sub(summary.updated);
+    Ok(json!({
+        "requested": summary.requested,
+        "updated": summary.updated,
+        "skipped": summary.skipped,
+        "remaining_missing": remaining_missing,
+    }))
+}
+
 fn run_backfill_bodies(
     db_path: &Path,
     config_path: &Path,
     password_from_stdin: bool,
     args: &[String],
 ) -> Result<Value, Box<dyn Error>> {
-    use heed_core::db::RemoteEntryRef;
     use heed_core::imap_source::fetch_message_bodies_batch;
-    use rusqlite::{Connection, OpenFlags};
 
     let (limit, max_bytes, max_message_bytes) = parse_backfill_options(args)?;
     let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
     let password = read_imap_password(password_from_stdin)?;
     let database = Database::open(db_path)?;
-    let (items, missing_before) = {
-        let conn = Connection::open_with_flags(db_path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-        let missing_before: i64 = conn.query_row(
-            "SELECT COUNT(*) FROM mailbox_entries e
-             JOIN mailboxes m ON m.id = e.mailbox_id
-             WHERE m.account_id = ?1 AND m.server_name = ?2 AND e.active = 1
-               AND (e.body IS NULL OR e.body = '')
-               AND NOT EXISTS (SELECT 1 FROM entry_sources s WHERE s.entry_id = e.id)",
-            rusqlite::params![config.account_id, config.mailbox],
-            |row| row.get(0),
-        )?;
-        let mut stmt = conn.prepare(
-            "SELECT e.id, m.server_name, e.uidvalidity, e.uid
-             FROM mailbox_entries e
-             JOIN mailboxes m ON m.id = e.mailbox_id
-             WHERE m.account_id = ?1 AND m.server_name = ?2 AND e.active = 1
-               AND (e.body IS NULL OR e.body = '')
-               AND NOT EXISTS (SELECT 1 FROM entry_sources s WHERE s.entry_id = e.id)
-             ORDER BY e.internal_date DESC, e.uid DESC
-             LIMIT ?3",
-        )?;
-        let rows = stmt
-            .query_map(
-                rusqlite::params![config.account_id, config.mailbox, limit as i64],
-                |row| {
-                    let entry_id: String = row.get(0)?;
-                    let mailbox: String = row.get(1)?;
-                    let uidvalidity: i64 = row.get(2)?;
-                    let uid: i64 = row.get(3)?;
-                    Ok((entry_id, mailbox, uidvalidity, uid))
-                },
-            )?
-            .collect::<rusqlite::Result<Vec<_>>>()?;
-        let items: Vec<(String, RemoteEntryRef)> = rows
-            .into_iter()
-            .filter_map(|(entry_id, mailbox, uidvalidity, uid)| {
-                Some((
-                    entry_id,
-                    RemoteEntryRef {
-                        mailbox,
-                        uidvalidity: u64::try_from(uidvalidity).ok()?,
-                        uid: u64::try_from(uid).ok()?,
-                    },
-                ))
-            })
-            .collect();
-        (items, missing_before.max(0) as usize)
-    };
+    let (items, missing_before) =
+        database.backfill_body_candidates(&config.account_id, &config.mailbox, limit)?;
     let database = Arc::new(Mutex::new(database));
     let exe = std::env::current_exe()?;
     let summary = fetch_message_bodies_batch(
@@ -582,12 +666,16 @@ fn start_server(
     command: &str,
     path: &Path,
     config_path: Option<&str>,
+    password_fd: Option<i32>,
 ) -> Result<(), Box<dyn Error>> {
     let (sync_config, fingerprint) = if let Some(config_path) = config_path {
         let bytes = std::fs::read(config_path)?;
         let config: ImapConfig = serde_json::from_slice(&bytes)?;
-        let password = std::env::var("HEED_IMAP_PASSWORD")
-            .map_err(|_| "HEED_IMAP_PASSWORD must be set for background synchronization")?;
+        let password = match password_fd {
+            Some(fd) => read_password_from_fd(fd)?,
+            None => std::env::var("HEED_IMAP_PASSWORD")
+                .map_err(|_| "HEED_IMAP_PASSWORD must be set for background synchronization")?,
+        };
         let seconds: u64 = std::env::var("HEED_POLL_SECONDS")
             .ok()
             .map(|v| v.parse())
@@ -619,7 +707,13 @@ fn start_server(
     #[cfg(unix)]
     {
         if command == "serve-shared" {
-            return heed_core::local_owner::proxy(path, config_path, fingerprint.as_deref());
+            let password = sync_config.as_ref().map(|(_, p, _)| p.as_str());
+            return heed_core::local_owner::proxy(
+                path,
+                config_path,
+                fingerprint.as_deref(),
+                password,
+            );
         }
         let canonical = heed_core::local_owner::canonical_profile(path)?;
         let runtime = Arc::new(CoreRuntime::open(

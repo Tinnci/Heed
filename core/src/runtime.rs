@@ -527,6 +527,29 @@ impl CoreRuntime {
                 &self.executable,
             );
         }
+        if request
+            .as_ref()
+            .is_some_and(|r| r.method == "backfill_bodies")
+        {
+            let request = request.unwrap();
+            let Ok(_slot) = self.body_fetch.try_lock() else {
+                return json!({"jsonrpc":"2.0","id":request.id,"error":{"code":-32000,"message":"body fetch is busy",
+                    "data":{"code":"CORE_BUSY","retryable":true,"suggested_action":"Retry after the current body fetch completes."}}});
+            };
+            let Some(_content) = self.content_slot.try_interactive() else {
+                return crate::protocol::application_response(
+                    request.id,
+                    Err(CoreError::Busy.into()),
+                );
+            };
+            return handle_backfill_bodies(
+                &self.database,
+                request,
+                self.worker.as_ref(),
+                &self.remote_tasks,
+                &self.executable,
+            );
+        }
         if request.as_ref().is_some_and(|r| {
             matches!(
                 r.method.as_str(),
@@ -789,6 +812,92 @@ fn run_analysis_once(
         *current = None;
     }
     result
+}
+
+fn handle_backfill_bodies(
+    database: &Arc<Mutex<Database>>,
+    request: Request,
+    worker: Option<&SyncWake>,
+    remote_tasks: &Arc<RemoteTasks>,
+    executable: &Path,
+) -> Value {
+    if request.jsonrpc != "2.0" {
+        return rpc_error(request.id, -32600, "jsonrpc must be 2.0");
+    }
+    if crate::read_only::is_enabled() && crate::read_only::is_blocked_rpc(&request.method) {
+        return crate::protocol::application_response(request.id, Err(CoreError::ReadOnly.into()));
+    }
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct BackfillParams {
+        limit: Option<usize>,
+        max_bytes: Option<usize>,
+        max_message_bytes: Option<usize>,
+    }
+    let result: crate::application::Result<Value> = (|| {
+        let worker = worker.ok_or(CoreError::OnlineRequired)?;
+        let params: BackfillParams = serde_json::from_value(request.params.clone())
+            .map_err(|_| CoreError::InvalidArgument("invalid backfill_bodies parameters".into()))?;
+        let limit = params.limit.unwrap_or(20);
+        let max_bytes = params.max_bytes.unwrap_or(20 * 1024 * 1024);
+        let max_message_bytes = params.max_message_bytes.unwrap_or(512 * 1024);
+        if !(1..=200).contains(&limit) {
+            return Err(
+                CoreError::InvalidArgument("limit must be between 1 and 200".into()).into(),
+            );
+        }
+        if max_bytes == 0 || max_message_bytes == 0 {
+            return Err(
+                CoreError::InvalidArgument("byte limits must be greater than 0".into()).into(),
+            );
+        }
+        let (items, missing_before) = database
+            .lock()
+            .map_err(|_| CoreError::LocalStoreFailed)?
+            .backfill_body_candidates(&worker.config.account_id, &worker.config.mailbox, limit)?;
+        let task = remote_tasks.start(configured_timeout(Duration::from_secs(300))?)?;
+        let summary = crate::imap_source::fetch_message_bodies_batch(
+            &worker.config,
+            &worker.password,
+            &items,
+            max_bytes,
+            Some(max_message_bytes),
+            |entry_id, reference, raw| {
+                content_service::ingest(
+                    database,
+                    executable,
+                    entry_id,
+                    &worker.config.account_id,
+                    reference,
+                    &raw,
+                )?;
+                Ok(())
+            },
+            |entry_id, text, in_reply_to, references_json| {
+                let mut db = database.lock().map_err(|_| CoreError::LocalStoreFailed)?;
+                if !text.is_empty() {
+                    db.update_text_body(entry_id, text)?;
+                }
+                db.update_thread_headers(entry_id, in_reply_to, references_json)?;
+                Ok(())
+            },
+        )
+        .map_err(|e| crate::execution::ExecutionError::remote(e, &task.control))?;
+        drop(task);
+        let remaining_missing =
+            missing_before.saturating_sub(summary.fetched + summary.text_only_fetched);
+        Ok(json!({
+            "requested": summary.requested,
+            "fetched": summary.fetched,
+            "text_only_fetched": summary.text_only_fetched,
+            "skipped": summary.skipped,
+            "skipped_oversized": summary.skipped_oversized,
+            "bytes": summary.bytes,
+            "remaining_missing": remaining_missing,
+            "stopped_reason": summary.stopped_reason,
+        }))
+    })();
+    crate::protocol::application_response(request.id, result)
 }
 
 fn handle_fetch_body(

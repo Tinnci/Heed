@@ -308,6 +308,31 @@ class HeedMcpTests(unittest.TestCase):
             )
             self.assertEqual(mocked.call_args.kwargs["extra_env"], {"HEED_READ_ONLY": "1"})
             self.assertEqual(mocked.call_args.kwargs["timeout"], 30)
+            self.assertFalse(mocked.call_args.kwargs["shared_core"])
+
+        shared_registered: dict[str, object] = {}
+
+        class FakeSharedMCP:
+            def __init__(self, _name: str) -> None:
+                pass
+
+            def tool(self):
+                def decorator(fn):
+                    shared_registered[fn.__name__] = fn
+                    return fn
+
+                return decorator
+
+        with patch.object(heed_mcp, "build_server", wraps=heed_mcp.build_server):
+            with patch.dict(
+                "sys.modules",
+                {"mcp.server.fastmcp": type("M", (), {"FastMCP": FakeSharedMCP})},
+            ):
+                heed_mcp.build_server(shared_core=True)
+        with patch.object(heed_mcp, "_call_heed", return_value={"fetched": 0}) as mocked:
+            shared_registered["heed_backfill_bodies"]("/tmp/imap.json")  # type: ignore[operator]
+            self.assertTrue(mocked.call_args.kwargs["shared_core"])
+            self.assertEqual(mocked.call_args.kwargs["extra_env"], {"HEED_READ_ONLY": "1"})
 
         # sync_once rejects out-of-range timeout instead of silently clamping
         err = registered["heed_sync_once"]("/tmp/imap.json", timeout=999)  # type: ignore[operator]

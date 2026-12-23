@@ -488,6 +488,9 @@ async function loadRuntimeStatus() {
           bodies_missing: number;
         }>("get_index_status", {});
         indexSummary = ` · metadata_indexed=${indexStatus.metadata_indexed} · bodies_missing=${indexStatus.bodies_missing}`;
+        if (indexStatus.bodies_missing > 0) {
+          indexSummary += " · 可运行 heed backfill-bodies 补齐正文以支持全文搜索";
+        }
       } catch {
         // Keep runtime diagnostics visible even if index status lookup fails.
       }

@@ -315,7 +315,7 @@ def core_config_for_command(args) -> Path | None:
     if args.config is None:
         return None
     if args.shared_core and (
-        args.command in ("seen", "unseen", "sync")
+        args.command in ("seen", "unseen", "sync", "backfill-bodies")
         or (args.command == "read" and getattr(args, "fetch", False))
     ):
         return args.config
@@ -483,6 +483,20 @@ def main():
         type=int,
         default=524288,
         help="skip single messages larger than this RFC822.SIZE (default 512 KiB)",
+    )
+    backfill_headers = commands.add_parser(
+        "backfill-headers",
+        help="fetch missing In-Reply-To/References headers over one read-only IMAP session",
+    )
+    backfill_headers.add_argument(
+        "--limit", type=int, default=None, help="optional max messages to update"
+    )
+    sweep_blobs = commands.add_parser(
+        "sweep-blobs",
+        help="preview or delete unreferenced external blobs under <profile>/blobs",
+    )
+    sweep_blobs.add_argument(
+        "--apply", action="store_true", help="delete orphan blobs; otherwise dry-run preview only"
     )
     pruning = commands.add_parser(
         "prune-shown", help="preview expired shown events; opens/feedback are retained"
@@ -737,17 +751,39 @@ def main():
             return
     if args.db is None:
         parser.error("--db is required for this command")
-    if args.shared_core and args.command == "backfill-bodies":
-        raise CoreError(
-            "this development operation requires an exclusive profile",
-            "SHARED_OPERATION_UNSUPPORTED",
-            "Stop shared clients and wait for the owner to exit, then run without --shared-core.",
-        )
 
     if not args.core.is_file():
         raise CoreError(f"core binary missing: {args.core}; run cargo build -p heed-core")
     if args.command == "backup" and not args.shared_core:
         emit(run_core_command(args.core, "backup-db", args.db, args.output)[0], args.pretty)
+        return
+    if args.command == "sweep-blobs":
+        extra: list[object] = ["--apply"] if args.apply else []
+        emit(
+            run_core_command(args.core, "sweep-blobs", args.db, *extra)[0],
+            args.pretty,
+            compact=args.compact,
+        )
+        return
+    if args.command == "backfill-headers":
+        load_config(args.config)
+        extra_headers: list[object] = []
+        if args.limit is not None:
+            if args.limit <= 0:
+                raise CoreError("limit must be > 0", "INVALID_ARGUMENT")
+            extra_headers.extend(["--limit", args.limit])
+        emit(
+            run_core_command(
+                args.core,
+                "backfill-headers",
+                args.db,
+                args.config,
+                *extra_headers,
+                config_path=args.config,
+            )[0],
+            args.pretty,
+            compact=args.compact,
+        )
         return
     if args.command == "sync" and not args.shared_core:
         load_config(args.config)
@@ -766,31 +802,33 @@ def main():
             raise CoreError("max_bytes must be > 0", "INVALID_ARGUMENT")
         if args.max_message_bytes <= 0:
             raise CoreError("max_message_bytes must be > 0", "INVALID_ARGUMENT")
-        emit(
-            run_core_command(
-                args.core,
-                "backfill-bodies",
-                args.db,
-                args.config,
-                "--limit",
-                args.limit,
-                "--max-bytes",
-                args.max_bytes,
-                "--max-message-bytes",
-                args.max_message_bytes,
-                config_path=args.config,
-            )[0],
-            args.pretty,
-            compact=args.compact,
-        )
-        return
+        if not args.shared_core:
+            emit(
+                run_core_command(
+                    args.core,
+                    "backfill-bodies",
+                    args.db,
+                    args.config,
+                    "--limit",
+                    args.limit,
+                    "--max-bytes",
+                    args.max_bytes,
+                    "--max-message-bytes",
+                    args.max_message_bytes,
+                    config_path=args.config,
+                )[0],
+                args.pretty,
+                compact=args.compact,
+            )
+            return
     if args.command == "read" and args.fetch and not args.shared_core:
         load_config(args.config)
         run_core_command(
             args.core, "fetch-body", args.db, args.config, args.id, config_path=args.config
         )
     if (
-        args.command in ("seen", "unseen", "sync") or (args.command == "read" and args.fetch)
+        args.command in ("seen", "unseen", "sync", "backfill-bodies")
+        or (args.command == "read" and args.fetch)
     ) and args.config:
         load_config(args.config)
 
@@ -827,6 +865,15 @@ def main():
             result = core.call("backup_database")
         elif args.command == "sync":
             result = core.call("sync_now")
+        elif args.command == "backfill-bodies":
+            result = core.call(
+                "backfill_bodies",
+                {
+                    "limit": args.limit,
+                    "max_bytes": args.max_bytes,
+                    "max_message_bytes": args.max_message_bytes,
+                },
+            )
         elif args.command == "read":
             if args.fetch and args.shared_core:
                 core.call("fetch_body", {"id": args.id})

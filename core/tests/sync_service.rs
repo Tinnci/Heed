@@ -512,3 +512,65 @@ fn schema18_conversation_threads_from_synced_headers_without_mime_sources() {
     assert_eq!(items[0]["member_count"], 2);
     assert_eq!(items[0]["coverage"]["cached_headers"], 1);
 }
+
+#[test]
+fn backfill_candidates_select_missing_body_and_thread_headers_newest_first() {
+    let profile = Profile::new();
+    let mut db = profile.db.lock().unwrap();
+    let snapshot: FixtureSnapshot = serde_json::from_value(json!({
+        "account_id": "a",
+        "mailbox": "INBOX",
+        "uidvalidity": 1,
+        "uidnext": 4,
+        "complete": true,
+        "entries": [
+            {
+                "uid": 1,
+                "internal_date": 100,
+                "sender": "alice@example.test",
+                "subject": "old"
+            },
+            {
+                "uid": 2,
+                "internal_date": 200,
+                "sender": "bob@example.test",
+                "subject": "mid",
+                "body": "has body"
+            },
+            {
+                "uid": 3,
+                "internal_date": 300,
+                "sender": "carol@example.test",
+                "subject": "new",
+                "in_reply_to": "<root@example.test>"
+            }
+        ]
+    }))
+    .unwrap();
+    db.sync_snapshot(&snapshot).unwrap();
+
+    let (body_items, body_missing) = db.backfill_body_candidates("a", "INBOX", 10).unwrap();
+    assert_eq!(body_missing, 2);
+    assert_eq!(
+        body_items.iter().map(|(_, r)| r.uid).collect::<Vec<_>>(),
+        vec![3, 1]
+    );
+
+    let (hdr_items, hdr_missing) = db
+        .backfill_header_candidates("a", "INBOX", Some(10))
+        .unwrap();
+    assert_eq!(hdr_missing, 2);
+    assert_eq!(
+        hdr_items.iter().map(|(_, r)| r.uid).collect::<Vec<_>>(),
+        vec![2, 1]
+    );
+    let mid_id = &hdr_items[0].0;
+    assert!(
+        db.update_thread_headers(mid_id, Some("<root@example.test>"), None)
+            .unwrap()
+    );
+    let (_, hdr_missing_after) = db
+        .backfill_header_candidates("a", "INBOX", Some(10))
+        .unwrap();
+    assert_eq!(hdr_missing_after, 1);
+}

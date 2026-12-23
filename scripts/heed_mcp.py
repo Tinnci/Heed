@@ -448,7 +448,7 @@ def build_server(default_db: str | None = None, *, shared_core: bool = False) ->
             ],
             db_path=db or default_db,
             config_path=config,
-            shared_core=False,
+            shared_core=shared_core,
             extra_env={"HEED_READ_ONLY": "1"},
             timeout=timeout,
         )

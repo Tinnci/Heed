@@ -114,15 +114,162 @@ fn read_account_config(
     }
 }
 
+enum CoreChild {
+    Sidecar(CommandChild),
+    #[cfg(unix)]
+    Native(std::process::Child),
+}
+
+impl CoreChild {
+    fn write(&mut self, bytes: &[u8]) -> Result<(), String> {
+        match self {
+            Self::Sidecar(child) => child.write(bytes).map_err(|error| error.to_string()),
+            #[cfg(unix)]
+            Self::Native(child) => {
+                use std::io::Write;
+                child
+                    .stdin
+                    .as_mut()
+                    .ok_or_else(|| "core stdin is unavailable".to_owned())?
+                    .write_all(bytes)
+                    .map_err(|error| error.to_string())
+            }
+        }
+    }
+
+    fn kill(self) {
+        match self {
+            Self::Sidecar(child) => {
+                let _ = child.kill();
+            }
+            #[cfg(unix)]
+            Self::Native(mut child) => {
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+        }
+    }
+}
+
+#[cfg(unix)]
+fn resolve_unix_core_path() -> Result<PathBuf, String> {
+    if let Some(path) = std::env::var_os("HEED_CORE_BIN") {
+        let candidate = PathBuf::from(path);
+        if candidate.is_file() {
+            return Ok(candidate);
+        }
+    }
+    let exe = std::env::current_exe().map_err(|error| error.to_string())?;
+    let dir = exe
+        .parent()
+        .ok_or_else(|| "desktop executable has no parent directory".to_owned())?;
+    let plain = dir.join("heed-core");
+    if plain.is_file() {
+        return Ok(plain);
+    }
+    Err("heed-core sidecar binary not found next to desktop executable".into())
+}
+
+#[cfg(unix)]
+fn spawn_unix_core_with_password_fd(
+    mut args: Vec<String>,
+    control_address: &str,
+    token: &str,
+    password: &credential_store::SecretString,
+    sender: mpsc::Sender<Result<Value, String>>,
+) -> Result<CoreChild, String> {
+    use std::io::{Read, Write};
+    use std::os::unix::io::AsRawFd;
+    use std::os::unix::process::CommandExt;
+    use std::process::{Command, Stdio};
+
+    const F_SETFD: std::ffi::c_int = 2;
+    unsafe extern "C" {
+        fn fcntl(fd: std::ffi::c_int, cmd: std::ffi::c_int, ...) -> std::ffi::c_int;
+    }
+
+    let core_path = resolve_unix_core_path()?;
+    let (reader, mut writer) = std::io::pipe().map_err(|error| error.to_string())?;
+    let read_fd = reader.as_raw_fd();
+    args.push("--password-fd".to_owned());
+    args.push(read_fd.to_string());
+
+    let mut command = Command::new(core_path);
+    command
+        .args(&args)
+        .env("HEED_CONTROL_ADDRESS", control_address)
+        .env("HEED_CONTROL_TOKEN", token)
+        .env_remove("HEED_IMAP_PASSWORD")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    // Clear FD_CLOEXEC only in the forked child before exec so the core process
+    // receives the anonymous password pipe without exporting it in environ.
+    unsafe {
+        command.pre_exec(move || {
+            if fcntl(read_fd, F_SETFD, 0) == -1 {
+                return Err(std::io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
+    let mut child = command.spawn().map_err(|error| error.to_string())?;
+    drop(reader);
+    if let Err(error) = writer
+        .write_all(password.expose().as_bytes())
+        .and_then(|()| writer.write_all(b"\n"))
+        .and_then(|()| writer.flush())
+    {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err(error.to_string());
+    }
+    drop(writer);
+    let mut stdout = child
+        .stdout
+        .take()
+        .ok_or_else(|| "core stdout is unavailable".to_owned())?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut reader = FrameReader::new();
+        let mut buf = [0u8; 8192];
+        loop {
+            match stdout.read(&mut buf) {
+                Ok(0) => {
+                    let _ = sender.blocking_send(Err("core process exited".into()));
+                    return;
+                }
+                Ok(n) => match reader.push(&buf[..n]) {
+                    Ok(frames) => {
+                        for frame in frames {
+                            if sender.blocking_send(Ok(frame)).is_err() {
+                                return;
+                            }
+                        }
+                    }
+                    Err(error) => {
+                        let _ = sender.blocking_send(Err(error));
+                        return;
+                    }
+                },
+                Err(_) => {
+                    let _ = sender.blocking_send(Err("core process failed".into()));
+                    return;
+                }
+            }
+        }
+    });
+    Ok(CoreChild::Native(child))
+}
+
 struct CoreIo {
-    child: Option<CommandChild>,
+    child: Option<CoreChild>,
     replies: mpsc::Receiver<Result<Value, String>>,
 }
 
 impl CoreIo {
     fn invalidate(&mut self) {
         if let Some(child) = self.child.take() {
-            let _ = child.kill();
+            child.kill();
         }
     }
 }
@@ -233,49 +380,105 @@ impl CoreBridge {
             .to_string();
         let token = uuid::Uuid::new_v4().simple().to_string();
         listener.set_nonblocking(true).map_err(|e| e.to_string())?;
-        let mut command = app
-            .shell()
-            .sidecar("heed-core")
-            .map_err(|error| error.to_string())?
-            .args(args)
-            .env("HEED_CONTROL_ADDRESS", control_address)
-            .env("HEED_CONTROL_TOKEN", token.clone())
-            .set_raw_out(true);
-        if let Some(password) = password.as_ref().filter(|_| online) {
-            command = command.env("HEED_IMAP_PASSWORD", password.expose());
-        }
-        let (mut events, child) = command.spawn().map_err(|error| error.to_string())?;
         let (sender, replies) = mpsc::channel(8);
-        tauri::async_runtime::spawn(async move {
-            let mut reader = FrameReader::new();
-            while let Some(event) = events.recv().await {
-                match event {
-                    CommandEvent::Stdout(chunk) => match reader.push(&chunk) {
-                        Ok(frames) => {
-                            for frame in frames {
-                                if sender.send(Ok(frame)).await.is_err() {
-                                    return;
+        #[cfg(unix)]
+        let child = if let Some(password) = password.as_ref().filter(|_| online) {
+            spawn_unix_core_with_password_fd(
+                args,
+                &control_address,
+                &token,
+                password,
+                sender.clone(),
+            )?
+        } else {
+            let (mut events, child) = app
+                .shell()
+                .sidecar("heed-core")
+                .map_err(|error| error.to_string())?
+                .args(args)
+                .env("HEED_CONTROL_ADDRESS", control_address)
+                .env("HEED_CONTROL_TOKEN", token.clone())
+                .set_raw_out(true)
+                .spawn()
+                .map_err(|error| error.to_string())?;
+            tauri::async_runtime::spawn(async move {
+                let mut reader = FrameReader::new();
+                while let Some(event) = events.recv().await {
+                    match event {
+                        CommandEvent::Stdout(chunk) => match reader.push(&chunk) {
+                            Ok(frames) => {
+                                for frame in frames {
+                                    if sender.send(Ok(frame)).await.is_err() {
+                                        return;
+                                    }
                                 }
                             }
-                        }
-                        Err(error) => {
-                            let _ = sender.send(Err(error)).await;
+                            Err(error) => {
+                                let _ = sender.send(Err(error)).await;
+                                return;
+                            }
+                        },
+                        CommandEvent::Terminated(_) => {
+                            let _ = sender.send(Err("core process exited".into())).await;
                             return;
                         }
-                    },
-                    CommandEvent::Terminated(_) => {
-                        let _ = sender.send(Err("core process exited".into())).await;
-                        return;
+                        CommandEvent::Error(_) => {
+                            let _ = sender.send(Err("core process failed".into())).await;
+                            return;
+                        }
+                        CommandEvent::Stderr(_) => {}
+                        _ => {}
                     }
-                    CommandEvent::Error(_) => {
-                        let _ = sender.send(Err("core process failed".into())).await;
-                        return;
-                    }
-                    CommandEvent::Stderr(_) => {}
-                    _ => {}
                 }
+            });
+            CoreChild::Sidecar(child)
+        };
+        #[cfg(not(unix))]
+        let child = {
+            let mut command = app
+                .shell()
+                .sidecar("heed-core")
+                .map_err(|error| error.to_string())?
+                .args(args)
+                .env("HEED_CONTROL_ADDRESS", control_address)
+                .env("HEED_CONTROL_TOKEN", token.clone())
+                .set_raw_out(true);
+            if let Some(password) = password.as_ref().filter(|_| online) {
+                command = command.env("HEED_IMAP_PASSWORD", password.expose());
             }
-        });
+            let (mut events, child) = command.spawn().map_err(|error| error.to_string())?;
+            tauri::async_runtime::spawn(async move {
+                let mut reader = FrameReader::new();
+                while let Some(event) = events.recv().await {
+                    match event {
+                        CommandEvent::Stdout(chunk) => match reader.push(&chunk) {
+                            Ok(frames) => {
+                                for frame in frames {
+                                    if sender.send(Ok(frame)).await.is_err() {
+                                        return;
+                                    }
+                                }
+                            }
+                            Err(error) => {
+                                let _ = sender.send(Err(error)).await;
+                                return;
+                            }
+                        },
+                        CommandEvent::Terminated(_) => {
+                            let _ = sender.send(Err("core process exited".into())).await;
+                            return;
+                        }
+                        CommandEvent::Error(_) => {
+                            let _ = sender.send(Err("core process failed".into())).await;
+                            return;
+                        }
+                        CommandEvent::Stderr(_) => {}
+                        _ => {}
+                    }
+                }
+            });
+            CoreChild::Sidecar(child)
+        };
         let control = std::sync::Arc::new(std::sync::Mutex::new(None));
         let accepted = std::sync::Arc::clone(&control);
         // Do not delay app startup while the sidecar opens its profile.
@@ -526,7 +729,7 @@ impl Drop for CoreBridge {
         if let Ok(mut io) = self.io.try_lock()
             && let Some(child) = io.child.take()
         {
-            let _ = child.kill();
+            child.kill();
         }
     }
 }

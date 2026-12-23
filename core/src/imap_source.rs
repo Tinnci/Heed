@@ -974,6 +974,105 @@ fn fetch_text_part_fallback<T: Read + Write>(
 }
 
 #[derive(Debug, Clone)]
+pub struct ThreadHeaderBackfillSummary {
+    pub requested: usize,
+    pub updated: usize,
+    pub skipped: usize,
+}
+
+const THREAD_HEADER_FETCH_QUERY: &str =
+    "(UID BODY.PEEK[HEADER.FIELDS (MESSAGE-ID IN-REPLY-TO REFERENCES)])";
+
+/// Fetches threading headers (`In-Reply-To`, `References`) in chunks of 100 over
+/// a single read-only EXAMINE session without downloading bodies or attachments.
+pub fn fetch_thread_headers_batch(
+    config: &ImapConfig,
+    password: &str,
+    items: &[(String, RemoteEntryRef)],
+    mut on_headers: impl FnMut(&str, Option<&str>, Option<&str>) -> Result<bool>,
+) -> Result<ThreadHeaderBackfillSummary> {
+    let control = default_control(300)?;
+    let timer = crate::runtime_metrics::Timer::track("imap_backfill_headers");
+    let result = control.result((|| -> Result<ThreadHeaderBackfillSummary> {
+        let mut summary = ThreadHeaderBackfillSummary {
+            requested: items.len(),
+            updated: 0,
+            skipped: 0,
+        };
+        if items.is_empty() {
+            return Ok(summary);
+        }
+        let mode = connection_mode(config)?;
+        let client = connect_for_commands(config, mode, &control)?;
+        let mut session = client
+            .login(&config.username, password)
+            .map_err(|(error, _)| crate::sync_error::login_failure(error))?;
+        crate::imap_identity::identify(&mut session)?;
+        let mailbox = session.examine(&config.mailbox)?;
+        let live_validity = mailbox.uid_validity.map(u64::from);
+        let parser = MessageParser::default();
+
+        let mut by_uid = std::collections::HashMap::<u32, &str>::new();
+        let mut uids = Vec::with_capacity(items.len());
+        for (entry_id, reference) in items {
+            if config.mailbox != reference.mailbox || live_validity != Some(reference.uidvalidity) {
+                summary.skipped += 1;
+                continue;
+            }
+            let Ok(uid) = u32::try_from(reference.uid) else {
+                summary.skipped += 1;
+                continue;
+            };
+            if by_uid.insert(uid, entry_id.as_str()).is_none() {
+                uids.push(uid);
+            }
+        }
+        uids.sort_unstable();
+        for chunk in uids.chunks(100) {
+            if control.check().is_err() {
+                break;
+            }
+            let set = crate::imap_sync_proto::format_uid_set(chunk)
+                .map_err(|msg| io::Error::new(io::ErrorKind::InvalidInput, msg))?;
+            let fetches = session.uid_fetch(set, THREAD_HEADER_FETCH_QUERY)?;
+            let mut seen = HashSet::with_capacity(chunk.len());
+            for fetched in fetches.iter() {
+                let Some(uid) = fetched.uid else {
+                    continue;
+                };
+                if chunk.binary_search(&uid).is_err() || !seen.insert(uid) {
+                    continue;
+                }
+                let Some(entry_id) = by_uid.get(&uid) else {
+                    continue;
+                };
+                let (irt, refs) = fetched
+                    .header()
+                    .filter(|h| !h.iter().all(u8::is_ascii_whitespace))
+                    .and_then(|h| parser.parse(h))
+                    .map(|msg| extract_thread_headers(&msg))
+                    .unwrap_or((None, None));
+                if irt.is_some() || refs.is_some() {
+                    if on_headers(entry_id, irt.as_deref(), refs.as_deref())? {
+                        summary.updated += 1;
+                    }
+                } else {
+                    summary.skipped += 1;
+                }
+            }
+            for uid in chunk {
+                if !seen.contains(uid) {
+                    summary.skipped += 1;
+                }
+            }
+        }
+        let _ = session.logout();
+        Ok(summary)
+    })());
+    finish_imap_timer(timer, &control, result)
+}
+
+#[derive(Debug, Clone)]
 pub struct BodyBackfillSummary {
     pub requested: usize,
     pub fetched: usize,

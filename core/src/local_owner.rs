@@ -88,6 +88,7 @@ mod unix {
         path: &Path,
         config_path: Option<&str>,
         configuration: Option<&str>,
+        password: Option<&str>,
     ) -> Result<()> {
         let socket = endpoint(path)?;
         let mut child = None;
@@ -109,11 +110,45 @@ mod unix {
                             .arg(canonical_profile(path)?)
                             .stdin(Stdio::null())
                             .stdout(Stdio::null())
-                            .stderr(Stdio::piped());
+                            .stderr(Stdio::piped())
+                            .env_remove("HEED_IMAP_PASSWORD");
                         if let Some(config) = config_path {
                             command.arg(config);
                         }
-                        child = Some(command.spawn()?);
+                        if let Some(secret) = password {
+                            use std::os::unix::io::FromRawFd;
+                            use std::os::unix::process::CommandExt;
+                            let mut fds = [0 as libc::c_int; 2];
+                            if unsafe { libc::pipe(fds.as_mut_ptr()) } != 0 {
+                                return Err(io::Error::last_os_error().into());
+                            }
+                            let read_fd = fds[0];
+                            let write_fd = fds[1];
+                            command.arg("--password-fd").arg(read_fd.to_string());
+                            unsafe {
+                                command.pre_exec(move || {
+                                    libc::close(write_fd);
+                                    let flags = libc::fcntl(read_fd, libc::F_GETFD);
+                                    if flags >= 0 {
+                                        libc::fcntl(
+                                            read_fd,
+                                            libc::F_SETFD,
+                                            flags & !libc::FD_CLOEXEC,
+                                        );
+                                    }
+                                    Ok(())
+                                });
+                            }
+                            let mut writer = unsafe { fs::File::from_raw_fd(write_fd) };
+                            let spawned = command.spawn()?;
+                            unsafe { libc::close(read_fd) };
+                            let _ = writer.write_all(secret.as_bytes());
+                            let _ = writer.write_all(b"\n");
+                            let _ = writer.flush();
+                            child = Some(spawned);
+                        } else {
+                            child = Some(command.spawn()?);
+                        }
                     }
                     if startup_failure.is_none()
                         && let Some(status) = child.as_mut().unwrap().try_wait()?

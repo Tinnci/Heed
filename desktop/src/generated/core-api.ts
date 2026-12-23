@@ -47,6 +47,7 @@ export type CoreMethods = {
 "list_priority": { params: { "cursor"?: (string | null); "limit"?: number }; result: { "items": Array<{ "id": string; "mailbox_id": string; "uid": number; "internal_date": number; "sender": string; "subject": string; "flags": Array<string>; "body_cached": boolean; "priority": ({ "feature_version": number; "model_version": number; "score": number; "reasons": Array<{ "code": string; "points": number }> } | null) }>; "next_cursor": (string | null); "mode": string; "source_revision": number; "fallback_reason": (string | null) } };
 "get_message": { params: { "id": string; "offset"?: number; "max_chars"?: number; "if_version"?: number }; result: (MessageDetail | null) };
 "fetch_body": { params: { "id": string }; result: { "entry_id": string; "cached": boolean; "changed": boolean; "source_id": string; "parser_version": number } };
+"backfill_bodies": { params: { "limit"?: number; "max_bytes"?: number; "max_message_bytes"?: number }; result: { "requested": number; "fetched": number; "text_only_fetched": number; "skipped": number; "skipped_oversized": number; "bytes": number; "remaining_missing": number; "stopped_reason": string } };
 "search": { params: { "query": string; "limit"?: number }; result: Array<LocalSummary> };
 "get_changes": { params: { "after_sequence"?: number; "limit"?: number }; result: Array<{ "sequence": number; "kind": string; "entity_id": string }> };
 "get_sync_status": { params: { "account_id": string; "mailbox": string }; result: (LocalSyncStatus | null) };
