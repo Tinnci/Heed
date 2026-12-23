@@ -2,7 +2,7 @@
 
 沿用 Rust core、SQLite FTS5 与 Python 标准库 CLI；Deno 不是要求。普通读取不需要模型，
 可选 feature 接入离线 embedding，模型安装是显式独立操作，不使用远端 Embedding 服务。
-core 自动迁移到 schema 17。CLI 通过与桌面端相同的 framed JSON-RPC
+core 自动迁移到 schema 18（新增可空 `in_reply_to`/`references_json` 列用于离线会话线程回退）。CLI 通过与桌面端相同的 framed JSON-RPC
 调用 core；旧 `list`、`search` 保持成功输出，旧 `read` 改为有界正文并补充 `body_page` 和信任标记。
 
 ## 运行
@@ -98,9 +98,19 @@ coverage 的分母是已同步且 active 的本地邮件：报告 metadata、cac
 按 account/mailbox 缩小 coverage；发件人、时间、未读过滤不改变 coverage 的分母。
 
 stdout 只输出成功数据。错误在 stderr 输出带 `code`、`message`、`retryable`、
-`suggested_action` 的 JSON；参数错误退出码 2，其他失败为 1。典型错误包括
+`suggested_action` 的 JSON；退出码按语义区分：`0` 成功、`2` `INVALID_ARGUMENT`/`INVALID_CONFIG`、`3` `NOT_FOUND`、`4` `READ_ONLY_MODE`/`ONLINE_REQUIRED`、`5` `PROFILE_IN_USE`/`CORE_BUSY`、`6` `REMOTE_TIMEOUT`/`LOCAL_TASK_TIMEOUT`/`imap_deadline_exceeded`、`1` 其他错误。典型错误包括
 `INVALID_ARGUMENT`、`PROFILE_NOT_FOUND`、`PROFILE_IN_USE`、`NOT_FOUND`、
 `BODY_NOT_CACHED`、`CURSOR_STALE`、`CONTENT_CHANGED` 和 `RESPONSE_TOO_LARGE`。CLI 错误统一为 JSON。
+
+## 只读模式、默认 Profile、凭据与补齐命令
+
+- **全局只读模式（`HEED_READ_ONLY=1`）：** 保留读取、检索以及只读 IMAP 拉取（`EXAMINE` + `BODY.PEEK`），阻止 `set_seen`/`prepare_submission` RPC 与 `flush-*` / `sweep-blobs --apply` 等写操作并返回 `READ_ONLY_MODE`（退出码 `4`）。
+- **默认 Profile：** 未显式传 `--db` / `--config` 时，按 `HEED_DB`、`HEED_CONFIG` 环境变量及 `~/.config/heed/cli.json` 读取默认路径；显式参数优先级最高。
+- **无环境变量凭据传递：** CLI 一次性远端命令通过 `--password-stdin` 传入 OS keyring 密码（不再向子进程环境注入 `HEED_IMAP_PASSWORD`）；Unix 长期运行的 `serve`/`serve-shared`/`owner` 支持 `--password-fd <fd>` 匿名管道。`HEED_IMAP_PASSWORD` 仅保留作为非 Unix/开发场景回退。
+- **有界补齐与维护：**
+  - `backfill-bodies [--limit N] [--max-bytes M] [--max-message-bytes K]`：默认 `limit=20`（1–200）、`max_bytes=20 MiB`、`max_message_bytes=512 KiB`，单会话只读从最新邮件开始补齐正文；超过 `max_message_bytes` 时通过 `BODYSTRUCTURE` 仅拉取文本部分写入 `mailbox_entries.body`（跳过大附件，不写入 `entry_sources`）。
+  - `backfill-headers [--limit N]`：单会话只读批量补齐 `IN-REPLY-TO` / `REFERENCES` 线程头（schema 18），供无附件缓存的离线 `conversation get` 使用。
+  - `sweep-blobs [--apply]`：默认仅 dry-run 报告孤立外部 Blob；带 `--apply` 时才删除 `<profile>/blobs/<hh>/<sha256>` 中未被 `mime_sources`/`attachment_blobs` 引用的文件，且受 `HEED_READ_ONLY=1` 阻止。
 
 ## 范围与验证
 
@@ -109,8 +119,7 @@ stdout 只输出成功数据。错误在 stderr 输出带 `code`、`message`、`
 远程资源。打开 profile 仍执行 core 既有的本地中断恢复逻辑并持有独占锁，因此不能和
 以默认独占模式运行的桌面进程同时使用同一个 profile。Unix 共享 owner 原型可显式启用：
 GUI 和 CLI 同时设置 `HEED_SHARED_CORE=1`，或 CLI 使用 `--shared-core`。
-共享模式支持多个读取客户端和 owner 的既有 Seen 调度；`sync`、独立 `backup`、`read --fetch` 开发命令
-尚未接入，CLI 明确拒绝。Windows 共享传输尚未实现。见 [持续改造进度](CORE_REFACTOR_PROGRESS.md)。
+共享模式支持多个读取客户端、`sync`、`backup`、`read --fetch`、`backfill-bodies` RPC 以及 owner 的既有 Seen 调度。Windows 共享传输尚未实现。见 [持续改造进度](CORE_REFACTOR_PROGRESS.md)。
 这也不是针对拥有完整 Shell 权限的 Agent 的安全沙箱。
 旧 Seen、SMTP 开发命令仍然存在，发送的独立授权边界没有在本轮实现。
 

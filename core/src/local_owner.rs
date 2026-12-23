@@ -124,6 +124,8 @@ mod unix {
                             }
                             let read_fd = fds[0];
                             let write_fd = fds[1];
+                            let read_file = unsafe { fs::File::from_raw_fd(read_fd) };
+                            let mut writer = unsafe { fs::File::from_raw_fd(write_fd) };
                             command.arg("--password-fd").arg(read_fd.to_string());
                             unsafe {
                                 command.pre_exec(move || {
@@ -139,9 +141,8 @@ mod unix {
                                     Ok(())
                                 });
                             }
-                            let mut writer = unsafe { fs::File::from_raw_fd(write_fd) };
                             let spawned = command.spawn()?;
-                            unsafe { libc::close(read_fd) };
+                            drop(read_file);
                             let _ = writer.write_all(secret.as_bytes());
                             let _ = writer.write_all(b"\n");
                             let _ = writer.flush();

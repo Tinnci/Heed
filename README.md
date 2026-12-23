@@ -12,7 +12,7 @@ Heed is an experimental local-first email client. A headless Rust core owns a pr
 - A desktop reading workspace with themes, setup/password recovery, attachment-text reads, independent indexing cancellation, event export and database backup.
 - Experimental explainable priority scores; the complete chronological view remains available.
 
-Rust is pinned by [rust-toolchain.toml](rust-toolchain.toml). Current storage schema is 16 and parser version is 3. Conversation summaries/Q&A, OCR, generic model providers, sending UI and storage GC/quotas are planned.
+Rust is pinned by [rust-toolchain.toml](rust-toolchain.toml). Current storage schema is 18 and parser version is 3. Conversation summaries/Q&A, OCR, generic model providers, sending UI and storage GC/quotas are planned.
 
 ## Build and checks
 
@@ -51,7 +51,7 @@ python3 scripts/heed-cli.py --db /path/to/mail.db document search --query handov
 
 The default CLI starts a short-lived exclusive core. A desktop or other core holding the same profile prevents that mode from opening it. Unix `--shared-core` attaches to the optional per-profile owner; desktop opt-in uses `HEED_SHARED_CORE=1`.
 
-Online commands use an explicit IMAP configuration and `HEED_IMAP_PASSWORD`; desktop credentials use the system credential store. `read` without `--fetch` is cached-only. Offline Seen commands queue local intent; local acceptance and remote confirmation are separate states. [CLI reference](docs/AGENT_CLI.md) describes schemas, pagination and errors.
+Online commands use an explicit IMAP configuration (or `HEED_DB` / `HEED_CONFIG` / `~/.config/heed/cli.json` defaults) and pass keyring passwords over `--password-stdin` (one-shot commands) or `--password-fd` (Unix `serve`/`serve-shared`/`owner`); `HEED_IMAP_PASSWORD` remains a dev fallback. Set `HEED_READ_ONLY=1` to allow reads and `EXAMINE`/`BODY.PEEK` fetches while blocking flag/send/cleanup mutations. `backfill-bodies` (with `BODYSTRUCTURE` text-part fallback), `backfill-headers`, and `sweep-blobs [--apply]` handle bounded backfill and orphan-blob maintenance. `read` without `--fetch` is cached-only. Offline Seen commands queue local intent; local acceptance and remote confirmation are separate states. [CLI reference](docs/AGENT_CLI.md) describes schemas, pagination and errors.
 
 ## Desktop and operations
 

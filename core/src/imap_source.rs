@@ -1046,18 +1046,27 @@ pub fn fetch_thread_headers_batch(
                 let Some(entry_id) = by_uid.get(&uid) else {
                     continue;
                 };
-                let (irt, refs) = fetched
-                    .header()
-                    .filter(|h| !h.iter().all(u8::is_ascii_whitespace))
-                    .and_then(|h| parser.parse(h))
-                    .map(|msg| extract_thread_headers(&msg))
-                    .unwrap_or((None, None));
-                if irt.is_some() || refs.is_some() {
-                    if on_headers(entry_id, irt.as_deref(), refs.as_deref())? {
-                        summary.updated += 1;
-                    }
-                } else {
+                let Some(raw_header) = fetched.header() else {
                     summary.skipped += 1;
+                    continue;
+                };
+                let (irt, refs) = if raw_header.iter().all(u8::is_ascii_whitespace) {
+                    (None, None)
+                } else {
+                    parser
+                        .parse(raw_header)
+                        .map(|msg| extract_thread_headers(&msg))
+                        .unwrap_or((None, None))
+                };
+                // Mark standalone root emails with "[]" so backfill_header_candidates
+                // does not re-select them forever on subsequent runs.
+                let refs_val = if irt.is_none() && refs.is_none() {
+                    Some("[]")
+                } else {
+                    refs.as_deref()
+                };
+                if on_headers(entry_id, irt.as_deref(), refs_val)? {
+                    summary.updated += 1;
                 }
             }
             for uid in chunk {

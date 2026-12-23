@@ -573,4 +573,13 @@ fn backfill_candidates_select_missing_body_and_thread_headers_newest_first() {
         .backfill_header_candidates("a", "INBOX", Some(10))
         .unwrap();
     assert_eq!(hdr_missing_after, 1);
+
+    // Standalone root email marked with "[]" sentinel is never re-selected.
+    let root_id = &hdr_items[1].0;
+    assert!(db.update_thread_headers(root_id, None, Some("[]")).unwrap());
+    let (hdr_final, hdr_missing_final) = db
+        .backfill_header_candidates("a", "INBOX", Some(10))
+        .unwrap();
+    assert_eq!(hdr_missing_final, 0);
+    assert!(hdr_final.is_empty());
 }

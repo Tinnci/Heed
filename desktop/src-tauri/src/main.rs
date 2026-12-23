@@ -152,6 +152,35 @@ impl CoreChild {
 }
 
 #[cfg(unix)]
+fn unix_target_triple() -> Option<&'static str> {
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    {
+        Some("x86_64-unknown-linux-gnu")
+    }
+    #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+    {
+        Some("aarch64-unknown-linux-gnu")
+    }
+    #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+    {
+        Some("x86_64-apple-darwin")
+    }
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    {
+        Some("aarch64-apple-darwin")
+    }
+    #[cfg(not(any(
+        all(target_os = "linux", target_arch = "x86_64"),
+        all(target_os = "linux", target_arch = "aarch64"),
+        all(target_os = "macos", target_arch = "x86_64"),
+        all(target_os = "macos", target_arch = "aarch64"),
+    )))]
+    {
+        None
+    }
+}
+
+#[cfg(unix)]
 fn resolve_unix_core_path() -> Result<PathBuf, String> {
     if let Some(path) = std::env::var_os("HEED_CORE_BIN") {
         let candidate = PathBuf::from(path);
@@ -166,6 +195,12 @@ fn resolve_unix_core_path() -> Result<PathBuf, String> {
     let plain = dir.join("heed-core");
     if plain.is_file() {
         return Ok(plain);
+    }
+    if let Some(triple) = unix_target_triple() {
+        let suffixed = dir.join(format!("heed-core-{triple}"));
+        if suffixed.is_file() {
+            return Ok(suffixed);
+        }
     }
     Err("heed-core sidecar binary not found next to desktop executable".into())
 }
@@ -184,6 +219,7 @@ fn spawn_unix_core_with_password_fd(
     use std::process::{Command, Stdio};
 
     const F_SETFD: std::ffi::c_int = 2;
+    const STDERR_TAIL_LIMIT: usize = 1024;
     unsafe extern "C" {
         fn fcntl(fd: std::ffi::c_int, cmd: std::ffi::c_int, ...) -> std::ffi::c_int;
     }
@@ -202,7 +238,7 @@ fn spawn_unix_core_with_password_fd(
         .env_remove("HEED_IMAP_PASSWORD")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null());
+        .stderr(Stdio::piped());
     // Clear FD_CLOEXEC only in the forked child before exec so the core process
     // receives the anonymous password pipe without exporting it in environ.
     unsafe {
@@ -225,6 +261,27 @@ fn spawn_unix_core_with_password_fd(
         return Err(error.to_string());
     }
     drop(writer);
+    let stderr_tail = std::sync::Arc::new(std::sync::Mutex::new(Vec::<u8>::new()));
+    if let Some(mut stderr) = child.stderr.take() {
+        let tail = std::sync::Arc::clone(&stderr_tail);
+        tauri::async_runtime::spawn_blocking(move || {
+            let mut buf = [0u8; 512];
+            loop {
+                match stderr.read(&mut buf) {
+                    Ok(0) | Err(_) => return,
+                    Ok(n) => {
+                        if let Ok(mut guard) = tail.lock() {
+                            guard.extend_from_slice(&buf[..n]);
+                            if guard.len() > STDERR_TAIL_LIMIT {
+                                let drop_n = guard.len() - STDERR_TAIL_LIMIT;
+                                guard.drain(..drop_n);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
     let mut stdout = child
         .stdout
         .take()
@@ -232,10 +289,21 @@ fn spawn_unix_core_with_password_fd(
     tauri::async_runtime::spawn_blocking(move || {
         let mut reader = FrameReader::new();
         let mut buf = [0u8; 8192];
+        let exit_message = |base: &str| {
+            let context = stderr_tail
+                .lock()
+                .ok()
+                .map(|bytes| String::from_utf8_lossy(&bytes).trim().to_owned())
+                .filter(|s| !s.is_empty());
+            match context {
+                Some(detail) => format!("{base}: {detail}"),
+                None => base.to_owned(),
+            }
+        };
         loop {
             match stdout.read(&mut buf) {
                 Ok(0) => {
-                    let _ = sender.blocking_send(Err("core process exited".into()));
+                    let _ = sender.blocking_send(Err(exit_message("core process exited")));
                     return;
                 }
                 Ok(n) => match reader.push(&buf[..n]) {
@@ -252,7 +320,7 @@ fn spawn_unix_core_with_password_fd(
                     }
                 },
                 Err(_) => {
-                    let _ = sender.blocking_send(Err("core process failed".into()));
+                    let _ = sender.blocking_send(Err(exit_message("core process failed")));
                     return;
                 }
             }
