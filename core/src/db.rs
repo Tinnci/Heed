@@ -93,6 +93,8 @@ struct ExistingEntry {
     sender: String,
     subject: String,
     rfc_message_id: Option<String>,
+    in_reply_to: Option<String>,
+    references_json: Option<String>,
     flags: String,
     body: Option<String>,
     active: bool,
@@ -189,7 +191,7 @@ impl Database {
     fn from_connection(connection: Connection) -> Result<Self> {
         connection.busy_timeout(Duration::from_secs(5))?;
         let version: i64 = connection.pragma_query_value(None, "user_version", |row| row.get(0))?;
-        if version > 17 {
+        if version > 18 {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
                 "database schema is newer than this core",
@@ -502,6 +504,29 @@ impl Database {
         if version < 17 {
             move_approval_store::migrate(&connection)?;
         }
+        if version < 18 {
+            connection.execute_batch("BEGIN IMMEDIATE;")?;
+            let has_in_reply_to: bool = connection.query_row(
+                "SELECT EXISTS(SELECT 1 FROM pragma_table_info('mailbox_entries') WHERE name='in_reply_to')",
+                [],
+                |r| r.get(0),
+            )?;
+            if !has_in_reply_to {
+                connection
+                    .execute_batch("ALTER TABLE mailbox_entries ADD COLUMN in_reply_to TEXT;")?;
+            }
+            let has_references_json: bool = connection.query_row(
+                "SELECT EXISTS(SELECT 1 FROM pragma_table_info('mailbox_entries') WHERE name='references_json')",
+                [],
+                |r| r.get(0),
+            )?;
+            if !has_references_json {
+                connection.execute_batch(
+                    "ALTER TABLE mailbox_entries ADD COLUMN references_json TEXT;",
+                )?;
+            }
+            connection.execute_batch("PRAGMA user_version=18; COMMIT;")?;
+        }
         storage_lifecycle_store::migrate(&connection)?;
         Ok(Self {
             connection,
@@ -756,6 +781,73 @@ impl Database {
         Ok(true)
     }
 
+    /// Updates only the searchable text body on `mailbox_entries`, leaving `entry_sources`
+    /// and `mime_sources` untouched so full raw MIME can still be fetched on demand.
+    pub fn update_text_body(&mut self, entry_id: &str, body_text: &str) -> Result<bool> {
+        let tx = self.connection.transaction()?;
+        let old_body: Option<Option<String>> = tx
+            .query_row(
+                "SELECT body FROM mailbox_entries WHERE id = ?1 AND active = 1",
+                [entry_id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let Some(old_body) = old_body else {
+            return Ok(false);
+        };
+        if old_body.as_deref() == Some(body_text) {
+            return Ok(false);
+        }
+        tx.execute(
+            "UPDATE mailbox_entries SET body = ?2 WHERE id = ?1",
+            params![entry_id, body_text],
+        )?;
+        tx.execute(
+            "INSERT INTO change_log(kind, entity_id) VALUES ('entry_updated', ?1)",
+            [entry_id],
+        )?;
+        tx.commit()?;
+        Ok(true)
+    }
+
+    /// Persists missing `in_reply_to` / `references_json` threading headers on `mailbox_entries`.
+    pub fn update_thread_headers(
+        &mut self,
+        entry_id: &str,
+        in_reply_to: Option<&str>,
+        references_json: Option<&str>,
+    ) -> Result<bool> {
+        if in_reply_to.is_none() && references_json.is_none() {
+            return Ok(false);
+        }
+        let tx = self.connection.transaction()?;
+        let old: Option<(Option<String>, Option<String>)> = tx
+            .query_row(
+                "SELECT in_reply_to, references_json FROM mailbox_entries WHERE id = ?1 AND active = 1",
+                [entry_id],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        let Some((old_irt, old_refs)) = old else {
+            return Ok(false);
+        };
+        let next_irt = old_irt.as_deref().or(in_reply_to);
+        let next_refs = old_refs.as_deref().or(references_json);
+        if next_irt == old_irt.as_deref() && next_refs == old_refs.as_deref() {
+            return Ok(false);
+        }
+        tx.execute(
+            "UPDATE mailbox_entries SET in_reply_to = ?2, references_json = ?3 WHERE id = ?1",
+            params![entry_id, next_irt, next_refs],
+        )?;
+        tx.execute(
+            "INSERT INTO change_log(kind, entity_id) VALUES ('entry_updated', ?1)",
+            [entry_id],
+        )?;
+        tx.commit()?;
+        Ok(true)
+    }
+
     pub fn sync_snapshot(&mut self, snapshot: &FixtureSnapshot) -> Result<SyncReport> {
         let mut seen = HashSet::new();
         for entry in &snapshot.entries {
@@ -934,7 +1026,7 @@ impl Database {
             let flags_json = serde_json::to_string(&flags)?;
             let existing: Option<ExistingEntry> = tx
                 .query_row(
-                    "SELECT id, internal_date, sender, subject, rfc_message_id, flags, body, active
+                    "SELECT id, internal_date, sender, subject, rfc_message_id, in_reply_to, references_json, flags, body, active
                  FROM mailbox_entries WHERE mailbox_id = ?1 AND uidvalidity = ?2 AND uid = ?3",
                     params![scan.mailbox_id, scan.uidvalidity, uid],
                     |row| {
@@ -944,29 +1036,49 @@ impl Database {
                             sender: row.get(2)?,
                             subject: row.get(3)?,
                             rfc_message_id: row.get(4)?,
-                            flags: row.get(5)?,
-                            body: row.get(6)?,
-                            active: row.get::<_, i64>(7)? != 0,
+                            in_reply_to: row.get(5)?,
+                            references_json: row.get(6)?,
+                            flags: row.get(7)?,
+                            body: row.get(8)?,
+                            active: row.get::<_, i64>(9)? != 0,
                         })
                     },
                 )
                 .optional()?;
             if let Some(old) = existing {
                 let body = entry.body.as_ref().or(old.body.as_ref());
+                let in_reply_to = entry.in_reply_to.as_ref().or(old.in_reply_to.as_ref());
+                let references_json = entry
+                    .references_json
+                    .as_ref()
+                    .or(old.references_json.as_ref());
                 let changed = !old.active
                     || old.internal_date != entry.internal_date
                     || old.sender != entry.sender
                     || old.subject != entry.subject
                     || old.rfc_message_id != entry.rfc_message_id
+                    || in_reply_to != old.in_reply_to.as_ref()
+                    || references_json != old.references_json.as_ref()
                     || old.flags != flags_json
                     || body != old.body.as_ref();
                 if changed {
                     tx.execute(
                         "UPDATE mailbox_entries SET internal_date = ?2, sender = ?3, subject = ?4,
-                         rfc_message_id = ?5, flags = ?6, body = ?7, active = 1, seen_generation = ?8
+                         rfc_message_id = ?5, in_reply_to = ?6, references_json = ?7,
+                         flags = ?8, body = ?9, active = 1, seen_generation = ?10
                          WHERE id = ?1",
-                        params![old.id, entry.internal_date, entry.sender, entry.subject,
-                                entry.rfc_message_id, flags_json, body, scan.generation],
+                        params![
+                            old.id,
+                            entry.internal_date,
+                            entry.sender,
+                            entry.subject,
+                            entry.rfc_message_id,
+                            in_reply_to,
+                            references_json,
+                            flags_json,
+                            body,
+                            scan.generation
+                        ],
                     )?;
                     report.updated += 1;
                     tx.execute(
@@ -983,8 +1095,8 @@ impl Database {
                 let id = Uuid::new_v4().to_string();
                 tx.execute(
                     "INSERT INTO mailbox_entries(id, mailbox_id, uidvalidity, uid, internal_date,
-                     sender, subject, rfc_message_id, flags, body, seen_generation)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+                     sender, subject, rfc_message_id, in_reply_to, references_json, flags, body, seen_generation)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
                     params![
                         id,
                         scan.mailbox_id,
@@ -994,6 +1106,8 @@ impl Database {
                         entry.sender,
                         entry.subject,
                         entry.rfc_message_id,
+                        entry.in_reply_to,
+                        entry.references_json,
                         flags_json,
                         entry.body,
                         scan.generation

@@ -231,6 +231,8 @@ fn snapshot(uidvalidity: u64, complete: bool, uids: &[u64]) -> FixtureSnapshot {
                 sender: "sender@example.test".into(),
                 subject: format!("Hello {uid}"),
                 rfc_message_id: Some("<reused@example.test>".into()),
+                in_reply_to: None,
+                references_json: None,
                 flags: vec![],
                 body: Some(format!("Body {uid}")),
             })
@@ -532,7 +534,7 @@ fn migrates_existing_v1_database_to_body_cache_schema() {
         .connection
         .pragma_query_value(None, "user_version", |row| row.get(0))
         .unwrap();
-    assert_eq!(version, 17);
+    assert_eq!(version, 18);
     assert_eq!(db.list_messages(None, 10).unwrap().items.len(), 1);
 }
 
@@ -680,7 +682,7 @@ fn migrates_existing_v2_database_to_scan_schema() {
         .connection
         .pragma_query_value(None, "user_version", |row| row.get(0))
         .unwrap();
-    assert_eq!(version, 17);
+    assert_eq!(version, 18);
     assert_eq!(db.list_messages(None, 10).unwrap().items.len(), 1);
 }
 
@@ -789,7 +791,7 @@ fn migrates_existing_v3_submission_table() {
             |row| row.get(0),
         )
         .unwrap();
-    assert_eq!((version, count), (17, 1));
+    assert_eq!((version, count), (18, 1));
 }
 
 #[test]
@@ -905,7 +907,7 @@ fn migrates_existing_v4_database_to_priority_schema() {
         .connection
         .pragma_query_value(None, "user_version", |row| row.get(0))
         .unwrap();
-    assert_eq!(version, 17);
+    assert_eq!(version, 18);
     assert_eq!(
         db.list_priority(None, 10, 1_700_000_000)
             .unwrap()

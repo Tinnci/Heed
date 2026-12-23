@@ -1,3 +1,4 @@
+import { formatCoreError } from "./core-errors.ts";
 import type {
   DesktopClient,
   ContentManifest,
@@ -46,7 +47,7 @@ export function createContentController(
       if (!disposed && request === generation) commit({ ...next, loading: false });
     } catch (error) {
       if (!disposed && request === generation)
-        commit({ loading: false, error: error instanceof Error ? error.message : String(error) });
+        commit({ loading: false, error: formatCoreError(error) });
     }
   }
   async function read(id: string, offset = 0, version = state.manifest?.source_version) {

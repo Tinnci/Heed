@@ -23,6 +23,10 @@ pub struct FixtureEntry {
     #[serde(default)]
     pub rfc_message_id: Option<String>,
     #[serde(default)]
+    pub in_reply_to: Option<String>,
+    #[serde(default)]
+    pub references_json: Option<String>,
+    #[serde(default)]
     pub flags: Vec<String>,
     #[serde(default)]
     pub body: Option<String>,

@@ -237,9 +237,77 @@ class HeedMcpTests(unittest.TestCase):
             "heed_attachment_get",
             "heed_render_message",
             "heed_storage_stats",
+            "heed_runtime_status",
+            "heed_backfill_bodies",
             "heed_sync_once",
         ):
             self.assertIn(tool_name, registered)
+
+        # mail_search forwards optional filters and rejects inverted time ranges
+        bad_range = registered["heed_mail_search"]("report", since=200, before=100)  # type: ignore[operator]
+        self.assertFalse(bad_range["ok"])
+        self.assertEqual(bad_range["error"]["code"], "INVALID_ARGUMENT")
+
+        with patch.object(heed_mcp, "_call_heed", return_value={"items": []}) as mocked:
+            registered["heed_mail_search"](  # type: ignore[operator]
+                "report",
+                limit=5,
+                sender="alice@example.test",
+                since=100,
+                before=200,
+                unread=True,
+                cursor="c1",
+                fields="id,subject",
+                compact=True,
+            )
+            self.assertEqual(
+                mocked.call_args.args[0],
+                [
+                    "--compact",
+                    "mail",
+                    "search",
+                    "--query=report",
+                    "--limit=5",
+                    "--sender=alice@example.test",
+                    "--since=100",
+                    "--before=200",
+                    "--unread",
+                    "--cursor=c1",
+                    "--fields=id,subject",
+                ],
+            )
+
+        # runtime_status and backfill_bodies enforce read-only and explicit bounds
+        with patch.object(heed_mcp, "_call_heed", return_value={"read_only": True}) as mocked:
+            registered["heed_runtime_status"]()  # type: ignore[operator]
+            self.assertEqual(mocked.call_args.args[0], ["rpc", "get_runtime_status"])
+            self.assertEqual(mocked.call_args.kwargs["extra_env"], {"HEED_READ_ONLY": "1"})
+
+        bad_limit = registered["heed_backfill_bodies"]("/tmp/imap.json", limit=500)  # type: ignore[operator]
+        self.assertFalse(bad_limit["ok"])
+        self.assertEqual(bad_limit["error"]["code"], "INVALID_ARGUMENT")
+
+        bad_msg_cap = registered["heed_backfill_bodies"](  # type: ignore[operator]
+            "/tmp/imap.json", max_message_bytes=0
+        )
+        self.assertFalse(bad_msg_cap["ok"])
+        self.assertEqual(bad_msg_cap["error"]["code"], "INVALID_ARGUMENT")
+
+        with patch.object(heed_mcp, "_call_heed", return_value={"fetched": 0}) as mocked:
+            registered["heed_backfill_bodies"](  # type: ignore[operator]
+                "/tmp/imap.json", limit=10, max_bytes=1024, max_message_bytes=256, timeout=30
+            )
+            self.assertEqual(
+                mocked.call_args.args[0],
+                [
+                    "backfill-bodies",
+                    "--limit=10",
+                    "--max-bytes=1024",
+                    "--max-message-bytes=256",
+                ],
+            )
+            self.assertEqual(mocked.call_args.kwargs["extra_env"], {"HEED_READ_ONLY": "1"})
+            self.assertEqual(mocked.call_args.kwargs["timeout"], 30)
 
         # sync_once rejects out-of-range timeout instead of silently clamping
         err = registered["heed_sync_once"]("/tmp/imap.json", timeout=999)  # type: ignore[operator]

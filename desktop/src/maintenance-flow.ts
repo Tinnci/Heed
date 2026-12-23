@@ -1,3 +1,4 @@
+import { formatCoreError } from "./core-errors.ts";
 import type { PageLifecycle } from "./page-lifecycle";
 import {
   createEventRetention,
@@ -100,7 +101,7 @@ export function createMaintenanceFlow(
         await port.exportFailed();
         if (!valid()) return;
       }
-      const text = error instanceof Error ? error.message : String(error);
+      const text = formatCoreError(error);
       if (kind === "backup")
         backupMessage = `未收到备份完成确认：${text}。请检查 backups 目录；重试不会覆盖已有备份。`;
       else exportMessage = `导出未完成：${text}。可以重试。`;

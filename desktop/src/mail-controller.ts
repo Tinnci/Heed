@@ -13,6 +13,7 @@ import { describeOperation } from "./operation-state.ts";
 import { describeSync, type SyncStatus } from "./sync-status.ts";
 import { checkedCapabilities } from "./maintenance-capabilities.ts";
 import { formatCoreError } from "./core-errors.ts";
+import type { CoreMethods } from "./generated/core-api.ts";
 import type { PageLifecycle } from "./page-lifecycle.ts";
 
 export type MailProfile = Readonly<{
@@ -449,11 +450,9 @@ export function createMailController(
         setup_blocked: info.setup_blocked,
         credential_error: info.credential_error ?? null,
       });
-      const hello = await call<unknown>("hello");
+      const hello = await call<CoreMethods["hello"]["result"]>("hello");
       const capabilities = Object.freeze(checkedCapabilities(hello));
-      const readOnly = Boolean(
-        hello && typeof hello === "object" && "read_only" in hello && hello.read_only === true,
-      );
+      const readOnly = hello.read_only === true;
       const coreVersion =
         hello && typeof hello === "object"
           ? "build" in hello &&

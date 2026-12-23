@@ -1,3 +1,4 @@
+import { formatCoreError } from "./core-errors.ts";
 import type { PageLifecycle } from "./page-lifecycle";
 export type PasswordState = Readonly<{ busy: boolean; message: string }>;
 
@@ -50,8 +51,7 @@ export function createPasswordFlow(
         try {
           await port.save();
         } catch (error) {
-          if (valid())
-            message = `无法保存密码：${error instanceof Error ? error.message : String(error)}`;
+          if (valid()) message = `无法保存密码：${formatCoreError(error)}`;
           return;
         } finally {
           // Closing/disposal already clears the old input. Never clear a newer

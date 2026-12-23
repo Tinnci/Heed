@@ -24,7 +24,7 @@ impl ConversationStore for Database {
         };
         let (profile_id,mail_revision,content_revision)=self.connection.query_row("SELECT s.profile_id,s.revision,c.revision FROM search_state s CROSS JOIN content_index_state c WHERE s.id=1 AND c.id=1",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
         // Read metadata first and reject oversized scopes before touching MIME BLOBs.
-        let mut stmt=self.connection.prepare("SELECT substr(e.id,1,1025),substr(m.server_name,1,1025),e.internal_date,substr(e.sender,1,16385),substr(e.subject,1,16385),substr(e.rfc_message_id,1,16385),s.source_id,s.revision FROM mailbox_entries e JOIN mailboxes m ON m.id=e.mailbox_id LEFT JOIN entry_sources s ON s.entry_id=e.id WHERE e.active=1 AND m.account_id=?1 AND (?2 IS NULL OR m.server_name=?2) ORDER BY e.id LIMIT ?3")?;
+        let mut stmt=self.connection.prepare("SELECT substr(e.id,1,1025),substr(m.server_name,1,1025),e.internal_date,substr(e.sender,1,16385),substr(e.subject,1,16385),substr(e.rfc_message_id,1,16385),substr(e.in_reply_to,1,16385),substr(e.references_json,1,16385),s.source_id,s.revision FROM mailbox_entries e JOIN mailboxes m ON m.id=e.mailbox_id LEFT JOIN entry_sources s ON s.entry_id=e.id WHERE e.active=1 AND m.account_id=?1 AND (?2 IS NULL OR m.server_name=?2) ORDER BY e.id LIMIT ?3")?;
         let rows = stmt.query_map(params![account, mailbox, (MAX_ENTRIES + 1) as i64], |r| {
             Ok(ConversationEntry {
                 entry_id: r.get(0)?,
@@ -33,8 +33,10 @@ impl ConversationStore for Database {
                 sender: r.get(3)?,
                 subject: r.get(4)?,
                 rfc_message_id: r.get(5)?,
-                source_id: r.get(6)?,
-                source_version: r.get(7)?,
+                in_reply_to: r.get(6)?,
+                references_json: r.get(7)?,
+                source_id: r.get(8)?,
+                source_version: r.get(9)?,
                 headers: None,
             })
         })?;
@@ -50,6 +52,12 @@ impl ConversationStore for Database {
                 || e.rfc_message_id
                     .as_ref()
                     .is_some_and(|s| s.chars().count() > 16384)
+                || e.in_reply_to
+                    .as_ref()
+                    .is_some_and(|s| s.chars().count() > 16384)
+                || e.references_json
+                    .as_ref()
+                    .is_some_and(|s| s.chars().count() > 16384)
             {
                 return Err(CoreError::SearchBudgetExceeded.into());
             }
@@ -58,7 +66,9 @@ impl ConversationStore for Database {
                     + e.mailbox.len()
                     + e.sender.len()
                     + e.subject.len()
-                    + e.rfc_message_id.as_ref().map_or(0, String::len),
+                    + e.rfc_message_id.as_ref().map_or(0, String::len)
+                    + e.in_reply_to.as_ref().map_or(0, String::len)
+                    + e.references_json.as_ref().map_or(0, String::len),
             );
             entries.push(e);
             if entries.len() > MAX_ENTRIES || bytes > SNAPSHOT_BYTES {

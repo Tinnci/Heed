@@ -1,3 +1,4 @@
+import { formatCoreError } from "./core-errors.ts";
 import type {
   AnalysisJob,
   AnalysisReceipt,
@@ -17,7 +18,7 @@ export type AnalysisState = Readonly<{
   statusBusy: boolean;
   error: string;
 }>;
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => formatCoreError(error);
 
 export function createAnalysisController(
   client: DesktopClient,

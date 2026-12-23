@@ -87,6 +87,8 @@ impl MailboxSession for Session<'_> {
                 sender: "s@example.test".into(),
                 subject: "after".into(),
                 rfc_message_id: None,
+                in_reply_to: None,
+                references_json: None,
                 flags: vec![],
                 body: None,
             })
@@ -234,6 +236,8 @@ fn large_missing_state_mailbox_syncs_newest_window_first_and_resumes_backfill() 
                     sender: "s@example.test".into(),
                     subject: format!("msg-{uid}"),
                     rfc_message_id: None,
+                    in_reply_to: None,
+                    references_json: None,
                     flags: vec![],
                     body: None,
                 })
@@ -360,6 +364,8 @@ fn cached_uids_fetch_flags_only_and_preserve_metadata() {
                     sender: "new@example.test".into(),
                     subject: "brand-new".into(),
                     rfc_message_id: None,
+                    in_reply_to: None,
+                    references_json: None,
                     flags: vec![],
                     body: None,
                 })
@@ -463,4 +469,46 @@ fn reappearing_deactivated_uid_is_restored_via_flags_page_without_metadata_loss(
     assert!(uid_150.flags.iter().any(|f| f == "\\Flagged"));
     assert_eq!(uid_150.subject, "before");
     assert_eq!(uid_150.sender, "s@example.test");
+}
+
+#[test]
+fn schema18_conversation_threads_from_synced_headers_without_mime_sources() {
+    use heed_core::conversation::list as list_conversations;
+
+    let profile = Profile::new();
+    let mut db = profile.db.lock().unwrap();
+    let snapshot: FixtureSnapshot = serde_json::from_value(json!({
+        "account_id": "a",
+        "mailbox": "INBOX",
+        "uidvalidity": 1,
+        "uidnext": 3,
+        "complete": true,
+        "entries": [
+            {
+                "uid": 1,
+                "internal_date": 100,
+                "sender": "alice@example.test",
+                "subject": "Weekly sync",
+                "rfc_message_id": "<root@example.test>",
+                "body": "first message"
+            },
+            {
+                "uid": 2,
+                "internal_date": 200,
+                "sender": "bob@example.test",
+                "subject": "Re: Weekly sync",
+                "rfc_message_id": "<reply@example.test>",
+                "in_reply_to": "<root@example.test>",
+                "references_json": "[\"<root@example.test>\"]",
+                "body": "second message"
+            }
+        ]
+    }))
+    .unwrap();
+    db.sync_snapshot(&snapshot).unwrap();
+    let out = list_conversations(&*db, &json!({"account_id": "a", "limit": 10})).unwrap();
+    let items = out["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0]["member_count"], 2);
+    assert_eq!(items[0]["coverage"]["cached_headers"], 1);
 }

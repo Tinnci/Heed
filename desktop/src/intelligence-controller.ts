@@ -5,6 +5,7 @@ import type {
   DesktopClient,
   SemanticStatus,
 } from "./generated/core-api";
+import { formatCoreError } from "./core-errors.ts";
 import { createContentController } from "./content-controller.ts";
 
 export type IntelligenceState = Readonly<{
@@ -27,7 +28,7 @@ export type IntelligenceState = Readonly<{
 
 // Each instance belongs to one profile/page. Status and search have independent
 // generations so a refresh cannot replace a newer pause or search result.
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => formatCoreError(error);
 
 export function createIntelligenceController(client: DesktopClient, publish: () => void) {
   let state: IntelligenceState = {

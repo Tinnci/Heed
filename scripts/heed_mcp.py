@@ -172,12 +172,41 @@ def build_server(default_db: str | None = None, *, shared_core: bool = False) ->
     mcp = FastMCP("heed")
 
     @mcp.tool()
-    def heed_mail_search(query: str, limit: int = 20, db: str | None = None) -> dict[str, Any]:
+    def heed_mail_search(
+        query: str,
+        limit: int = 20,
+        sender: str | None = None,
+        since: int | None = None,
+        before: int | None = None,
+        unread: bool | None = None,
+        cursor: str | None = None,
+        fields: str | None = None,
+        compact: bool = False,
+        db: str | None = None,
+    ) -> dict[str, Any]:
         """Search cached messages locally via Heed (no network)."""
         if err := _validate_int_range("limit", limit, 1, 100):
             return err
+        if since is not None and before is not None and since >= before:
+            return _invalid_arg("since must be earlier than before")
+        args: list[str] = []
+        if compact:
+            args.append("--compact")
+        args.extend(["mail", "search", f"--query={query}", f"--limit={limit}"])
+        if sender is not None:
+            args.append(f"--sender={sender}")
+        if since is not None:
+            args.append(f"--since={since}")
+        if before is not None:
+            args.append(f"--before={before}")
+        if unread is True:
+            args.append("--unread")
+        if cursor is not None:
+            args.append(f"--cursor={cursor}")
+        if fields is not None:
+            args.append(f"--fields={fields}")
         return _call_heed(
-            ["mail", "search", f"--query={query}", f"--limit={limit}"],
+            args,
             db_path=db or default_db,
             shared_core=shared_core,
         )
@@ -380,6 +409,48 @@ def build_server(default_db: str | None = None, *, shared_core: bool = False) ->
             ],
             db_path=db or default_db,
             shared_core=shared_core,
+        )
+
+    @mcp.tool()
+    def heed_runtime_status(db: str | None = None) -> dict[str, Any]:
+        """Inspect read-only runtime status, storage layout, jobs, and timing metrics."""
+        return _call_heed(
+            ["rpc", "get_runtime_status"],
+            db_path=db or default_db,
+            shared_core=shared_core,
+            extra_env={"HEED_READ_ONLY": "1"},
+        )
+
+    @mcp.tool()
+    def heed_backfill_bodies(
+        config: str,
+        db: str | None = None,
+        limit: int = 20,
+        max_bytes: int = 20 * 1024 * 1024,
+        max_message_bytes: int = 524288,
+        timeout: int = 60,
+    ) -> dict[str, Any]:
+        """Fetch missing message bodies newest-first over one read-only IMAP session."""
+        if err := _validate_int_range("limit", limit, 1, 200):
+            return err
+        if isinstance(max_bytes, bool) or max_bytes <= 0:
+            return _invalid_arg("max_bytes must be > 0")
+        if isinstance(max_message_bytes, bool) or max_message_bytes <= 0:
+            return _invalid_arg("max_message_bytes must be > 0")
+        if err := _validate_int_range("timeout", timeout, 1, 120):
+            return err
+        return _call_heed(
+            [
+                "backfill-bodies",
+                f"--limit={limit}",
+                f"--max-bytes={max_bytes}",
+                f"--max-message-bytes={max_message_bytes}",
+            ],
+            db_path=db or default_db,
+            config_path=config,
+            shared_core=False,
+            extra_env={"HEED_READ_ONLY": "1"},
+            timeout=timeout,
         )
 
     @mcp.tool()

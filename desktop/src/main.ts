@@ -480,6 +480,18 @@ async function loadRuntimeStatus() {
       };
       layout?: { blobs_bytes: number; blobs_files: number; index_db_bytes: number };
     }>("get_runtime_status", {});
+    let indexSummary = "";
+    if (coreCapabilities.includes("get_index_status")) {
+      try {
+        const indexStatus = await rpc<{
+          metadata_indexed: number;
+          bodies_missing: number;
+        }>("get_index_status", {});
+        indexSummary = ` · metadata_indexed=${indexStatus.metadata_indexed} · bodies_missing=${indexStatus.bodies_missing}`;
+      } catch {
+        // Keep runtime diagnostics visible even if index status lookup fails.
+      }
+    }
     if (!page.alive()) return;
     const jobCount = status.storage.jobs.reduce((sum, job) => sum + job.count, 0);
     const samples = Object.entries(status.timings.samples)
@@ -495,7 +507,9 @@ async function loadRuntimeStatus() {
         `sqlite_allocated_bytes=${status.storage.sqlite_allocated_bytes}`,
         `jobs=${jobCount}`,
         samples ? `timings: ${samples}` : "timings: none",
-      ].join(" · ") + layout;
+      ].join(" · ") +
+      indexSummary +
+      layout;
   } catch (error) {
     if (!page.alive()) return;
     runtimeStatusMessage.textContent = `无法读取运行诊断：${errorText(error)}`;

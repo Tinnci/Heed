@@ -253,7 +253,7 @@ mod tests {
             db.connection
                 .pragma_query_value::<i64, _>(None, "user_version", |r| r.get(0))
                 .unwrap(),
-            17
+            18
         );
         assert_eq!(
             serde_json::to_value(db.changes_after(0, 100).unwrap()).unwrap(),

@@ -443,8 +443,43 @@ impl crate::sync_service::MailboxSession for ImapMailbox<'_> {
     }
 }
 
-const HEADER_FETCH_QUERY: &str =
-    "(UID FLAGS INTERNALDATE BODY.PEEK[HEADER.FIELDS (FROM SUBJECT MESSAGE-ID)])";
+const HEADER_FETCH_QUERY: &str = "(UID FLAGS INTERNALDATE BODY.PEEK[HEADER.FIELDS (FROM SUBJECT MESSAGE-ID IN-REPLY-TO REFERENCES)])";
+
+fn normalize_msg_id(raw: &str) -> Option<String> {
+    let s = raw.trim().trim_start_matches('<').trim_end_matches('>');
+    (s.len() <= 998
+        && s.contains('@')
+        && !s
+            .chars()
+            .any(|c| c.is_whitespace() || c.is_control() || c == '<' || c == '>'))
+    .then(|| s.to_owned())
+}
+
+fn extract_header_id_list(value: &mail_parser::HeaderValue<'_>) -> Vec<String> {
+    if let Some(list) = value.as_text_list() {
+        list.iter().filter_map(|s| normalize_msg_id(s)).collect()
+    } else {
+        value
+            .as_text()
+            .and_then(normalize_msg_id)
+            .into_iter()
+            .collect()
+    }
+}
+
+fn extract_thread_headers(parsed: &mail_parser::Message<'_>) -> (Option<String>, Option<String>) {
+    let in_reply_to = extract_header_id_list(parsed.in_reply_to())
+        .into_iter()
+        .next();
+    let mut refs = extract_header_id_list(parsed.references());
+    if refs.len() > 32 {
+        let first = refs[0].clone();
+        refs = refs.split_off(refs.len() - 31);
+        refs.insert(0, first);
+    }
+    let references_json = (!refs.is_empty()).then(|| serde_json::to_string(&refs).unwrap());
+    (in_reply_to, references_json)
+}
 
 fn fetch_headers_into<T: Read + Write>(
     session: &mut Session<T>,
@@ -481,33 +516,39 @@ fn fetch_headers_into<T: Read + Write>(
                 "UID FETCH response omitted header",
             )
         })?;
-        let (sender, subject, rfc_message_id) = if header.iter().all(u8::is_ascii_whitespace) {
-            (String::new(), String::new(), None)
-        } else {
-            let parsed = parser.parse(header).ok_or_else(|| {
-                io::Error::new(io::ErrorKind::InvalidData, "could not parse message header")
-            })?;
-            let sender = parsed
-                .from()
-                .and_then(|address| address.first())
-                .map(|address| match (address.name(), address.address()) {
-                    (Some(name), Some(email)) => format!("{name} <{email}>"),
-                    (_, Some(email)) => email.to_owned(),
-                    _ => String::new(),
-                })
-                .unwrap_or_default();
-            (
-                sender,
-                parsed.subject().unwrap_or_default().to_owned(),
-                parsed.message_id().map(str::to_owned),
-            )
-        };
+        let (sender, subject, rfc_message_id, in_reply_to, references_json) =
+            if header.iter().all(u8::is_ascii_whitespace) {
+                (String::new(), String::new(), None, None, None)
+            } else {
+                let parsed = parser.parse(header).ok_or_else(|| {
+                    io::Error::new(io::ErrorKind::InvalidData, "could not parse message header")
+                })?;
+                let sender = parsed
+                    .from()
+                    .and_then(|address| address.first())
+                    .map(|address| match (address.name(), address.address()) {
+                        (Some(name), Some(email)) => format!("{name} <{email}>"),
+                        (_, Some(email)) => email.to_owned(),
+                        _ => String::new(),
+                    })
+                    .unwrap_or_default();
+                let (in_reply_to, references_json) = extract_thread_headers(&parsed);
+                (
+                    sender,
+                    parsed.subject().unwrap_or_default().to_owned(),
+                    parsed.message_id().map(str::to_owned),
+                    in_reply_to,
+                    references_json,
+                )
+            };
         entries.push(FixtureEntry {
             uid: u64::from(uid),
             internal_date: fetched.internal_date().map_or(0, |date| date.timestamp()),
             sender,
             subject,
             rfc_message_id,
+            in_reply_to,
+            references_json,
             flags: fetched
                 .flags()
                 .iter()
@@ -707,10 +748,236 @@ fn fetch_body_on_session<T: Read + Write>(
     Ok(raw)
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SelectedTextPart {
+    pub part_path: String,
+    pub subtype: String,
+    pub encoding: String,
+    pub charset: Option<String>,
+}
+
+fn is_attachment(common: &imap_proto::BodyContentCommon<'_>) -> bool {
+    common
+        .disposition
+        .as_ref()
+        .is_some_and(|disp| disp.ty.eq_ignore_ascii_case("attachment"))
+}
+
+fn param_value(params: &imap_proto::BodyParams<'_>, name: &str) -> Option<String> {
+    params.as_ref()?.iter().find_map(|(k, v)| {
+        k.eq_ignore_ascii_case(name)
+            .then(|| v.trim().to_owned())
+            .filter(|s| !s.is_empty())
+    })
+}
+
+fn encoding_name(encoding: &imap_proto::ContentEncoding<'_>) -> String {
+    match encoding {
+        imap_proto::ContentEncoding::SevenBit => "7bit".to_owned(),
+        imap_proto::ContentEncoding::EightBit => "8bit".to_owned(),
+        imap_proto::ContentEncoding::Binary => "binary".to_owned(),
+        imap_proto::ContentEncoding::Base64 => "base64".to_owned(),
+        imap_proto::ContentEncoding::QuotedPrintable => "quoted-printable".to_owned(),
+        imap_proto::ContentEncoding::Other(s) => s.to_ascii_lowercase(),
+    }
+}
+
+fn collect_text_parts(
+    bs: &imap_proto::BodyStructure<'_>,
+    path: Option<String>,
+    plain: &mut Option<SelectedTextPart>,
+    html: &mut Option<SelectedTextPart>,
+) {
+    match bs {
+        imap_proto::BodyStructure::Text { common, other, .. } => {
+            if is_attachment(common) || !common.ty.ty.eq_ignore_ascii_case("text") {
+                return;
+            }
+            let subtype = common.ty.subtype.to_ascii_lowercase();
+            let candidate = SelectedTextPart {
+                part_path: path.unwrap_or_else(|| "1".to_owned()),
+                subtype: subtype.clone(),
+                encoding: encoding_name(&other.transfer_encoding),
+                charset: param_value(&common.ty.params, "charset"),
+            };
+            if subtype == "plain" && plain.is_none() {
+                *plain = Some(candidate);
+            } else if subtype == "html" && html.is_none() {
+                *html = Some(candidate);
+            }
+        }
+        imap_proto::BodyStructure::Multipart { common, bodies, .. } => {
+            if is_attachment(common) {
+                return;
+            }
+            for (idx, child) in bodies.iter().enumerate() {
+                let child_path = match &path {
+                    Some(prefix) => format!("{prefix}.{}", idx + 1),
+                    None => (idx + 1).to_string(),
+                };
+                collect_text_parts(child, Some(child_path), plain, html);
+            }
+        }
+        imap_proto::BodyStructure::Basic { .. } | imap_proto::BodyStructure::Message { .. } => {}
+    }
+}
+
+/// Selects the best non-attachment text part (`text/plain` preferred over `text/html`).
+pub fn select_text_part(bs: &imap_proto::BodyStructure<'_>) -> Option<SelectedTextPart> {
+    let mut plain = None;
+    let mut html = None;
+    collect_text_parts(bs, None, &mut plain, &mut html);
+    plain.or(html)
+}
+
+/// Strips HTML tags/scripts/styles and decodes common entities into searchable plain text.
+pub fn strip_html_tags(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    let mut rest = input;
+    while let Some(lt) = rest.find('<') {
+        out.push_str(&rest[..lt]);
+        let after_lt = &rest[lt + 1..];
+        let Some(gt) = after_lt.find('>') else {
+            break;
+        };
+        let tag_raw = after_lt[..gt].trim();
+        let tag_name = tag_raw
+            .trim_start_matches('/')
+            .split_whitespace()
+            .next()
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        rest = &after_lt[gt + 1..];
+        if !tag_raw.starts_with('/') && matches!(tag_name.as_str(), "script" | "style") {
+            let end_needle = format!("</{tag_name}");
+            let lower_rest = rest.to_ascii_lowercase();
+            if let Some(pos) = lower_rest.find(&end_needle) {
+                if let Some(end_gt) = rest[pos..].find('>') {
+                    rest = &rest[pos + end_gt + 1..];
+                } else {
+                    rest = "";
+                }
+            } else {
+                rest = "";
+            }
+            continue;
+        }
+        if matches!(
+            tag_name.as_str(),
+            "br" | "p" | "div" | "tr" | "li" | "h1" | "h2" | "h3"
+        ) && !out.ends_with('\n')
+            && !out.is_empty()
+        {
+            out.push('\n');
+        }
+    }
+    out.push_str(rest);
+    let decoded = out
+        .replace("&nbsp;", " ")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&amp;", "&");
+    decoded
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// Decodes a fetched MIME text part's transfer encoding and charset via `mail-parser`.
+pub fn decode_text_part_bytes(raw: &[u8], part: &SelectedTextPart) -> String {
+    let subtype = if part.subtype == "html" {
+        "html"
+    } else {
+        "plain"
+    };
+    let charset = part
+        .charset
+        .as_deref()
+        .map(|c| format!("; charset=\"{}\"", c.replace('"', "")))
+        .unwrap_or_default();
+    let header = format!(
+        "Content-Type: text/{subtype}{charset}\r\nContent-Transfer-Encoding: {}\r\n\r\n",
+        part.encoding
+    );
+    let mut synthetic = Vec::with_capacity(header.len() + raw.len());
+    synthetic.extend_from_slice(header.as_bytes());
+    synthetic.extend_from_slice(raw);
+    let decoded = MessageParser::default()
+        .parse(&synthetic)
+        .and_then(|msg| {
+            if subtype == "html" {
+                msg.body_html(0).map(|s| s.into_owned())
+            } else {
+                msg.body_text(0).map(|s| s.into_owned())
+            }
+        })
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| String::from_utf8_lossy(raw).into_owned());
+    if subtype == "html" {
+        strip_html_tags(&decoded)
+    } else {
+        decoded
+    }
+}
+
+fn fetch_text_part_fallback<T: Read + Write>(
+    session: &mut Session<T>,
+    uid: u32,
+    max_part_bytes: usize,
+) -> Result<(Option<String>, Option<String>, Option<(String, usize)>)> {
+    session.set_response_limit(256 * 1024);
+    let meta = session.uid_fetch(
+        uid.to_string(),
+        "(UID BODYSTRUCTURE BODY.PEEK[HEADER.FIELDS (IN-REPLY-TO REFERENCES)])",
+    )?;
+    let Some(fetched) = meta.iter().find(|item| item.uid == Some(uid)) else {
+        return Ok((None, None, None));
+    };
+    let (in_reply_to, references_json) = fetched
+        .header()
+        .and_then(|hdr| MessageParser::default().parse(hdr))
+        .map(|msg| extract_thread_headers(&msg))
+        .unwrap_or((None, None));
+    let Some(part) = fetched.bodystructure().and_then(select_text_part) else {
+        return Ok((in_reply_to, references_json, None));
+    };
+    session.set_response_limit(max_part_bytes + 65536);
+    let query = format!(
+        "(UID BODY.PEEK[{}]<0.{}>)",
+        part.part_path,
+        max_part_bytes + 1
+    );
+    let part_fetches = session.uid_fetch(uid.to_string(), query)?;
+    let Some(part_item) = part_fetches.iter().find(|item| item.uid == Some(uid)) else {
+        return Ok((in_reply_to, references_json, None));
+    };
+    let Some(raw) = part_item.body().or_else(|| part_item.text()).or_else(|| {
+        let nums = part
+            .part_path
+            .split('.')
+            .filter_map(|s| s.parse::<u32>().ok())
+            .collect::<Vec<_>>();
+        let sp = imap_proto::SectionPath::Part(nums, None);
+        part_item.section(&sp)
+    }) else {
+        return Ok((in_reply_to, references_json, None));
+    };
+    if raw.len() > max_part_bytes {
+        return Ok((in_reply_to, references_json, None));
+    }
+    let text = decode_text_part_bytes(raw, &part);
+    Ok((in_reply_to, references_json, Some((text, raw.len()))))
+}
+
 #[derive(Debug, Clone)]
 pub struct BodyBackfillSummary {
     pub requested: usize,
     pub fetched: usize,
+    pub text_only_fetched: usize,
     pub skipped: usize,
     pub skipped_oversized: usize,
     pub bytes: usize,
@@ -718,7 +985,9 @@ pub struct BodyBackfillSummary {
 }
 
 /// Fetches multiple missing MIME bodies over a single read-only EXAMINE session
-/// using `BODY.PEEK[]`, stopping cleanly on limit, byte budget, or deadline.
+/// using `BODY.PEEK[]` (or `BODYSTRUCTURE` + text-part `BODY.PEEK[<part>]` when
+/// full `RFC822.SIZE` exceeds `max_message_bytes`), stopping cleanly on limit,
+/// byte budget, or deadline.
 pub fn fetch_message_bodies_batch(
     config: &ImapConfig,
     password: &str,
@@ -726,6 +995,7 @@ pub fn fetch_message_bodies_batch(
     max_bytes: usize,
     max_message_bytes: Option<usize>,
     mut on_message: impl FnMut(&str, &RemoteEntryRef, Vec<u8>) -> Result<()>,
+    mut on_text_only: impl FnMut(&str, &str, Option<&str>, Option<&str>) -> Result<()>,
 ) -> Result<BodyBackfillSummary> {
     let control = default_control(300)?;
     let timer = crate::runtime_metrics::Timer::track("imap_backfill_bodies");
@@ -733,6 +1003,7 @@ pub fn fetch_message_bodies_batch(
         let mut summary = BodyBackfillSummary {
             requested: items.len(),
             fetched: 0,
+            text_only_fetched: 0,
             skipped: 0,
             skipped_oversized: 0,
             bytes: 0,
@@ -749,6 +1020,7 @@ pub fn fetch_message_bodies_batch(
         crate::imap_identity::identify(&mut session)?;
         let mailbox = session.examine(&config.mailbox)?;
         let live_validity = mailbox.uid_validity.map(u64::from);
+        let text_part_cap = max_message_bytes.unwrap_or(512 * 1024);
         for (entry_id, reference) in items {
             if summary.bytes >= max_bytes {
                 summary.stopped_reason = "max_bytes";
@@ -780,9 +1052,38 @@ pub fn fetch_message_bodies_batch(
                         err.downcast_ref::<crate::error::CoreError>(),
                         Some(crate::error::CoreError::ContentTooLarge)
                     ) {
-                        summary.skipped += 1;
-                        summary.skipped_oversized += 1;
-                        continue;
+                        match fetch_text_part_fallback(&mut session, uid, text_part_cap) {
+                            Ok((irt, refs, Some((text, raw_len)))) => {
+                                if summary.bytes > 0
+                                    && summary.bytes.saturating_add(raw_len) > max_bytes
+                                {
+                                    summary.stopped_reason = "max_bytes";
+                                    break;
+                                }
+                                on_text_only(entry_id, &text, irt.as_deref(), refs.as_deref())?;
+                                summary.text_only_fetched += 1;
+                                summary.bytes = summary.bytes.saturating_add(raw_len);
+                                continue;
+                            }
+                            Ok((irt, refs, None)) => {
+                                if irt.is_some() || refs.is_some() {
+                                    let _ =
+                                        on_text_only(entry_id, "", irt.as_deref(), refs.as_deref());
+                                }
+                                summary.skipped += 1;
+                                summary.skipped_oversized += 1;
+                                continue;
+                            }
+                            Err(_) => {
+                                if control.check().is_err() {
+                                    summary.stopped_reason = "deadline";
+                                    break;
+                                }
+                                summary.skipped += 1;
+                                summary.skipped_oversized += 1;
+                                continue;
+                            }
+                        }
                     }
                     if matches!(
                         err.downcast_ref::<crate::error::CoreError>(),
@@ -1106,5 +1407,107 @@ mod fetch_headers_tests {
         let mut session = logged_in(&replies);
         let err = fetch_headers(&mut session, &[10, 11], &MessageParser::default()).unwrap_err();
         assert!(err.to_string().contains("omitted live UID"));
+    }
+}
+
+#[cfg(test)]
+mod text_backfill_tests {
+    use super::{decode_text_part_bytes, select_text_part, strip_html_tags};
+    use imap_proto::{
+        BodyContentCommon, BodyContentSinglePart, BodyStructure, ContentEncoding, ContentType,
+    };
+    use std::borrow::Cow;
+
+    fn text_part(
+        subtype: &'static str,
+        encoding: ContentEncoding<'static>,
+        charset: &'static str,
+    ) -> BodyStructure<'static> {
+        BodyStructure::Text {
+            common: BodyContentCommon {
+                ty: ContentType {
+                    ty: Cow::Borrowed("TEXT"),
+                    subtype: Cow::Borrowed(subtype),
+                    params: Some(vec![(Cow::Borrowed("CHARSET"), Cow::Borrowed(charset))]),
+                },
+                disposition: None,
+                language: None,
+                location: None,
+            },
+            other: BodyContentSinglePart {
+                id: None,
+                md5: None,
+                description: None,
+                transfer_encoding: encoding,
+                octets: 100,
+            },
+            lines: 2,
+            extension: None,
+        }
+    }
+
+    #[test]
+    fn select_text_part_prefers_plain_over_html_and_skips_attachments() {
+        let bs = BodyStructure::Multipart {
+            common: BodyContentCommon {
+                ty: ContentType {
+                    ty: Cow::Borrowed("MULTIPART"),
+                    subtype: Cow::Borrowed("MIXED"),
+                    params: None,
+                },
+                disposition: None,
+                language: None,
+                location: None,
+            },
+            bodies: vec![BodyStructure::Multipart {
+                common: BodyContentCommon {
+                    ty: ContentType {
+                        ty: Cow::Borrowed("MULTIPART"),
+                        subtype: Cow::Borrowed("ALTERNATIVE"),
+                        params: None,
+                    },
+                    disposition: None,
+                    language: None,
+                    location: None,
+                },
+                bodies: vec![
+                    text_part("HTML", ContentEncoding::QuotedPrintable, "utf-8"),
+                    text_part("PLAIN", ContentEncoding::Base64, "utf-8"),
+                ],
+                extension: None,
+            }],
+            extension: None,
+        };
+        let selected = select_text_part(&bs).unwrap();
+        assert_eq!(selected.part_path, "1.2");
+        assert_eq!(selected.subtype, "plain");
+        assert_eq!(selected.encoding, "base64");
+    }
+
+    #[test]
+    fn strip_html_tags_drops_scripts_styles_and_decodes_entities() {
+        let html = "<html><head><style>.x{color:red}</style></head><body><script>alert(1)</script><p>Hello &amp; <b>LXX528</b><br>Line 2</p></body></html>";
+        assert_eq!(strip_html_tags(html), "Hello & LXX528\nLine 2");
+    }
+
+    #[test]
+    fn decode_text_part_bytes_handles_base64_and_qp_html() {
+        let plain = super::SelectedTextPart {
+            part_path: "1".into(),
+            subtype: "plain".into(),
+            encoding: "base64".into(),
+            charset: Some("utf-8".into()),
+        };
+        assert_eq!(
+            decode_text_part_bytes(b"SGVsbG8g5L2g5aW9", &plain).trim(),
+            "Hello 你好"
+        );
+        let html = super::SelectedTextPart {
+            part_path: "1".into(),
+            subtype: "html".into(),
+            encoding: "quoted-printable".into(),
+            charset: Some("utf-8".into()),
+        };
+        assert_eq!(decode_text_part_bytes(b"<p>OLR=20ok</p>", &html), "OLR ok");
     }
 }

@@ -16,6 +16,8 @@ pub struct ConversationEntry {
     pub sender: String,
     pub subject: String,
     pub rfc_message_id: Option<String>,
+    pub in_reply_to: Option<String>,
+    pub references_json: Option<String>,
     pub source_id: Option<String>,
     pub source_version: Option<i64>,
     pub headers: Option<Vec<u8>>,
@@ -178,6 +180,22 @@ fn member(e: &ConversationEntry) -> Member {
             }
         } else {
             state = "truncated";
+        }
+    } else if e.references_json.is_some() || e.in_reply_to.is_some() {
+        // Schema 18 fallback: use thread headers synced directly on mailbox_entries.
+        if let Some(raw_refs) = &e.references_json
+            && let Ok(parsed_refs) = serde_json::from_str::<Vec<String>>(raw_refs)
+        {
+            refs = parsed_refs.iter().filter_map(|s| normalized(s)).collect();
+        }
+        if refs.is_empty()
+            && let Some(raw_irt) = &e.in_reply_to
+            && let Some(id) = normalized(raw_irt)
+        {
+            refs.push(id);
+        }
+        if !refs.is_empty() || e.in_reply_to.is_some() || e.references_json.is_some() {
+            state = "cached";
         }
     }
     let limited = refs.len() > 32;

@@ -398,6 +398,7 @@ fn run_backfill_bodies(
             "SELECT COUNT(*) FROM mailbox_entries e
              JOIN mailboxes m ON m.id = e.mailbox_id
              WHERE m.account_id = ?1 AND m.server_name = ?2 AND e.active = 1
+               AND (e.body IS NULL OR e.body = '')
                AND NOT EXISTS (SELECT 1 FROM entry_sources s WHERE s.entry_id = e.id)",
             rusqlite::params![config.account_id, config.mailbox],
             |row| row.get(0),
@@ -407,6 +408,7 @@ fn run_backfill_bodies(
              FROM mailbox_entries e
              JOIN mailboxes m ON m.id = e.mailbox_id
              WHERE m.account_id = ?1 AND m.server_name = ?2 AND e.active = 1
+               AND (e.body IS NULL OR e.body = '')
                AND NOT EXISTS (SELECT 1 FROM entry_sources s WHERE s.entry_id = e.id)
              ORDER BY e.internal_date DESC, e.uid DESC
              LIMIT ?3",
@@ -457,11 +459,21 @@ fn run_backfill_bodies(
             )?;
             Ok(())
         },
+        |entry_id, text, in_reply_to, references_json| {
+            let mut db = database.lock().map_err(|_| CoreError::LocalStoreFailed)?;
+            if !text.is_empty() {
+                db.update_text_body(entry_id, text)?;
+            }
+            db.update_thread_headers(entry_id, in_reply_to, references_json)?;
+            Ok(())
+        },
     )?;
-    let remaining_missing = missing_before.saturating_sub(summary.fetched);
+    let remaining_missing =
+        missing_before.saturating_sub(summary.fetched + summary.text_only_fetched);
     Ok(json!({
         "requested": summary.requested,
         "fetched": summary.fetched,
+        "text_only_fetched": summary.text_only_fetched,
         "skipped": summary.skipped,
         "skipped_oversized": summary.skipped_oversized,
         "bytes": summary.bytes,

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "./components/ui/button";
 import { Checkbox } from "./components/ui/checkbox";
 import { Input } from "./components/ui/input";
+import { formatCoreError } from "./core-errors.ts";
 import type { CoreClient, LocalSubmission } from "./generated/core-api";
 import {
   buildReplyAllRecipients,
@@ -107,7 +108,7 @@ function ReplyDraftPanelBody({
       if (current === generation.current) {
         setBusy(false);
         setError(
-          `${cause instanceof Error ? cause.message : String(cause)} · 未修改重试会保留同一 command_id；修改内容后会使用新 ID。`,
+          `${formatCoreError(cause)} · 未修改重试会保留同一 command_id；修改内容后会使用新 ID。`,
         );
       }
     }
@@ -129,7 +130,7 @@ function ReplyDraftPanelBody({
     } catch (cause) {
       if (current === generation.current) {
         setBusy(false);
-        setError(cause instanceof Error ? cause.message : String(cause));
+        setError(formatCoreError(cause));
       }
     }
   }
