@@ -19,6 +19,7 @@ mod event_export;
 mod profile_directory;
 mod protocol_contract;
 mod rpc_reply;
+mod updater;
 
 #[cfg(all(test, target_os = "windows"))]
 mod windows_credentials_test;
@@ -631,6 +632,11 @@ async fn core_rpc(
     bridge.call_structured(&method, params).await
 }
 
+#[tauri::command]
+fn get_update_status() -> updater::UpdateStatus {
+    updater::initial_status(env!("CARGO_PKG_VERSION"))
+}
+
 fn main() {
     let selected_profile = profile_directory::parse(std::env::var_os("HEED_PROFILE_DIR"))
         .unwrap_or_else(|error| {
@@ -667,7 +673,8 @@ fn main() {
             update_password,
             export_events,
             core_rpc,
-            core_available
+            core_available,
+            get_update_status
         ])
         .run(context)
         .expect("Heed desktop failed");
