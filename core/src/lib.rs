@@ -72,3 +72,5 @@ pub mod index_db;
 pub mod storage_engine;
 
 pub mod read_only;
+
+pub mod html_render;

@@ -473,6 +473,34 @@ impl CoreRuntime {
         }
         if request
             .as_ref()
+            .is_some_and(|r| r.method == "get_rendered_message")
+        {
+            let request = request.unwrap();
+            if request.jsonrpc != "2.0" {
+                return rpc_error(request.id, -32600, "jsonrpc must be 2.0");
+            }
+            let result = (|| {
+                let params: IdParams =
+                    serde_json::from_value(request.params.clone()).map_err(|_| {
+                        CoreError::InvalidArgument(
+                            "parameters do not match the method schema".into(),
+                        )
+                    })?;
+                crate::local_application::identifier(&params.id, "id", 1024)?;
+                let raw = {
+                    let db = self.lock_db()?;
+                    db.get_raw_mime(&params.id)?
+                };
+                let rendered = match raw {
+                    Some(bytes) => crate::html_render::render_raw_mime_html(&bytes),
+                    None => crate::html_render::RenderedMessageHtml::none(),
+                };
+                Ok(serde_json::to_value(rendered)?)
+            })();
+            return crate::protocol::application_response(request.id, result);
+        }
+        if request
+            .as_ref()
             .is_some_and(|r| crate::contract::application_local(&r.method))
         {
             let request = request.unwrap();

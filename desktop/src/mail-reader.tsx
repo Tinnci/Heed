@@ -13,6 +13,14 @@ import { ReplyDraftPanel } from "./reply-draft-panel";
 import { createContentController } from "./content-controller";
 import type { CoreClient, DesktopClient } from "./generated/core-api";
 
+type RenderedMessageHtml = {
+  has_html: boolean;
+  html: string | null;
+  inline_images_inlined: number;
+  remote_urls_blocked: number;
+  fidelity: string;
+};
+
 function ContentPanel({
   entry,
   client,
@@ -274,6 +282,20 @@ function MailReader({
 }) {
   const article = useRef<HTMLElement>(null);
   const details = useRef<HTMLDetailsElement>(null);
+  const renderSeq = useRef(0);
+  const [htmlPreview, setHtmlPreview] = useState<{
+    entry: string;
+    mode: "text" | "html";
+    data: RenderedMessageHtml | null;
+    loading: boolean;
+    error: string;
+  }>({ entry: "", mode: "text", data: null, loading: false, error: "" });
+  useEffect(
+    () => () => {
+      ++renderSeq.current;
+    },
+    [],
+  );
   const subject = state.message?.subject || "无主题";
   const sender = state.message?.sender || "未知发件人";
   const date = new Date((state.message?.internal_date ?? NaN) * 1000);
@@ -289,6 +311,34 @@ function MailReader({
   }
   useImperativeHandle(ref, () => ({ closeDetails }), []);
   const messageId = state.message?.id;
+  const canRenderHtml = Boolean(
+    messageId && contentClient && contentAllowed("get_rendered_message"),
+  );
+  const activeHtml = messageId && htmlPreview.entry === messageId ? htmlPreview : null;
+  const viewMode = activeHtml?.mode ?? "text";
+  async function showHtmlPreview() {
+    if (!messageId || !contentClient || !contentAllowed("get_rendered_message")) return;
+    if (activeHtml?.data !== undefined && activeHtml.data !== null) {
+      setHtmlPreview({ ...activeHtml, mode: "html" });
+      return;
+    }
+    const token = ++renderSeq.current;
+    setHtmlPreview({ entry: messageId, mode: "html", data: null, loading: true, error: "" });
+    try {
+      const result = await contentClient("get_rendered_message", { id: messageId });
+      if (renderSeq.current !== token) return;
+      setHtmlPreview({ entry: messageId, mode: "html", data: result, loading: false, error: "" });
+    } catch (error) {
+      if (renderSeq.current !== token) return;
+      setHtmlPreview({
+        entry: messageId,
+        mode: "html",
+        data: null,
+        loading: false,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
   useLayoutEffect(() => {
     if (messageId === undefined) return;
     if (details.current) details.current.open = false;
@@ -354,16 +404,73 @@ function MailReader({
         <p id="operation-state" className="operation-state" role="status" hidden={!state.operation}>
           {state.operation}
         </p>
-        <div
-          id="reader-body"
-          className="reader-body"
-          tabIndex={0}
-          role="region"
-          aria-label="邮件正文"
-        >
-          {state.message && state.body === "" ? "这封邮件的正文为空。" : state.body}
-        </div>
-        {state.bodyPage?.truncated && (
+        {canRenderHtml && (
+          <div className="reader-view-toggle" role="group" aria-label="正文显示模式">
+            <Button
+              type="button"
+              variant={viewMode === "text" ? "secondary" : "ghost"}
+              size="sm"
+              aria-pressed={viewMode === "text"}
+              onClick={() => {
+                if (messageId)
+                  setHtmlPreview((prev) =>
+                    prev.entry === messageId
+                      ? { ...prev, mode: "text" }
+                      : { entry: messageId, mode: "text", data: null, loading: false, error: "" },
+                  );
+              }}
+            >
+              纯文本
+            </Button>
+            <Button
+              type="button"
+              variant={viewMode === "html" ? "secondary" : "ghost"}
+              size="sm"
+              aria-pressed={viewMode === "html"}
+              onClick={() => {
+                void showHtmlPreview();
+              }}
+            >
+              HTML 预览
+            </Button>
+          </div>
+        )}
+        {viewMode === "html" ? (
+          <div className="reader-html-preview" role="region" aria-label="邮件 HTML 预览">
+            {activeHtml?.loading && <p role="status">正在加载 HTML 预览…</p>}
+            {activeHtml?.error && <p role="status">HTML 预览失败：{activeHtml.error}</p>}
+            {activeHtml?.data && !activeHtml.data.has_html && (
+              <p role="status">本地暂无可渲染的 HTML 正文（请先缓存完整邮件）</p>
+            )}
+            {activeHtml?.data?.has_html && activeHtml.data.html && (
+              <>
+                {activeHtml.data.remote_urls_blocked > 0 && (
+                  <p className="operation-state" role="status">
+                    已拦截 {activeHtml.data.remote_urls_blocked} 个外链资源
+                  </p>
+                )}
+                <iframe
+                  className="reader-html-frame"
+                  sandbox=""
+                  referrerPolicy="no-referrer"
+                  srcDoc={activeHtml.data.html}
+                  title="邮件 HTML 预览"
+                />
+              </>
+            )}
+          </div>
+        ) : (
+          <div
+            id="reader-body"
+            className="reader-body"
+            tabIndex={0}
+            role="region"
+            aria-label="邮件正文"
+          >
+            {state.message && state.body === "" ? "这封邮件的正文为空。" : state.body}
+          </div>
+        )}
+        {viewMode === "text" && state.bodyPage?.truncated && (
           <div className="reader-continuation">
             <p role="status">
               已读取 {state.bodyPage.end_offset} / {state.bodyPage.total_chars} 字符

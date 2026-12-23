@@ -483,6 +483,66 @@
       }
     },
     {
+      "name": "get_rendered_message",
+      "desktop": true,
+      "requires_online": false,
+      "application_read": false,
+      "application_local": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "x-maxUtf8Bytes": 1024,
+            "pattern": "^[^\\u0000]*$",
+            "description": "Local message entry identifier"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "has_html": {
+            "type": "boolean"
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inline_images_inlined": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "remote_urls_blocked": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fidelity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "has_html",
+          "html",
+          "inline_images_inlined",
+          "remote_urls_blocked",
+          "fidelity"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "list_priority",
       "desktop": false,
       "requires_online": false,

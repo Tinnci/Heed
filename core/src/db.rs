@@ -1504,6 +1504,21 @@ impl Database {
         Ok(MessagePage { items, next_cursor })
     }
 
+    /// Returns cached raw MIME bytes for an entry from `entry_sources`/`mime_sources`,
+    /// or `None` if no raw source is cached locally.
+    pub fn get_raw_mime(&self, entry_id: &str) -> Result<Option<Vec<u8>>> {
+        Ok(self
+            .connection
+            .query_row(
+                "SELECT s.raw_mime FROM entry_sources e
+                 JOIN mime_sources s ON s.id = e.source_id
+                 WHERE e.entry_id = ?1",
+                [entry_id],
+                |row| row.get(0),
+            )
+            .optional()?)
+    }
+
     pub fn list_local_mailboxes(&self) -> Result<serde_json::Value> {
         let mut statement = self.connection.prepare(
             "SELECT m.account_id, m.server_name, m.id,
