@@ -929,7 +929,7 @@ puts("{\"claims\":[]} [end of text]");return 0;}
                 AnalysisError::Cancelled
             );
         });
-        assert!(backend.verify(&no).is_ok());
+        assert_eq!(backend.verify(&no), Ok(()));
         let yes = AtomicBool::new(true);
         assert_eq!(
             backend.generate(&evidence("safe"), &yes).unwrap_err(),

@@ -174,7 +174,10 @@ function ReplyDraftPanelBody({
       setDraftSubject(forwardSubject(subject));
     }
     if (!body.trim() && originalBody.trim()) {
-      const label = next === "forward" ? "---------- Forwarded message ----------" : `On original, ${sender} wrote:`;
+      const label =
+        next === "forward"
+          ? "---------- Forwarded message ----------"
+          : `On original, ${sender} wrote:`;
       setBody(quoteReplyBody(originalBody, label));
     }
   }
@@ -294,11 +297,7 @@ function ReplyDraftPanelBody({
           )}
           <div className="reader-draft-actions">
             <Button type="submit" disabled={busy || Boolean(submission) || !confirmed}>
-              {busy
-                ? "正在保存…"
-                : hasIntent && !submission
-                  ? "重试保存草稿"
-                  : "保存待发送草稿"}
+              {busy ? "正在保存…" : hasIntent && !submission ? "重试保存草稿" : "保存待发送草稿"}
             </Button>
             {(hasIntent || submission) && allowed("get_submission") && (
               <Button

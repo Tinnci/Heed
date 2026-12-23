@@ -44,7 +44,8 @@ export function describeSubmissionStatus(status: string): SubmissionGuidance {
     case "outcome_unknown":
       return {
         label: "结果未知（禁止自动重发）",
-        guidance: "连接在 DATA 阶段中断，邮件可能已受理。请先查证 Sent 副本或与收件人确认，不要盲目重发。",
+        guidance:
+          "连接在 DATA 阶段中断，邮件可能已受理。请先查证 Sent 副本或与收件人确认，不要盲目重发。",
         canRetrySend: false,
         tone: "warn",
       };
@@ -148,7 +149,10 @@ export function buildReplyAllRecipients(
 
 /** Prefix original plain-text body lines with `> ` for reply/forward quoting. */
 export function quoteReplyBody(body: string, attribution = ""): string {
-  const lines = body.replace(/\r\n/g, "\n").split("\n").map((line) => (line ? `> ${line}` : ">"));
+  const lines = body
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => (line ? `> ${line}` : ">"));
   const header = attribution.trim() ? `${attribution.trim()}\n` : "";
   return `${header}${lines.join("\n")}`;
 }

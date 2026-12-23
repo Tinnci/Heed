@@ -510,8 +510,7 @@ const submitAccountSetup = createAccountSetupFlow({
   async save() {
     const fields = new FormData(setupForm);
     const setup = {
-      account_id:
-        fieldText(fields, "account_id").trim() || fieldText(fields, "username").trim(),
+      account_id: fieldText(fields, "account_id").trim() || fieldText(fields, "username").trim(),
       host: fieldText(fields, "host"),
       port: Number(fields.get("port")),
       transport: fieldText(fields, "transport"),

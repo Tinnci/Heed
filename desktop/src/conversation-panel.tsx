@@ -18,12 +18,7 @@ export function ConversationPanel(props: ConversationPanelProps) {
   return <ConversationPanelBody key={scope} {...props} />;
 }
 
-function ConversationPanelBody({
-  entry,
-  client,
-  allowed,
-  openMember,
-}: ConversationPanelProps) {
+function ConversationPanelBody({ entry, client, allowed, openMember }: ConversationPanelProps) {
   const [page, setPage] = useState<ConversationDetail | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

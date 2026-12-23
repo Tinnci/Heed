@@ -183,7 +183,9 @@ def build_server(default_db: str | None = None, *, shared_core: bool = False) ->
         )
 
     @mcp.tool()
-    def heed_message_get(entry_id: str, view: str = "overview", db: str | None = None) -> dict[str, Any]:
+    def heed_message_get(
+        entry_id: str, view: str = "overview", db: str | None = None
+    ) -> dict[str, Any]:
         """Read cached message metadata, overview, or text chunk without marking Seen."""
         if err := _validate_id("entry_id", entry_id):
             return err

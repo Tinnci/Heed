@@ -346,7 +346,13 @@ export function createMailController(
   }
 
   async function requestSync() {
-    if (!page.alive() || !page.connected() || !profile.online || service.readOnly || service.syncBusy)
+    if (
+      !page.alive() ||
+      !page.connected() ||
+      !profile.online ||
+      service.readOnly ||
+      service.syncBusy
+    )
       return;
     publishService({ syncBusy: true });
     try {

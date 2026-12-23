@@ -33,7 +33,9 @@ export function coreError(value: unknown): Error {
 export function formatCoreError(error: unknown): string {
   if (error instanceof CoreError) {
     const action = error.suggested_action.trim();
-    return action ? `${error.code}：${error.message}（${action}）` : `${error.code}：${error.message}`;
+    return action
+      ? `${error.code}：${error.message}（${action}）`
+      : `${error.code}：${error.message}`;
   }
   return error instanceof Error ? error.message : String(error);
 }

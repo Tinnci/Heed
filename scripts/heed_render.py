@@ -203,7 +203,9 @@ def _extract_mime_parts(
         if cid_key and (ctype in _ALLOWED_IMAGE_MIMES or ctype == "application/octet-stream"):
             payload = part.get_payload(decode=True)
             if payload:
-                effective_mime = ctype if ctype in _ALLOWED_IMAGE_MIMES else _sniff_image_mime(payload)
+                effective_mime = (
+                    ctype if ctype in _ALLOWED_IMAGE_MIMES else _sniff_image_mime(payload)
+                )
                 if not effective_mime:
                     continue
                 if (
@@ -300,9 +302,7 @@ def read_raw_mime_from_db(db_path: Path, entry_id: str) -> bytes:
     try:
         tables = {
             row[0]
-            for row in conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()
+            for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
         }
         row = None
         if "entry_sources" in tables and "mime_sources" in tables:
@@ -411,7 +411,7 @@ def _windows_temp_root() -> Path | None:
         wsl = subprocess.check_output(["wslpath", "-u", raw], text=True, timeout=10).strip()
         path = Path(wsl)
         return path if path.is_dir() else None
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return None
 
 
@@ -522,9 +522,7 @@ def _export_via_browser(
                             proc.wait(timeout=3)
                         except subprocess.TimeoutExpired:
                             pass
-                        raise RuntimeError(
-                            f"Browser render timed out after 60s: {detail}"
-                        )
+                        raise RuntimeError(f"Browser render timed out after 60s: {detail}")
                 finally:
                     if proc.poll() is None:
                         proc.terminate()
@@ -655,9 +653,7 @@ def inspect_storage_stats(db_path: Path, quota_mb: float | None = None) -> dict[
     try:
         tables = {
             row[0]
-            for row in conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()
+            for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
         }
         entries_count = (
             conn.execute("SELECT COUNT(*) FROM mailbox_entries").fetchone()[0]
@@ -731,5 +727,7 @@ def inspect_storage_stats(db_path: Path, quota_mb: float | None = None) -> dict[
         ],
         "quota_mb": quota_mb,
         "over_quota": over_quota,
-        "cleanup_hint": "heed --db <profile.sqlite> storage preview-cleanup" if over_quota else None,
+        "cleanup_hint": "heed --db <profile.sqlite> storage preview-cleanup"
+        if over_quota
+        else None,
     }

@@ -19,7 +19,11 @@ BATCH_GET_SPEC = {
                 "minItems": 1,
                 "maxItems": 100,
             },
-            "view": {"type": "string", "enum": ["metadata", "overview", "text"], "default": "overview"},
+            "view": {
+                "type": "string",
+                "enum": ["metadata", "overview", "text"],
+                "default": "overview",
+            },
             "max_chars": {"type": "integer", "minimum": 1, "maximum": 32000, "default": 4000},
         },
         "required": ["ids"],
@@ -251,7 +255,11 @@ def run(args, core_type, emit):
         return
     if args.agent_command == "message.batch-get":
         raw_ids = list(dict.fromkeys(args.ids))
-        if not raw_ids or len(raw_ids) > 100 or any(not i or "\0" in i or len(i) > 256 for i in raw_ids):
+        if (
+            not raw_ids
+            or len(raw_ids) > 100
+            or any(not i or "\0" in i or len(i) > 256 for i in raw_ids)
+        ):
             raise AgentError(
                 "INVALID_ARGUMENT", "ids must contain 1-100 non-empty identifiers without NUL"
             )

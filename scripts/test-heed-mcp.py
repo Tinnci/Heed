@@ -276,9 +276,9 @@ class HeedMcpTests(unittest.TestCase):
             "INVALID_ARGUMENT",
         )
         self.assertEqual(
-            registered["heed_render_message"](
-                "/tmp/out.html", entry_id="abc", eml="/tmp/a.eml"
-            )["error"]["code"],  # type: ignore[operator]
+            registered["heed_render_message"]("/tmp/out.html", entry_id="abc", eml="/tmp/a.eml")[
+                "error"
+            ]["code"],  # type: ignore[operator]
             "INVALID_ARGUMENT",
         )
 

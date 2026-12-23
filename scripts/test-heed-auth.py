@@ -58,7 +58,9 @@ class HeedAuthTests(unittest.TestCase):
 
     def test_keyring_lookup_status_distinguishes_missing_and_silent_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch.object(heed_auth, "_secret_tool_path", return_value="/usr/bin/secret-tool"):
+            with mock.patch.object(
+                heed_auth, "_secret_tool_path", return_value="/usr/bin/secret-tool"
+            ):
                 silent_err = mock.Mock(returncode=1, stdout="", stderr="")
                 with mock.patch("subprocess.run", return_value=silent_err):
                     self.assertEqual(
@@ -87,7 +89,9 @@ class HeedAuthTests(unittest.TestCase):
         )
         self.assertIsNone(
             mod.core_config_for_command(
-                SimpleNamespace(command="rpc", method="list_messages", config=cfg, shared_core=False)
+                SimpleNamespace(
+                    command="rpc", method="list_messages", config=cfg, shared_core=False
+                )
             )
         )
         self.assertIsNone(

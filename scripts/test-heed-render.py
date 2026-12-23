@@ -44,9 +44,7 @@ def _build_rich_eml() -> bytes:
         subtype="html",
     )
     png_stub = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
-    msg.get_payload()[1].add_related(
-        png_stub, maintype="image", subtype="png", cid="<chart1>"
-    )
+    msg.get_payload()[1].add_related(png_stub, maintype="image", subtype="png", cid="<chart1>")
     return msg.as_bytes()
 
 
