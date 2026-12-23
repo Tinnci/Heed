@@ -4,7 +4,7 @@
 //! placing large immutable blobs (`> inline_threshold`) under
 //! `<profile>/blobs/<sha256[0..2]>/<sha256>` using atomic temp-write + `sync_all` + rename.
 
-use std::fs::{self, File};
+use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
@@ -82,15 +82,17 @@ impl BlobStore {
         }
         let temp_path = shard.join(format!(".{sha256}.{}.tmp", Uuid::new_v4().simple()));
         let write_result = (|| -> io::Result<()> {
-            let mut file = File::create(&temp_path)?;
+            let mut options = OpenOptions::new();
+            options.write(true).create_new(true);
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::OpenOptionsExt;
+                options.mode(0o600);
+            }
+            let mut file = options.open(&temp_path)?;
             file.write_all(bytes)?;
             file.sync_all()?;
             drop(file);
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::PermissionsExt;
-                fs::set_permissions(&temp_path, fs::Permissions::from_mode(0o600))?;
-            }
             fs::rename(&temp_path, &target)?;
             Ok(())
         })();
@@ -159,6 +161,12 @@ mod tests {
         assert_eq!(byte_len, data.len());
         let expected_path = profile.join("blobs").join(&sha256[..2]).join(&sha256);
         assert!(expected_path.exists());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(&expected_path).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode, 0o600);
+        }
 
         // Idempotent deduplication.
         let second = store.put(data).unwrap();

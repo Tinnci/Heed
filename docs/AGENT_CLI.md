@@ -124,8 +124,10 @@ GUI 和 CLI 同时设置 `HEED_SHARED_CORE=1`，或 CLI 使用 `--shared-core`�
 旧 Seen、SMTP 开发命令仍然存在，发送的独立授权边界没有在本轮实现。
 
 元数据/正文的本地检索闭环已完成。内容阶段已接入 MIME 原文去重、Part/Attachment/Document/Chunk、
-文本提取、来源版本与可恢复解析任务。完整会话建模、PDF/Office/OCR 与完整沙箱、
-Embedding/向量/RRF、MCP 和受控发送工作流仍待后续迭代，不声称语义理解已经完成。
+文本提取、来源版本与可恢复解析任务；parser v3 另支持有界的 text-PDF 及 DOCX/XLSX/PPTX 提取，
+可选离线 E5 语义/混合检索已接入。stdio MCP 适配器（`scripts/heed_mcp.py`）已实现并可用，
+暴露搜索、读取、渲染、存储统计、批量读取、证据包、会话、附件、运行时状态、只读 `heed_backfill_bodies`
+及 `heed_sync_once` 工具。OCR、非 Linux x86_64 沙箱及受控发送工作流仍待后续迭代，不声称语义理解已经完成。
 
 ```sh
 cargo test -p heed-core

@@ -1,6 +1,6 @@
 # Current work
 
-Updated 2026-10-11; schema 15 task-aware intelligence delivery builds on `1b16e5f`. [Architecture](MAIL_CORE_DESIGN.md), [verification](docs/CORE_REFACTOR_PROGRESS.md) and [documentation index](docs/README.md) own the detailed facts.
+Updated 2026-10-11; current storage schema is 18 and parser version is 3 (intelligence delivery builds on `1b16e5f`). [Architecture](MAIL_CORE_DESIGN.md), [verification](docs/CORE_REFACTOR_PROGRESS.md) and [documentation index](docs/README.md) own the detailed facts.
 
 ## Delivered
 
@@ -8,7 +8,11 @@ The modular Rust/SQLite core, shared local/remote application services, Unix opt
 
 Durable automatic-indexing pause/resume, CLI/desktop contracts and recovery/admission tests are delivered; see [background intelligence](docs/BACKGROUND_INTELLIGENCE.md) for the completed goals and ordered next milestones.
 
-## Latest feature implementation — schema 16
+## Latest feature implementation — schema 18
+
+Schema 18 adds nullable `in_reply_to`/`references_json` columns for offline conversation threading without requiring cached raw MIME, paired with bounded `backfill-headers`, `backfill-bodies` (`BODYSTRUCTURE` text-part fallback), `sweep-blobs`, `HEED_READ_ONLY=1`, and the stdio MCP adapter (`scripts/heed_mcp.py`).
+
+### Earlier milestone — schema 16
 
 DOCX, XLSX and PPTX text extraction now uses bounded in-memory ZIP/XML parsing inside the existing confined parser worker. Worksheet labels and cell addresses, slide labels and document-section labels follow stored text into search, evidence, insights and source readback. Formula values are labeled as cached; images, charts, formula calculation and presentation notes remain outside this extractor. Parser version 3 queues reparsing when explicitly processing cached sources.
 

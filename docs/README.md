@@ -1,6 +1,6 @@
 # Documentation index
 
-Current implementation: 2026-10-11 background-indexing delivery (mail foundation `1b16e5f`), Rust 1.99.0, storage schema 13, parser version 2. Code, manifests and generated API checks verify implementation facts; proposed features are labelled in the roadmap.
+Current implementation: 2026-10-11 background-indexing delivery (mail foundation `1b16e5f`), Rust 1.99.0, storage schema 18, parser version 3. Code, manifests and generated API checks verify implementation facts; proposed features are labelled in the roadmap.
 
 | Topic | Current document |
 | --- | --- |
