@@ -132,6 +132,89 @@ class HeedAuthTests(unittest.TestCase):
         self.assertEqual(mod.exit_code_for_error("imap_deadline_exceeded"), 6)
         self.assertEqual(mod.exit_code_for_error("CORE_ERROR"), 1)
 
+    def test_probe_imap_uses_password_stdin_without_env(self):
+        captured: dict = {}
+
+        def fake_run(cmd, **kwargs):
+            captured["cmd"] = cmd
+            captured["env"] = kwargs["env"]
+            captured["input"] = kwargs["input"]
+            return mock.Mock(returncode=0, stdout='{"capabilities":[]}', stderr="")
+
+        with mock.patch.dict(os.environ, {"HEED_IMAP_PASSWORD": "leaked-env"}, clear=False):
+            with mock.patch("subprocess.run", side_effect=fake_run):
+                result = heed_auth.probe_imap_read_only(
+                    Path("/bin/heed-core"), Path("/tmp/imap.json"), "stdin-secret"
+                )
+        self.assertEqual(result, {"capabilities": []})
+        self.assertEqual(captured["cmd"][-1], "--password-stdin")
+        self.assertEqual(captured["input"], "stdin-secret\n")
+        self.assertNotIn("HEED_IMAP_PASSWORD", captured["env"])
+        self.assertEqual(captured["env"]["HEED_READ_ONLY"], "1")
+
+    def test_run_core_command_pipes_password_and_shared_core_routing(self):
+        import importlib.util
+        from types import SimpleNamespace
+
+        spec = importlib.util.spec_from_file_location(
+            "heed_cli_mod", Path(__file__).with_name("heed-cli.py")
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        captured: list[dict] = []
+
+        def fake_run(cmd, **kwargs):
+            captured.append({"cmd": cmd, "env": kwargs["env"], "input": kwargs["input"]})
+            return mock.Mock(returncode=0, stdout="{}\n", stderr="")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "imap.json"
+            cfg.write_text(json.dumps({"account_id": "acct"}))
+            with mock.patch.dict(os.environ, {"HEED_IMAP_PASSWORD": "env-secret"}, clear=False):
+                with mock.patch("subprocess.run", side_effect=fake_run):
+                    mod.run_core_command(
+                        Path("/bin/heed-core"),
+                        "sync-incremental",
+                        Path(tmp) / "db",
+                        cfg,
+                        config_path=cfg,
+                    )
+                    mod.run_core_command(
+                        Path("/bin/heed-core"), "backup-db", Path(tmp) / "db", Path(tmp) / "bak"
+                    )
+
+        self.assertIn("--password-stdin", captured[0]["cmd"])
+        self.assertEqual(captured[0]["input"], "env-secret\n")
+        self.assertNotIn("HEED_IMAP_PASSWORD", captured[0]["env"])
+        self.assertNotIn("--password-stdin", captured[1]["cmd"])
+        self.assertIsNone(captured[1]["input"])
+
+        cfg_path = Path("/tmp/imap.json")
+        self.assertEqual(
+            mod.core_config_for_command(
+                SimpleNamespace(
+                    command="sync", method=None, config=cfg_path, shared_core=True, fetch=False
+                )
+            ),
+            cfg_path,
+        )
+        self.assertEqual(
+            mod.core_config_for_command(
+                SimpleNamespace(
+                    command="read", method=None, config=cfg_path, shared_core=True, fetch=True
+                )
+            ),
+            cfg_path,
+        )
+        self.assertIsNone(
+            mod.core_config_for_command(
+                SimpleNamespace(
+                    command="read", method=None, config=cfg_path, shared_core=True, fetch=False
+                )
+            ),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

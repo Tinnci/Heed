@@ -161,12 +161,12 @@ def read_password_input(from_stdin: bool) -> str:
 
 def probe_imap_read_only(core_binary: Path, config_path: Path, password: str) -> dict[str, Any]:
     env = os.environ.copy()
+    env.pop("HEED_IMAP_PASSWORD", None)
     env["HEED_READ_ONLY"] = "1"
-    env["HEED_IMAP_PASSWORD"] = password
     proc = subprocess.run(
-        [str(core_binary), "probe-imap", str(config_path)],
+        [str(core_binary), "probe-imap", str(config_path), "--password-stdin"],
         env=env,
-        stdin=subprocess.DEVNULL,
+        input=f"{password}\n",
         capture_output=True,
         text=True,
         timeout=60,

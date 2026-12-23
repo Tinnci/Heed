@@ -301,10 +301,23 @@ def env_with_keyring_password(config_path: Path | None) -> dict[str, str]:
     return env
 
 
+def resolve_imap_password(config_path: Path | None) -> str | None:
+    if config_path is None:
+        return None
+    env_secret = os.environ.get("HEED_IMAP_PASSWORD")
+    if env_secret:
+        return env_secret
+    cfg = load_config(config_path)
+    return keyring_read_password(config_path.parent, cfg.get("account_id", ""))
+
+
 def core_config_for_command(args) -> Path | None:
     if args.config is None:
         return None
-    if args.shared_core and args.command in ("seen", "unseen"):
+    if args.shared_core and (
+        args.command in ("seen", "unseen", "sync")
+        or (args.command == "read" and getattr(args, "fetch", False))
+    ):
         return args.config
     if args.command == "rpc" and args.method in ONLINE_METHODS:
         return args.config
@@ -326,10 +339,19 @@ def exit_code_for_error(code: str) -> int:
 
 
 def run_core_command(binary: Path, command: str, *args: object, config_path: Path | None = None):
-    env = env_with_keyring_password(config_path)
+    env = os.environ.copy()
+    cmd = [str(binary), command, *(str(arg) for arg in args)]
+    stdin_data: str | None = None
+    if config_path is not None:
+        secret = resolve_imap_password(config_path)
+        env.pop("HEED_IMAP_PASSWORD", None)
+        if secret is not None:
+            cmd.append("--password-stdin")
+            stdin_data = f"{secret}\n"
     result = subprocess.run(
-        [str(binary), command, *(str(arg) for arg in args)],
+        cmd,
         env=env,
+        input=stdin_data,
         capture_output=True,
         text=True,
         timeout=120,
@@ -455,6 +477,12 @@ def main():
         type=int,
         default=20 * 1024 * 1024,
         help="max cumulative bytes (default 20 MiB)",
+    )
+    backfill.add_argument(
+        "--max-message-bytes",
+        type=int,
+        default=524288,
+        help="skip single messages larger than this RFC822.SIZE (default 512 KiB)",
     )
     pruning = commands.add_parser(
         "prune-shown", help="preview expired shown events; opens/feedback are retained"
@@ -709,9 +737,7 @@ def main():
             return
     if args.db is None:
         parser.error("--db is required for this command")
-    if args.shared_core and (
-        args.command in ("sync", "backup") or (args.command == "read" and args.fetch)
-    ):
+    if args.shared_core and args.command == "backfill-bodies":
         raise CoreError(
             "this development operation requires an exclusive profile",
             "SHARED_OPERATION_UNSUPPORTED",
@@ -720,10 +746,10 @@ def main():
 
     if not args.core.is_file():
         raise CoreError(f"core binary missing: {args.core}; run cargo build -p heed-core")
-    if args.command == "backup":
+    if args.command == "backup" and not args.shared_core:
         emit(run_core_command(args.core, "backup-db", args.db, args.output)[0], args.pretty)
         return
-    if args.command == "sync":
+    if args.command == "sync" and not args.shared_core:
         load_config(args.config)
         emit(
             run_core_command(
@@ -738,6 +764,8 @@ def main():
             raise CoreError("limit must be between 1 and 200", "INVALID_ARGUMENT")
         if args.max_bytes <= 0:
             raise CoreError("max_bytes must be > 0", "INVALID_ARGUMENT")
+        if args.max_message_bytes <= 0:
+            raise CoreError("max_message_bytes must be > 0", "INVALID_ARGUMENT")
         emit(
             run_core_command(
                 args.core,
@@ -748,18 +776,22 @@ def main():
                 args.limit,
                 "--max-bytes",
                 args.max_bytes,
+                "--max-message-bytes",
+                args.max_message_bytes,
                 config_path=args.config,
             )[0],
             args.pretty,
             compact=args.compact,
         )
         return
-    if args.command == "read" and args.fetch:
+    if args.command == "read" and args.fetch and not args.shared_core:
         load_config(args.config)
         run_core_command(
             args.core, "fetch-body", args.db, args.config, args.id, config_path=args.config
         )
-    if args.command in ("seen", "unseen") and args.config:
+    if (
+        args.command in ("seen", "unseen", "sync") or (args.command == "read" and args.fetch)
+    ) and args.config:
         load_config(args.config)
 
     # Read commands stay offline. Seen uses a separate flush after the RPC
@@ -791,7 +823,13 @@ def main():
         elif args.command in ("list", "priority"):
             method = "list_priority" if args.command == "priority" else "list_messages"
             result = core.call(method, {"limit": args.limit, "cursor": args.cursor})
+        elif args.command == "backup":
+            result = core.call("backup_database")
+        elif args.command == "sync":
+            result = core.call("sync_now")
         elif args.command == "read":
+            if args.fetch and args.shared_core:
+                core.call("fetch_body", {"id": args.id})
             result = core.call(
                 "get_message",
                 {

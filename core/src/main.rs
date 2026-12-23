@@ -74,8 +74,38 @@ fn emit_metrics_if_requested() {
     }
 }
 
+fn read_imap_password(from_stdin: bool) -> Result<String, Box<dyn Error>> {
+    if from_stdin {
+        use std::io::BufRead;
+        let mut line = String::new();
+        io::stdin().lock().read_line(&mut line)?;
+        while line.ends_with('\n') || line.ends_with('\r') {
+            line.pop();
+        }
+        if line.is_empty() {
+            return Err(CoreError::InvalidArgument("empty password on stdin".into()).into());
+        }
+        Ok(line)
+    } else {
+        Ok(std::env::var("HEED_IMAP_PASSWORD")
+            .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?)
+    }
+}
+
 fn run() -> Result<(), Box<dyn Error>> {
-    let args: Vec<String> = std::env::args().collect();
+    let raw_args: Vec<String> = std::env::args().collect();
+    let is_server = raw_args
+        .get(1)
+        .is_some_and(|c| matches!(c.as_str(), "serve" | "serve-shared" | "owner"));
+    let mut password_from_stdin = false;
+    let mut args = Vec::with_capacity(raw_args.len());
+    for (idx, arg) in raw_args.into_iter().enumerate() {
+        if idx >= 2 && !is_server && arg == "--password-stdin" {
+            password_from_stdin = true;
+        } else {
+            args.push(arg);
+        }
+    }
     if let Some(command) = args.get(1)
         && heed_core::read_only::is_enabled()
         && heed_core::read_only::is_blocked_cli_command(command)
@@ -128,8 +158,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         [_, command, db_path, config_path] if command == "sync-imap" => {
             let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
-            let password = std::env::var("HEED_IMAP_PASSWORD")
-                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let password = read_imap_password(password_from_stdin)?;
             let mut database = Database::open(Path::new(db_path))?;
             let report = scan_mailbox(&config, &password, &mut database)
                 .map_err(|error| heed_core::sync_error::sync_error_code(error.as_ref()))?;
@@ -139,8 +168,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         [_, command, db_path, config_path] if command == "sync-incremental" => {
             let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
-            let password = std::env::var("HEED_IMAP_PASSWORD")
-                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let password = read_imap_password(password_from_stdin)?;
             let mut database = Database::open(Path::new(db_path))?;
             database.begin_sync_attempt(&config.account_id, &config.mailbox, now_seconds())?;
             let result = sync_incremental(&config, &password, &mut database);
@@ -161,8 +189,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         [_, command, config_path] if command == "probe-imap" => {
             let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
-            let password = std::env::var("HEED_IMAP_PASSWORD")
-                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let password = read_imap_password(password_from_stdin)?;
             let raw = serde_json::to_value(probe_imap(&config, &password)?)?;
             let value = heed_core::redact::redact_json(&raw);
             println!("{}", serde_json::to_string_pretty(&value)?);
@@ -188,6 +215,7 @@ fn run() -> Result<(), Box<dyn Error>> {
                 serde_json::to_string(&run_backfill_bodies(
                     Path::new(db_path),
                     Path::new(config_path),
+                    password_from_stdin,
                     rest
                 )?)?
             );
@@ -196,8 +224,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         [_, command, db_path, config_path, entry_id] if command == "fetch-body" => {
             let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
-            let password = std::env::var("HEED_IMAP_PASSWORD")
-                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let password = read_imap_password(password_from_stdin)?;
             let database = Database::open(Path::new(db_path))?;
             let reference = database.remote_entry_ref(entry_id, &config.account_id)?
                 .ok_or(CoreError::NotFound)?;
@@ -228,8 +255,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         [_, command, db_path, config_path] if command == "flush-seen" => {
             let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
-            let password = std::env::var("HEED_IMAP_PASSWORD")
-                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let password = read_imap_password(password_from_stdin)?;
             let database = Arc::new(Mutex::new(Database::open(Path::new(db_path))?));
             let control=heed_core::remote_work::RemoteControl::new(configured_timeout(heed_core::seen_service::BATCH_WALL_TIME)?);
             let batch = heed_core::seen_service::run_batch(
@@ -245,7 +271,11 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         [_, command, db_path, config_path] if command == "flush-smtp" => {
             let config: SmtpConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
-            let password = std::env::var("HEED_SMTP_PASSWORD").ok();
+            let password = if password_from_stdin {
+                Some(read_imap_password(true)?)
+            } else {
+                std::env::var("HEED_SMTP_PASSWORD").ok()
+            };
             let mut database = Database::open(Path::new(db_path))?;
             while let Some(record) = flush_one(&config, password.as_deref(), &mut database)? {
                 println!("{}", serde_json::to_string(&record)?);
@@ -257,8 +287,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         [_, command, db_path, config_path] if command == "flush-sent" => {
             let config: SentCopyConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
-            let password = std::env::var("HEED_IMAP_PASSWORD")
-                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let password = read_imap_password(password_from_stdin)?;
             let mut database = Database::open(Path::new(db_path))?;
             while let Some(record) = flush_sent_copy(&config, &password, &mut database)? {
                 println!("{}", serde_json::to_string(&record)?);
@@ -270,23 +299,23 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         [_, command, db_path, config_path, command_id] if command == "reconcile-sent" => {
             let config: SentCopyConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
-            let password = std::env::var("HEED_IMAP_PASSWORD")
-                .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+            let password = read_imap_password(password_from_stdin)?;
             let mut database = Database::open(Path::new(db_path))?;
             println!("{}", serde_json::to_string(&reconcile_sent_copy(&config, &password, &mut database, command_id)?)?);
             Ok(())
         }
         _ => {
-            Err("usage: heed-core --version|-V|version | serve|serve-shared <database> [imap-config.json] | owner <database> [imap-config.json] | backup-db <database> <destination> | sweep-blobs <database> [--apply] | cache-mime|ingest-mime <database> <entry-id> <source.eml> | rebuild-priority <database> | evaluate-priority <fixture.json> | sync-fixture <database> <fixture.json> | prepare-mail <database> <draft.json> | probe-imap <config.json> | sync-imap <database> <config.json> | sync-incremental <database> <config.json> | backfill-bodies <database> <config.json> [--limit N] [--max-bytes M] | fetch-body <database> <config.json> <entry-id> | flush-seen <database> <config.json> | flush-smtp <database> <config.json> | flush-sent <database> <config.json> | reconcile-sent <database> <config.json> <command-id>".into())
+            Err("usage: heed-core --version|-V|version | serve|serve-shared <database> [imap-config.json] | owner <database> [imap-config.json] | backup-db <database> <destination> | sweep-blobs <database> [--apply] | cache-mime|ingest-mime <database> <entry-id> <source.eml> | rebuild-priority <database> | evaluate-priority <fixture.json> | sync-fixture <database> <fixture.json> | prepare-mail <database> <draft.json> | probe-imap <config.json> [--password-stdin] | sync-imap <database> <config.json> [--password-stdin] | sync-incremental <database> <config.json> [--password-stdin] | backfill-bodies <database> <config.json> [--limit N] [--max-bytes M] [--max-message-bytes M] [--password-stdin] | fetch-body <database> <config.json> <entry-id> [--password-stdin] | flush-seen <database> <config.json> [--password-stdin] | flush-smtp <database> <config.json> [--password-stdin] | flush-sent <database> <config.json> [--password-stdin] | reconcile-sent <database> <config.json> <command-id> [--password-stdin]".into())
         }
     }
 }
 
 use heed_core::runtime::{CoreRuntime, SyncConfig};
 
-fn parse_backfill_options(args: &[String]) -> Result<(usize, usize), Box<dyn Error>> {
+fn parse_backfill_options(args: &[String]) -> Result<(usize, usize, usize), Box<dyn Error>> {
     let mut limit: usize = 20;
     let mut max_bytes: usize = 20 * 1024 * 1024;
+    let mut max_message_bytes: usize = 512 * 1024;
     let mut i = 0;
     while i < args.len() {
         let arg = args[i].as_str();
@@ -314,6 +343,18 @@ fn parse_backfill_options(args: &[String]) -> Result<(usize, usize), Box<dyn Err
             max_bytes = val
                 .parse::<usize>()
                 .map_err(|_| CoreError::InvalidArgument("invalid --max-bytes value".into()))?;
+        } else if arg == "--max-message-bytes" {
+            i += 1;
+            let val = args.get(i).ok_or_else(|| {
+                CoreError::InvalidArgument("--max-message-bytes requires a value".into())
+            })?;
+            max_message_bytes = val.parse::<usize>().map_err(|_| {
+                CoreError::InvalidArgument("invalid --max-message-bytes value".into())
+            })?;
+        } else if let Some(val) = arg.strip_prefix("--max-message-bytes=") {
+            max_message_bytes = val.parse::<usize>().map_err(|_| {
+                CoreError::InvalidArgument("invalid --max-message-bytes value".into())
+            })?;
         } else {
             return Err(CoreError::InvalidArgument(format!(
                 "unknown backfill-bodies option: {arg}"
@@ -328,22 +369,28 @@ fn parse_backfill_options(args: &[String]) -> Result<(usize, usize), Box<dyn Err
     if max_bytes == 0 {
         return Err(CoreError::InvalidArgument("--max-bytes must be greater than 0".into()).into());
     }
-    Ok((limit, max_bytes))
+    if max_message_bytes == 0 {
+        return Err(CoreError::InvalidArgument(
+            "--max-message-bytes must be greater than 0".into(),
+        )
+        .into());
+    }
+    Ok((limit, max_bytes, max_message_bytes))
 }
 
 fn run_backfill_bodies(
     db_path: &Path,
     config_path: &Path,
+    password_from_stdin: bool,
     args: &[String],
 ) -> Result<Value, Box<dyn Error>> {
     use heed_core::db::RemoteEntryRef;
     use heed_core::imap_source::fetch_message_bodies_batch;
     use rusqlite::{Connection, OpenFlags};
 
-    let (limit, max_bytes) = parse_backfill_options(args)?;
+    let (limit, max_bytes, max_message_bytes) = parse_backfill_options(args)?;
     let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
-    let password = std::env::var("HEED_IMAP_PASSWORD")
-        .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
+    let password = read_imap_password(password_from_stdin)?;
     let database = Database::open(db_path)?;
     let (items, missing_before) = {
         let conn = Connection::open_with_flags(db_path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
@@ -398,6 +445,7 @@ fn run_backfill_bodies(
         &password,
         &items,
         max_bytes,
+        Some(max_message_bytes),
         |entry_id, reference, raw| {
             content_service::ingest(
                 &database,
@@ -415,6 +463,7 @@ fn run_backfill_bodies(
         "requested": summary.requested,
         "fetched": summary.fetched,
         "skipped": summary.skipped,
+        "skipped_oversized": summary.skipped_oversized,
         "bytes": summary.bytes,
         "remaining_missing": remaining_missing,
         "stopped_reason": summary.stopped_reason,

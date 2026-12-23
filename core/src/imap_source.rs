@@ -654,8 +654,14 @@ pub fn fetch_message_body_controlled(
     finish_imap_timer(timer, control, result)
 }
 
-fn fetch_body_on_session<T: Read + Write>(session: &mut Session<T>, uid: u32) -> Result<Vec<u8>> {
-    const MAX_MIME: usize = crate::content::MAX_MIME_BYTES;
+fn fetch_body_on_session<T: Read + Write>(
+    session: &mut Session<T>,
+    uid: u32,
+    max_message_bytes: Option<usize>,
+) -> Result<Vec<u8>> {
+    let max_mime = max_message_bytes.map_or(crate::content::MAX_MIME_BYTES, |limit| {
+        limit.min(crate::content::MAX_MIME_BYTES)
+    });
     let bounded_error = |error: imap::Error| -> Box<dyn Error> {
         if matches!(&error, imap::Error::Io(io) if io.get_ref().is_some_and(|source| source.is::<imap::error::ResponseLimitExceeded>()))
         {
@@ -673,15 +679,15 @@ fn fetch_body_on_session<T: Read + Write>(session: &mut Session<T>, uid: u32) ->
         .find(|item| item.uid == Some(uid))
         .and_then(|item| item.size)
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "server omitted message size"))?;
-    if size as usize > MAX_MIME {
+    if size as usize > max_mime {
         return Err(crate::error::CoreError::ContentTooLarge.into());
     }
     // Ask for at most budget+1; the parser-side budget also handles a noncompliant peer.
-    session.set_response_limit(MAX_MIME + 65536);
+    session.set_response_limit(max_mime + 65536);
     let fetches = session
         .uid_fetch(
             uid.to_string(),
-            format!("(UID BODY.PEEK[]<0.{}>)", MAX_MIME + 1),
+            format!("(UID BODY.PEEK[]<0.{}>)", max_mime + 1),
         )
         .map_err(bounded_error)?;
     let fetched = fetches
@@ -692,7 +698,7 @@ fn fetch_body_on_session<T: Read + Write>(session: &mut Session<T>, uid: u32) ->
         .body()
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "server omitted message body"))?
         .to_vec();
-    if raw.len() > MAX_MIME {
+    if raw.len() > max_mime {
         return Err(crate::error::CoreError::ContentTooLarge.into());
     }
     if raw.len() != size as usize {
@@ -706,6 +712,7 @@ pub struct BodyBackfillSummary {
     pub requested: usize,
     pub fetched: usize,
     pub skipped: usize,
+    pub skipped_oversized: usize,
     pub bytes: usize,
     pub stopped_reason: &'static str,
 }
@@ -717,6 +724,7 @@ pub fn fetch_message_bodies_batch(
     password: &str,
     items: &[(String, RemoteEntryRef)],
     max_bytes: usize,
+    max_message_bytes: Option<usize>,
     mut on_message: impl FnMut(&str, &RemoteEntryRef, Vec<u8>) -> Result<()>,
 ) -> Result<BodyBackfillSummary> {
     let control = default_control(300)?;
@@ -726,6 +734,7 @@ pub fn fetch_message_bodies_batch(
             requested: items.len(),
             fetched: 0,
             skipped: 0,
+            skipped_oversized: 0,
             bytes: 0,
             stopped_reason: "completed",
         };
@@ -760,7 +769,7 @@ pub fn fetch_message_bodies_batch(
                 summary.skipped += 1;
                 continue;
             };
-            let raw = match fetch_body_on_session(&mut session, uid) {
+            let raw = match fetch_body_on_session(&mut session, uid, max_message_bytes) {
                 Ok(raw) => raw,
                 Err(err) => {
                     if control.check().is_err() {
@@ -769,10 +778,15 @@ pub fn fetch_message_bodies_batch(
                     }
                     if matches!(
                         err.downcast_ref::<crate::error::CoreError>(),
-                        Some(
-                            crate::error::CoreError::ContentTooLarge
-                                | crate::error::CoreError::ContentChanged
-                        )
+                        Some(crate::error::CoreError::ContentTooLarge)
+                    ) {
+                        summary.skipped += 1;
+                        summary.skipped_oversized += 1;
+                        continue;
+                    }
+                    if matches!(
+                        err.downcast_ref::<crate::error::CoreError>(),
+                        Some(crate::error::CoreError::ContentChanged)
                     ) || err
                         .downcast_ref::<io::Error>()
                         .is_some_and(|e| e.kind() == io::ErrorKind::NotFound)
@@ -826,7 +840,7 @@ fn fetch_message_body_inner(
         .into());
     }
     let uid = u32::try_from(reference.uid)?;
-    let raw = fetch_body_on_session(&mut session, uid)?;
+    let raw = fetch_body_on_session(&mut session, uid, None)?;
     let _ = session.logout();
     Ok(raw)
 }

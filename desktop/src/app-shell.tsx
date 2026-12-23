@@ -16,6 +16,7 @@ export type ShellState = {
   connected: boolean;
   readOnly?: boolean;
   coreVersion?: string | null;
+  updateStatus?: string;
   recoveryText: string;
   recoveryBusy: boolean;
 };
@@ -220,6 +221,7 @@ function AppShell({
           更新登录密码
         </Button>
         {state.coreVersion && <p id="core-version">Core {state.coreVersion}</p>}
+        {state.updateStatus && <p id="update-status">{state.updateStatus}</p>}
       </dialog>
     </>
   );

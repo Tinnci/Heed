@@ -29,6 +29,7 @@ import {
   themeStorageKey,
   type ThemeState,
 } from "./theme";
+import { describeUpdateStatus, type UpdateStatus } from "./update-state";
 
 const page = createPageLifecycle();
 const nativeListeners = new AbortController();
@@ -695,3 +696,13 @@ listen(document, "keydown", (event) => {
 });
 
 void mail.start();
+if (typeof invoke === "function") {
+  void (async () => {
+    try {
+      const status = await invoke<UpdateStatus>("get_update_status");
+      if (page.alive()) patchShell({ updateStatus: describeUpdateStatus(status) });
+    } catch {
+      // Non-Tauri preview builds do not register get_update_status.
+    }
+  })();
+}
