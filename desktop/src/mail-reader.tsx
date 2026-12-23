@@ -88,23 +88,27 @@ function ContentPanel({
         <fieldset disabled={content.loading}>
           <legend>分析证据预览</legend>
           <p>正文始终包含；仅包含勾选的附件文本。此预览不生成摘要。</p>
-          {content.manifest.attachments.map((a) => (
-            <label key={a.id} className="reader-evidence-option">
-              <Checkbox
-                checked={attachments.includes(a.id)}
-                onCheckedChange={(checked) => {
-                  const isChecked = checked === true;
-                  setAttachments((previous) =>
-                    isChecked ? [...previous, a.id] : previous.filter((id) => id !== a.id),
-                  );
-                  controller.invalidateEvidence();
-                }}
-              />
-              <span>
-                {a.filename || "未命名附件"} · {a.extraction}
-              </span>
-            </label>
-          ))}
+          {content.manifest.attachments.map((a) => {
+            const checkboxId = `evidence-attachment-${a.id}`;
+            return (
+              <div key={a.id} className="reader-evidence-option">
+                <Checkbox
+                  id={checkboxId}
+                  checked={attachments.includes(a.id)}
+                  onCheckedChange={(checked) => {
+                    const isChecked = checked === true;
+                    setAttachments((previous) =>
+                      isChecked ? [...previous, a.id] : previous.filter((id) => id !== a.id),
+                    );
+                    controller.invalidateEvidence();
+                  }}
+                />
+                <label htmlFor={checkboxId}>
+                  {a.filename || "未命名附件"} · {a.extraction}
+                </label>
+              </div>
+            );
+          })}
           {content.manifest.source_version === undefined && (
             <p>当前邮件没有可用的缓存来源；提取状态：{content.manifest.coverage.state}。</p>
           )}
