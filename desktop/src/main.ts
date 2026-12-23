@@ -116,6 +116,10 @@ app.innerHTML = `
         <p>执行时会重新计算截止时间，实际删除数可能与预览不同。此操作不会启用自动清理。</p>
         <div class="sync-row"><button data-slot="button" id="retention-preview" type="button">预览</button><button data-slot="button" id="retention-apply" type="button" disabled>删除过期显示记录</button></div>
       </div></details>
+      <details id="runtime-status-section"><summary>运行诊断（只读）</summary><div class="setup-form">
+        <p id="runtime-status-message" role="status">展开时按需读取本地核心状态与计时摘要。</p>
+        <button data-slot="button" id="runtime-status-refresh" type="button">刷新诊断</button>
+      </div></details>
     </div>
   </dialog>
   <dialog id="password-dialog" class="password-dialog" aria-labelledby="password-title">
@@ -449,6 +453,62 @@ listen(exportStart, "click", () => {
   void maintenanceFlow.exportEvents();
 });
 listen(backupPath, "click", () => backupPath.select());
+const runtimeStatusSection = element<HTMLDetailsElement>("runtime-status-section");
+const runtimeStatusMessage = element<HTMLParagraphElement>("runtime-status-message");
+const runtimeStatusRefresh = element<HTMLButtonElement>("runtime-status-refresh");
+let runtimeStatusLoading = false;
+async function loadRuntimeStatus() {
+  if (!page.alive() || !page.connected() || runtimeStatusLoading) return;
+  if (!coreCapabilities.includes("get_runtime_status")) {
+    runtimeStatusMessage.textContent = "当前邮件核心不支持运行诊断。";
+    return;
+  }
+  runtimeStatusLoading = true;
+  runtimeStatusRefresh.disabled = true;
+  runtimeStatusMessage.textContent = "正在读取运行诊断…";
+  try {
+    const status = await rpc<{
+      read_only?: boolean;
+      pdf_available?: boolean;
+      storage: {
+        sqlite_allocated_bytes: number;
+        jobs: Array<{ kind: string; status: string; count: number }>;
+      };
+      timings: {
+        samples: Record<string, { count: number }>;
+      };
+      layout?: { blobs_bytes: number; blobs_files: number; index_db_bytes: number };
+    }>("get_runtime_status", {});
+    if (!page.alive()) return;
+    const jobCount = status.storage.jobs.reduce((sum, job) => sum + job.count, 0);
+    const samples = Object.entries(status.timings.samples)
+      .map(([name, sample]) => `${name}=${sample.count}`)
+      .join(", ");
+    const layout = status.layout
+      ? ` · blobs=${status.layout.blobs_bytes}B(${status.layout.blobs_files}) · index_db=${status.layout.index_db_bytes}B`
+      : "";
+    runtimeStatusMessage.textContent =
+      [
+        `read_only=${status.read_only === true ? "true" : "false"}`,
+        `pdf_available=${status.pdf_available === true ? "true" : "false"}`,
+        `sqlite_allocated_bytes=${status.storage.sqlite_allocated_bytes}`,
+        `jobs=${jobCount}`,
+        samples ? `timings: ${samples}` : "timings: none",
+      ].join(" · ") + layout;
+  } catch (error) {
+    if (!page.alive()) return;
+    runtimeStatusMessage.textContent = `无法读取运行诊断：${errorText(error)}`;
+  } finally {
+    runtimeStatusLoading = false;
+    if (page.alive()) runtimeStatusRefresh.disabled = !page.connected();
+  }
+}
+listen(runtimeStatusSection, "toggle", () => {
+  if (runtimeStatusSection.open) void loadRuntimeStatus();
+});
+listen(runtimeStatusRefresh, "click", () => {
+  void loadRuntimeStatus();
+});
 listen(backupStart, "click", () => {
   void maintenanceFlow.backup();
 });

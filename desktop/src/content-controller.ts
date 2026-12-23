@@ -1,5 +1,5 @@
 import type {
-  CoreClient,
+  DesktopClient,
   ContentManifest,
   DocumentChunk,
   ContentSearchPage,
@@ -18,7 +18,7 @@ export type ContentState = Readonly<{
 // Selection and request generations fence all late reads, including continuation.
 // Reads never fetch remote content, mark Seen, or start indexing implicitly.
 export function createContentController(
-  client: CoreClient,
+  client: DesktopClient,
   publish: (state: ContentState) => void,
 ) {
   let state: ContentState = {

@@ -64,6 +64,7 @@ struct SyncControl {
 
 pub struct CoreRuntime {
     executable: PathBuf,
+    db_path: PathBuf,
     database: Arc<Mutex<Database>>,
     worker: Option<SyncWake>,
     body_fetch: Mutex<()>,
@@ -245,6 +246,7 @@ impl CoreRuntime {
         });
         Ok(Self {
             executable,
+            db_path: path.to_path_buf(),
             database,
             worker,
             body_fetch: Mutex::new(()),
@@ -381,8 +383,17 @@ impl CoreRuntime {
                     self.content_generation.fetch_add(1, Ordering::AcqRel);
                     Ok(result)
                 } else {
+                    let layout = crate::storage_engine::StorageLayout::usage_for_db(&self.db_path)
+                        .ok()
+                        .map(|usage| {
+                            json!({
+                                "blobs_bytes": usage.external_blob_bytes,
+                                "blobs_files": usage.external_blob_count,
+                                "index_db_bytes": usage.index_db_bytes,
+                            })
+                        });
                     Ok(
-                        json!({"storage":db.runtime_storage_status()?,"timings":crate::runtime_metrics::snapshot(),"pdf_available":crate::worker_sandbox::supported(),"read_only":crate::read_only::is_enabled()}),
+                        json!({"storage":db.runtime_storage_status()?,"layout":layout,"timings":crate::runtime_metrics::snapshot(),"pdf_available":crate::worker_sandbox::supported(),"read_only":crate::read_only::is_enabled()}),
                     )
                 }
             })();

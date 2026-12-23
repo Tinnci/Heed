@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./components/ui/button";
-import type { CoreClient, MessageInsights } from "./generated/core-api";
+import type { DesktopClient, MessageInsights } from "./generated/core-api";
 
 type InsightsPanelProps = {
   entry: string;
   version: number | undefined;
   attachments: readonly string[];
-  client: CoreClient;
+  client: DesktopClient;
   allowed: (method: string) => boolean;
   openSource: (document: string, offset: number, version: number) => void;
 };

@@ -71,10 +71,19 @@ impl StorageLayout {
 
     /// Computes logical file sizes across all three storage tiers.
     pub fn usage(&self) -> io::Result<StorageUsage> {
-        let fact_db_bytes = file_len_or_zero(&self.fact_db_path())?;
-        let index_db_bytes = file_len_or_zero(&IndexDatabase::index_path(&self.profile_dir))?;
-        let (external_blob_count, external_blob_bytes) =
-            scan_blob_dir(&self.profile_dir.join("blobs"))?;
+        Self::usage_for_db(&self.fact_db_path())
+    }
+
+    /// Computes logical file sizes for an arbitrary database path and its sibling
+    /// `blobs/` directory and `index.db` without creating any directories or files.
+    pub fn usage_for_db(db_path: &Path) -> io::Result<StorageUsage> {
+        let profile_dir = db_path
+            .parent()
+            .filter(|parent| !parent.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."));
+        let fact_db_bytes = file_len_or_zero(db_path)?;
+        let index_db_bytes = file_len_or_zero(&IndexDatabase::index_path(profile_dir))?;
+        let (external_blob_count, external_blob_bytes) = scan_blob_dir(&profile_dir.join("blobs"))?;
         Ok(StorageUsage {
             fact_db_bytes,
             index_db_bytes,
@@ -224,6 +233,23 @@ mod tests {
 
         let after = layout.usage().unwrap();
         assert_eq!(after.external_blob_count, 1);
+        fs::remove_dir_all(profile).unwrap();
+    }
+
+    #[test]
+    fn usage_for_db_is_read_only_when_optional_tiers_do_not_exist() {
+        let profile = std::env::temp_dir().join(format!("heed-storage-ro-{}", Uuid::new_v4()));
+        fs::create_dir_all(&profile).unwrap();
+        let db_path = profile.join("custom.sqlite");
+        fs::write(&db_path, b"sqlite-bytes").unwrap();
+
+        let usage = StorageLayout::usage_for_db(&db_path).unwrap();
+        assert_eq!(usage.fact_db_bytes, 12);
+        assert_eq!(usage.index_db_bytes, 0);
+        assert_eq!(usage.external_blob_bytes, 0);
+        assert_eq!(usage.external_blob_count, 0);
+        assert!(!profile.join("blobs").exists());
+        assert!(!profile.join("index.db").exists());
         fs::remove_dir_all(profile).unwrap();
     }
 }

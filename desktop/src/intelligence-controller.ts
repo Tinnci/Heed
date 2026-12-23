@@ -1,8 +1,8 @@
 import type {
   BackgroundIndexingStatus,
   ContentSearchPage,
-  CoreClient,
   CoreMethods,
+  DesktopClient,
   SemanticStatus,
 } from "./generated/core-api";
 import { createContentController } from "./content-controller.ts";
@@ -29,7 +29,7 @@ export type IntelligenceState = Readonly<{
 // generations so a refresh cannot replace a newer pause or search result.
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export function createIntelligenceController(client: CoreClient, publish: () => void) {
+export function createIntelligenceController(client: DesktopClient, publish: () => void) {
   let state: IntelligenceState = {
     capabilities: [],
     background: null,

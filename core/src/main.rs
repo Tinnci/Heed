@@ -163,7 +163,23 @@ fn run() -> Result<(), Box<dyn Error>> {
             let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
             let password = std::env::var("HEED_IMAP_PASSWORD")
                 .map_err(|_| "HEED_IMAP_PASSWORD must be set for this development command")?;
-            println!("{}", serde_json::to_string_pretty(&probe_imap(&config, &password)?)?);
+            let raw = serde_json::to_value(probe_imap(&config, &password)?)?;
+            let value = heed_core::redact::redact_json(&raw);
+            println!("{}", serde_json::to_string_pretty(&value)?);
+            Ok(())
+        }
+        [_, command, db_path] if command == "sweep-blobs" => {
+            println!(
+                "{}",
+                serde_json::to_string(&run_sweep_blobs(Path::new(db_path), false)?)?
+            );
+            Ok(())
+        }
+        [_, command, db_path, flag] if command == "sweep-blobs" && flag == "--apply" => {
+            println!(
+                "{}",
+                serde_json::to_string(&run_sweep_blobs(Path::new(db_path), true)?)?
+            );
             Ok(())
         }
         [_, command, db_path, config_path, entry_id] if command == "fetch-body" => {
@@ -249,12 +265,102 @@ fn run() -> Result<(), Box<dyn Error>> {
             Ok(())
         }
         _ => {
-            Err("usage: heed-core --version|-V|version | serve|serve-shared <database> [imap-config.json] | owner <database> [imap-config.json] | backup-db <database> <destination> | cache-mime|ingest-mime <database> <entry-id> <source.eml> | rebuild-priority <database> | evaluate-priority <fixture.json> | sync-fixture <database> <fixture.json> | prepare-mail <database> <draft.json> | probe-imap <config.json> | sync-imap <database> <config.json> | sync-incremental <database> <config.json> | fetch-body <database> <config.json> <entry-id> | flush-seen <database> <config.json> | flush-smtp <database> <config.json> | flush-sent <database> <config.json> | reconcile-sent <database> <config.json> <command-id>".into())
+            Err("usage: heed-core --version|-V|version | serve|serve-shared <database> [imap-config.json] | owner <database> [imap-config.json] | backup-db <database> <destination> | sweep-blobs <database> [--apply] | cache-mime|ingest-mime <database> <entry-id> <source.eml> | rebuild-priority <database> | evaluate-priority <fixture.json> | sync-fixture <database> <fixture.json> | prepare-mail <database> <draft.json> | probe-imap <config.json> | sync-imap <database> <config.json> | sync-incremental <database> <config.json> | fetch-body <database> <config.json> <entry-id> | flush-seen <database> <config.json> | flush-smtp <database> <config.json> | flush-sent <database> <config.json> | reconcile-sent <database> <config.json> <command-id>".into())
         }
     }
 }
 
 use heed_core::runtime::{CoreRuntime, SyncConfig};
+
+fn run_sweep_blobs(db_path: &Path, apply: bool) -> Result<Value, Box<dyn Error>> {
+    use std::collections::HashSet;
+
+    if apply && heed_core::read_only::is_enabled() {
+        return Err(CoreError::ReadOnly.into());
+    }
+    if !db_path.is_file() {
+        return Err("source database does not exist".into());
+    }
+    let _database = Database::open(db_path)?;
+    let ro =
+        rusqlite::Connection::open_with_flags(db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let mut referenced = HashSet::new();
+    let mut stmt = ro.prepare(
+        "SELECT id FROM mime_sources
+         UNION
+         SELECT id FROM attachment_blobs",
+    )?;
+    let rows = stmt.query_map([], |row| row.get::<_, String>(0))?;
+    for id in rows {
+        referenced.insert(id?);
+    }
+    drop(stmt);
+    drop(ro);
+
+    let profile_dir = db_path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    if apply {
+        let layout = heed_core::storage_engine::StorageLayout::new(profile_dir);
+        let report = layout.sweep_orphan_blobs(&referenced)?;
+        return Ok(json!({
+            "dry_run": false,
+            "deleted_count": report.deleted_count,
+            "reclaimed_bytes": report.reclaimed_bytes,
+            "retained_count": report.retained_count,
+            "skipped_entries": report.skipped_entries,
+        }));
+    }
+
+    let blobs_root = profile_dir.join("blobs");
+    let mut orphan_count = 0usize;
+    let mut reclaimed_bytes = 0u64;
+    let mut retained_count = 0usize;
+    let mut skipped_entries = 0usize;
+    if blobs_root.exists() {
+        for shard_entry in std::fs::read_dir(&blobs_root)? {
+            let shard_path = shard_entry?.path();
+            if !shard_path.is_dir() {
+                skipped_entries += 1;
+                continue;
+            }
+            for item in std::fs::read_dir(&shard_path)? {
+                let item = item?;
+                let path = item.path();
+                if !path.is_file() {
+                    skipped_entries += 1;
+                    continue;
+                }
+                let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+                    skipped_entries += 1;
+                    continue;
+                };
+                let is_sha256 = name.len() == 64
+                    && name
+                        .bytes()
+                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+                if !is_sha256 {
+                    skipped_entries += 1;
+                    continue;
+                }
+                if referenced.contains(name) {
+                    retained_count += 1;
+                } else {
+                    orphan_count += 1;
+                    reclaimed_bytes += item.metadata()?.len();
+                }
+            }
+        }
+    }
+    Ok(json!({
+        "dry_run": true,
+        "orphan_count": orphan_count,
+        "reclaimed_bytes": reclaimed_bytes,
+        "retained_count": retained_count,
+        "skipped_entries": skipped_entries,
+    }))
+}
 
 fn now_seconds() -> i64 {
     SystemTime::now()

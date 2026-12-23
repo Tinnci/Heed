@@ -104,6 +104,9 @@ pub struct ImapProbe {
     pub uidvalidity: Option<u32>,
     pub uidnext: Option<u32>,
     pub highest_modseq: Option<u64>,
+    pub sync_mode: String,
+    pub idle_supported: bool,
+    pub move_strategy: MoveStrategy,
 }
 
 impl ImapProbe {
@@ -199,6 +202,16 @@ fn probe_imap_inner(
     mailboxes.sort_by(|a, b| a.name.cmp(&b.name));
     let mailbox = session.examine(&config.mailbox)?;
     let _ = session.logout();
+    let sync_caps = SyncCapabilities::from_capabilities(&capability_names);
+    let sync_mode = match crate::imap_sync_proto::choose_sync_mode(
+        &sync_caps,
+        mailbox.highest_mod_seq.is_some(),
+    ) {
+        crate::imap_sync_proto::SyncMode::Qresync => "qresync",
+        crate::imap_sync_proto::SyncMode::Condstore => "condstore",
+        crate::imap_sync_proto::SyncMode::UidScan => "uid_scan",
+    }
+    .to_owned();
     Ok(ImapProbe {
         account_id: config.account_id.clone(),
         capabilities: capability_names,
@@ -207,6 +220,9 @@ fn probe_imap_inner(
         uidvalidity: mailbox.uid_validity,
         uidnext: mailbox.uid_next,
         highest_modseq: mailbox.highest_mod_seq,
+        sync_mode,
+        idle_supported: sync_caps.idle,
+        move_strategy: sync_caps.move_strategy,
     })
 }
 
@@ -836,14 +852,25 @@ mod sync_capability_tests {
     use super::{ImapProbe, MailboxProbe, MoveStrategy, SyncCapabilities};
 
     fn probe_with(capabilities: &[&str], mailboxes: Vec<MailboxProbe>) -> ImapProbe {
+        let capabilities: Vec<String> = capabilities.iter().map(|s| (*s).to_owned()).collect();
+        let sync_caps = SyncCapabilities::from_capabilities(&capabilities);
+        let sync_mode = match crate::imap_sync_proto::choose_sync_mode(&sync_caps, false) {
+            crate::imap_sync_proto::SyncMode::Qresync => "qresync",
+            crate::imap_sync_proto::SyncMode::Condstore => "condstore",
+            crate::imap_sync_proto::SyncMode::UidScan => "uid_scan",
+        }
+        .to_owned();
         ImapProbe {
             account_id: "acct".into(),
-            capabilities: capabilities.iter().map(|s| (*s).to_owned()).collect(),
+            capabilities,
             mailboxes,
             selected_mailbox: "INBOX".into(),
             uidvalidity: Some(1),
             uidnext: Some(10),
             highest_modseq: None,
+            sync_mode,
+            idle_supported: sync_caps.idle,
+            move_strategy: sync_caps.move_strategy,
         }
     }
 

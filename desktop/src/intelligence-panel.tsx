@@ -5,7 +5,7 @@ import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
 import { NativeSelect } from "./components/ui/native-select";
 import { createIntelligenceController } from "./intelligence-controller";
-import type { CoreClient } from "./generated/core-api";
+import type { DesktopClient } from "./generated/core-api";
 import "./intelligence-panel.css";
 
 type Controller = ReturnType<typeof createIntelligenceController>;
@@ -323,7 +323,7 @@ function IntelligencePanel({ controller, close }: { controller: Controller; clos
   );
 }
 
-export function mountIntelligencePanel(container: HTMLElement, client: CoreClient) {
+export function mountIntelligencePanel(container: HTMLElement, client: DesktopClient) {
   const dialog = document.createElement("dialog");
   dialog.className = "password-dialog maintenance-dialog heed-components intelligence-dialog";
   dialog.setAttribute("aria-labelledby", "intelligence-title");

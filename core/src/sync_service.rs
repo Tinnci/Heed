@@ -107,7 +107,13 @@ pub fn incremental(
             .as_ref()
             .is_none_or(|s| s.uidvalidity != u64::from(observation.uidvalidity))
         {
-            let report = reconcile(store, &mut session, scope, None)?;
+            let upper = uidnext.saturating_sub(1);
+            let initial_range = (upper > WINDOW).then_some(UidRange {
+                first: upper.saturating_sub(WINDOW - 1).max(1),
+                last: upper,
+                next_history_cursor: None,
+            });
+            let report = reconcile(store, &mut session, scope, initial_range)?;
             session.close();
             return Ok(report);
         }

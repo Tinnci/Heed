@@ -2,8 +2,8 @@ import type {
   AnalysisJob,
   AnalysisReceipt,
   AnalysisResult,
-  CoreClient,
   CoreMethods,
+  DesktopClient,
 } from "./generated/core-api";
 export type AnalysisState = Readonly<{
   status: CoreMethods["get_analysis_status"]["result"] | null;
@@ -20,7 +20,7 @@ export type AnalysisState = Readonly<{
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export function createAnalysisController(
-  client: CoreClient,
+  client: DesktopClient,
   allowed: (method: string) => boolean,
   publish: () => void,
   newId = () => crypto.randomUUID(),

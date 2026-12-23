@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "./components/ui/button";
 import { createAnalysisController } from "./analysis-controller";
-import type { CoreClient, EvidencePassage } from "./generated/core-api";
+import type { DesktopClient, EvidencePassage } from "./generated/core-api";
 
 export function AnalysisPanel({
   entry,
@@ -16,7 +16,7 @@ export function AnalysisPanel({
   entry: string;
   version: number | undefined;
   attachments: readonly string[];
-  client: CoreClient;
+  client: DesktopClient;
   allowed: (method: string) => boolean;
   openSource: (passage: EvidencePassage, version: number) => void;
 }) {

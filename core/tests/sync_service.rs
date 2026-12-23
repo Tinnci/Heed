@@ -159,7 +159,7 @@ fn partial_historical_page_cannot_delete_or_advance_cursor_but_retry_can() {
     );
 }
 #[test]
-fn changed_epoch_reconnects_for_a_complete_baseline() {
+fn changed_epoch_syncs_newest_window_first_when_mailbox_exceeds_window() {
     let profile = Profile::new();
     profile.seed();
     let control = RemoteControl::new(Duration::from_secs(10));
@@ -176,20 +176,101 @@ fn changed_epoch_reconnects_for_a_complete_baseline() {
     };
     let report = sync_service::incremental(&store, &remote, scope()).unwrap();
     assert!(report.uidvalidity_reset);
-    assert_eq!(report.inserted, 120);
+    assert_eq!(report.inserted, 0);
     assert_eq!(remote.opens.get(), 1);
-    assert_eq!(*remote.ranges.borrow(), vec![None]);
+    assert_eq!(*remote.ranges.borrow(), vec![Some((2301, 2500))]);
+    let state = profile
+        .db
+        .lock()
+        .unwrap()
+        .mailbox_sync_state("a", "INBOX")
+        .unwrap()
+        .unwrap();
+    assert_eq!(state.uidvalidity, 2);
+    assert_eq!(state.history_cursor_uid, 1);
+}
+
+#[test]
+fn large_missing_state_mailbox_syncs_newest_window_first_and_resumes_backfill() {
+    let profile = Profile::new();
+    let control = RemoteControl::new(Duration::from_secs(10));
+    let store = SharedSyncStore {
+        database: &profile.db,
+        control: &control,
+    };
+
+    struct LargeRemote {
+        ranges: std::cell::RefCell<Vec<Option<(u32, u32)>>>,
+    }
+    struct LargeSession<'a>(&'a LargeRemote);
+    impl MailboxRemote for LargeRemote {
+        fn open(&self) -> Result<impl MailboxSession> {
+            Ok(LargeSession(self))
+        }
+    }
+    impl MailboxSession for LargeSession<'_> {
+        fn observation(&self) -> MailboxObservation {
+            MailboxObservation {
+                uidvalidity: 7,
+                uidnext: Some(501),
+                highest_modseq: None,
+            }
+        }
+        fn search(&mut self, range: Option<UidRange>) -> Result<Vec<u32>> {
+            self.0
+                .ranges
+                .borrow_mut()
+                .push(range.map(|r| (r.first, r.last)));
+            Ok((1..=500)
+                .filter(|uid| range.is_none_or(|r| r.first <= *uid && *uid <= r.last))
+                .collect())
+        }
+        fn headers(&mut self, uids: &[u32]) -> Result<Vec<FixtureEntry>> {
+            Ok(uids
+                .iter()
+                .map(|uid| FixtureEntry {
+                    uid: u64::from(*uid),
+                    internal_date: i64::from(*uid),
+                    sender: "s@example.test".into(),
+                    subject: format!("msg-{uid}"),
+                    rfc_message_id: None,
+                    flags: vec![],
+                    body: None,
+                })
+                .collect())
+        }
+        fn flags(&mut self, uids: &[u32]) -> Result<Vec<(u32, Vec<String>)>> {
+            Ok(uids.iter().map(|uid| (*uid, vec![])).collect())
+        }
+        fn close(&mut self) {}
+    }
+
+    let remote = LargeRemote {
+        ranges: Default::default(),
+    };
+    let r1 = sync_service::incremental(&store, &remote, scope()).unwrap();
+    assert_eq!(r1.inserted, 200);
+    assert_eq!(*remote.ranges.borrow(), vec![Some((301, 500))]);
+
+    let r2 = sync_service::incremental(&store, &remote, scope()).unwrap();
+    assert_eq!(r2.inserted, 200);
     assert_eq!(
-        profile
-            .db
-            .lock()
-            .unwrap()
-            .mailbox_sync_state("a", "INBOX")
-            .unwrap()
-            .unwrap()
-            .uidvalidity,
-        2
+        *remote.ranges.borrow(),
+        vec![Some((301, 500)), Some((301, 500)), Some((1, 200))]
     );
+
+    let r3 = sync_service::incremental(&store, &remote, scope()).unwrap();
+    assert_eq!(r3.inserted, 100);
+    let state = profile
+        .db
+        .lock()
+        .unwrap()
+        .mailbox_sync_state("a", "INBOX")
+        .unwrap()
+        .unwrap();
+    assert_eq!(state.uidvalidity, 7);
+    assert_eq!(state.history_cursor_uid, 1);
+    assert!(!remote.ranges.borrow().iter().any(Option::is_none));
 }
 #[test]
 fn storage_rechecks_cancellation_after_waiting_for_the_profile_mutex() {

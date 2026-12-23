@@ -11,7 +11,7 @@ import { ConversationPanel } from "./conversation-panel";
 import { InsightsPanel } from "./insights-panel";
 import { ReplyDraftPanel } from "./reply-draft-panel";
 import { createContentController } from "./content-controller";
-import type { CoreClient } from "./generated/core-api";
+import type { CoreClient, DesktopClient } from "./generated/core-api";
 
 function ContentPanel({
   entry,
@@ -19,7 +19,7 @@ function ContentPanel({
   allowed,
 }: {
   entry: string;
-  client: CoreClient;
+  client: DesktopClient;
   allowed: (method: string) => boolean;
 }) {
   const [attachments, setAttachments] = useState<string[]>([]);

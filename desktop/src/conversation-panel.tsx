@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./components/ui/button";
-import type { ConversationDetail, CoreClient } from "./generated/core-api";
+import type { ConversationDetail, DesktopClient } from "./generated/core-api";
 
 type ConversationPanelProps = {
   entry: string;
   sourceVersion?: number;
-  client: CoreClient;
+  client: DesktopClient;
   allowed: (method: string) => boolean;
   openMember?: (entry: string) => void;
 };
