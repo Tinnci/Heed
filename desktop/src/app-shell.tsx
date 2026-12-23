@@ -5,6 +5,7 @@ import { Button } from "./components/ui/button";
 import { NativeSelect } from "./components/ui/native-select";
 import type { ThemeState } from "./theme";
 import type { describeSync } from "./sync-status";
+import type { MailboxSummary } from "./mail-controller";
 import "./app-shell.css";
 
 export type ShellState = {
@@ -19,6 +20,8 @@ export type ShellState = {
   updateStatus?: string;
   recoveryText: string;
   recoveryBusy: boolean;
+  mailboxes?: readonly MailboxSummary[];
+  selectedMailboxKey?: string;
 };
 type Actions = {
   theme: (value: string) => void;
@@ -27,6 +30,7 @@ type Actions = {
   password: () => void;
   restart: () => void;
   intelligence?: () => void;
+  selectMailbox?: (key: string) => void;
 };
 type ShellHandle = { closeSync(): boolean };
 
@@ -101,6 +105,24 @@ function AppShell({
             <p id="sync-guidance">{state.sync.guidance}</p>
           </div>
         </details>
+        {state.mailboxes && state.mailboxes.length > 0 && actions.selectMailbox && (
+          <NativeSelect
+            id="mailbox-filter"
+            aria-label="邮箱文件夹"
+            value={state.selectedMailboxKey ?? ""}
+            onChange={(event) => actions.selectMailbox?.(event.currentTarget.value)}
+          >
+            <option value="">All mailboxes</option>
+            {state.mailboxes.map((item) => {
+              const value = `${item.account_id}\0${item.mailbox}`;
+              return (
+                <option key={value} value={value}>
+                  {item.mailbox} ({item.unread_count})
+                </option>
+              );
+            })}
+          </NativeSelect>
+        )}
         <Button
           id="sync-button"
           variant="outline"

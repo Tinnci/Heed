@@ -366,6 +366,20 @@
             "minimum": 1,
             "maximum": 100,
             "description": "Maximum number of items to return"
+          },
+          "account_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-maxUtf8Bytes": 1024,
+            "pattern": "^[^\\u0000]*$",
+            "description": "Optional account identifier filter"
+          },
+          "mailbox": {
+            "type": "string",
+            "minLength": 1,
+            "x-maxUtf8Bytes": 1024,
+            "pattern": "^[^\\u0000]*$",
+            "description": "Optional server mailbox name filter"
           }
         },
         "required": [],
@@ -394,6 +408,76 @@
         "required": [
           "items",
           "next_cursor"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_mailboxes",
+      "desktop": true,
+      "requires_online": false,
+      "application_read": false,
+      "application_local": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "account_id": {
+                  "type": "string"
+                },
+                "mailbox": {
+                  "type": "string"
+                },
+                "mailbox_id": {
+                  "type": "string"
+                },
+                "message_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "unread_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "last_success_at": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sync_phase": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "account_id",
+                "mailbox",
+                "mailbox_id",
+                "message_count",
+                "unread_count",
+                "last_success_at",
+                "sync_phase"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
         ],
         "additionalProperties": false
       }
@@ -1855,6 +1939,12 @@
             "additionalProperties": false
           },
           "pdf_available": {
+            "type": "boolean"
+          },
+          "sandbox_mode": {
+            "type": "string"
+          },
+          "sandbox_confined": {
             "type": "boolean"
           }
         },

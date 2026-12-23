@@ -237,6 +237,7 @@ class HeedMcpTests(unittest.TestCase):
             "heed_attachment_get",
             "heed_render_message",
             "heed_storage_stats",
+            "heed_mailboxes",
             "heed_runtime_status",
             "heed_backfill_bodies",
             "heed_sync_once",
@@ -277,7 +278,12 @@ class HeedMcpTests(unittest.TestCase):
                 ],
             )
 
-        # runtime_status and backfill_bodies enforce read-only and explicit bounds
+        # mailboxes and runtime_status enforce read-only mode
+        with patch.object(heed_mcp, "_call_heed", return_value={"items": []}) as mocked:
+            registered["heed_mailboxes"]()  # type: ignore[operator]
+            self.assertEqual(mocked.call_args.args[0], ["mailboxes"])
+            self.assertEqual(mocked.call_args.kwargs["extra_env"], {"HEED_READ_ONLY": "1"})
+
         with patch.object(heed_mcp, "_call_heed", return_value={"read_only": True}) as mocked:
             registered["heed_runtime_status"]()  # type: ignore[operator]
             self.assertEqual(mocked.call_args.args[0], ["rpc", "get_runtime_status"])

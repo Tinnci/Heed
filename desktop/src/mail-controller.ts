@@ -23,6 +23,15 @@ export type MailProfile = Readonly<{
   setup_blocked?: boolean;
   credential_error?: string | null;
 }>;
+export type MailboxSummary = Readonly<{
+  account_id: string;
+  mailbox: string;
+  mailbox_id: string;
+  message_count: number;
+  unread_count: number;
+  last_success_at: number | null;
+  sync_phase: string;
+}>;
 type SeenOperation = { command_id: string; status: string; desired_seen: boolean };
 export type MailServiceState = Readonly<{
   sync: Readonly<ReturnType<typeof describeSync>>;
@@ -54,6 +63,7 @@ export function createMailController(
     startupFailed: () => void;
     banner: (message: string) => void;
     clearBanner: () => void;
+    mailboxes?: (items: readonly MailboxSummary[]) => void;
     opened: (id: string, keyboard: boolean) => void;
     every: (callback: () => void, delay: number) => () => void;
   },
@@ -81,6 +91,9 @@ export function createMailController(
   let listLoadedSeq = 0;
   let starting: Promise<void> | undefined;
   let localSearch = false;
+  let hasListMailboxes = false;
+  let mailboxes: readonly MailboxSummary[] = [];
+  let selectedMailbox: { account_id: string; mailbox: string } | null = null;
   const formatDate = ports.formatDate;
   function currentSelection(revision: number, id: string) {
     return (
@@ -116,8 +129,8 @@ export function createMailController(
           query: request.query,
           cursor: request.cursor,
           limit: 100,
-          account_id: profile.account_id,
-          mailbox: profile.mailbox,
+          account_id: selectedMailbox ? selectedMailbox.account_id : profile.account_id,
+          mailbox: selectedMailbox ? selectedMailbox.mailbox : profile.mailbox,
         });
         return { items: result.items, next_cursor: result.page.next_cursor };
       }
@@ -130,7 +143,12 @@ export function createMailController(
           next_cursor: null,
         };
       }
-      return call<MessagePage>("list_messages", { cursor: request.cursor, limit: 100 });
+      const params: Record<string, unknown> = { cursor: request.cursor, limit: 100 };
+      if (selectedMailbox) {
+        params.account_id = selectedMailbox.account_id;
+        params.mailbox = selectedMailbox.mailbox;
+      }
+      return call<MessagePage>("list_messages", params);
     },
     apply(nextPage, append, request) {
       listLoadedSeq++;
@@ -139,6 +157,23 @@ export function createMailController(
     error: (error, request) => workspace.listFailed(errorText(error), request),
   });
 
+  async function refreshMailboxes() {
+    if (!hasListMailboxes || !page.alive() || !page.connected()) return;
+    try {
+      const result = await call<{ items: MailboxSummary[] }>("list_mailboxes", {});
+      if (!page.alive() || !page.connected()) return;
+      mailboxes = Object.freeze(Array.isArray(result?.items) ? result.items : []);
+      ports.mailboxes?.(mailboxes);
+    } catch {
+      // Non-fatal: older cores or mock RPCs may not support list_mailboxes.
+    }
+  }
+  function selectMailbox(selection: { account_id: string; mailbox: string } | null) {
+    if (!page.connected()) return Promise.resolve();
+    selectedMailbox = selection;
+    workspace.setMailbox(selection ? selection.mailbox : (profile.mailbox ?? "本地邮箱"));
+    return loadMessages(false);
+  }
   async function loadMessages(append = false) {
     if (!page.alive() || !page.connected()) return;
     await loadList(workspace.request(append));
@@ -466,6 +501,7 @@ export function createMailController(
               : null
           : null;
       localSearch = capabilities.includes("search_local");
+      hasListMailboxes = capabilities.includes("list_mailboxes");
       if (!page.connected()) return;
       ports.ready(profile, capabilities);
       workspace.setMailbox(profile.mailbox ?? "本地邮箱");
@@ -484,6 +520,7 @@ export function createMailController(
           "外置配置无法读取。请修正或移除 HEED_IMAP_CONFIG 后重新启动；当前仅查看本地邮件，无法在此创建账号。",
         );
       await loadMessages();
+      await refreshMailboxes();
       await refreshStatus();
       if (!page.connected()) return;
       page.own(ports.every(tick, 5000));
@@ -512,5 +549,9 @@ export function createMailController(
     markSeen,
     requestSync,
     uncertain: (id: string) => seenSubmitter.uncertain(id),
+    mailboxes: () => mailboxes,
+    selectedMailbox: () => selectedMailbox,
+    selectMailbox,
+    refreshMailboxes,
   };
 }

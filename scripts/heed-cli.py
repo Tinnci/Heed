@@ -433,6 +433,9 @@ def main():
     listing = commands.add_parser("list", help="list chronological messages")
     listing.add_argument("--limit", type=int, default=50)
     listing.add_argument("--cursor")
+    listing.add_argument("--account-id", default=None, help="filter by account identifier")
+    listing.add_argument("--mailbox", default=None, help="filter by server mailbox name")
+    commands.add_parser("mailboxes", help="list locally synced mailboxes with counts")
     priority = commands.add_parser("priority", help="inspect experimental priority view")
     priority.add_argument("--limit", type=int, default=50)
     priority.add_argument("--cursor")
@@ -858,9 +861,17 @@ def main():
             result = core.call(
                 "prune_shown_events", {"keep_days": args.keep_days, "dry_run": not args.apply}
             )
+        elif args.command == "mailboxes":
+            result = core.call("list_mailboxes")
         elif args.command in ("list", "priority"):
             method = "list_priority" if args.command == "priority" else "list_messages"
-            result = core.call(method, {"limit": args.limit, "cursor": args.cursor})
+            params: dict[str, object] = {"limit": args.limit, "cursor": args.cursor}
+            if args.command == "list":
+                if args.account_id is not None:
+                    params["account_id"] = args.account_id
+                if args.mailbox is not None:
+                    params["mailbox"] = args.mailbox
+            result = core.call(method, params)
         elif args.command == "backup":
             result = core.call("backup_database")
         elif args.command == "sync":

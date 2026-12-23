@@ -15,6 +15,13 @@ pub fn mode_label() -> &'static str {
         "unconfined"
     }
 }
+pub fn worker_mode_label() -> &'static str {
+    if supported() {
+        "linux-seccomp"
+    } else {
+        "unconfined"
+    }
+}
 pub fn supported() -> bool {
     cfg!(all(target_os = "linux", target_arch = "x86_64"))
 }
@@ -141,6 +148,13 @@ mod tests {
             assert_eq!(label, "linux-seccomp");
         } else {
             assert_eq!(label, "unconfined");
+        }
+        let worker_label = worker_mode_label();
+        assert!(!worker_label.is_empty());
+        if supported() {
+            assert_eq!(worker_label, "linux-seccomp");
+        } else {
+            assert_eq!(worker_label, "unconfined");
         }
     }
 }

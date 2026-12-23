@@ -1021,3 +1021,40 @@ fn cjk_search_uses_trigram_fts_and_falls_back_for_short_terms() {
         "chronological"
     );
 }
+
+#[test]
+fn list_local_mailboxes_and_scoped_list_messages() {
+    let mut db = Database::in_memory().unwrap();
+    let mut inbox = snapshot(7, true, &[1, 2]);
+    inbox.mailbox = "INBOX".into();
+    inbox.entries[0].flags = vec!["\\Seen".into()];
+    inbox.entries[1].flags = vec![];
+    db.sync_snapshot(&inbox).unwrap();
+
+    let mut archive = snapshot(9, true, &[10]);
+    archive.mailbox = "Archive".into();
+    archive.entries[0].flags = vec![];
+    db.sync_snapshot(&archive).unwrap();
+
+    let mailboxes = db.list_local_mailboxes().unwrap();
+    let items = mailboxes["items"].as_array().unwrap();
+    assert_eq!(items.len(), 2);
+    assert_eq!(items[0]["mailbox"], "Archive");
+    assert_eq!(items[0]["message_count"], 1);
+    assert_eq!(items[0]["unread_count"], 1);
+    assert_eq!(items[0]["sync_phase"], "idle");
+    assert_eq!(items[1]["mailbox"], "INBOX");
+    assert_eq!(items[1]["message_count"], 2);
+    assert_eq!(items[1]["unread_count"], 1);
+
+    let scoped = db
+        .list_messages_scoped(None, 10, Some("local-test"), Some("Archive"))
+        .unwrap();
+    assert_eq!(scoped.items.len(), 1);
+    assert_eq!(scoped.items[0].uid, 10);
+
+    let missing = db
+        .list_messages_scoped(None, 10, Some("other"), None)
+        .unwrap();
+    assert!(missing.items.is_empty());
+}

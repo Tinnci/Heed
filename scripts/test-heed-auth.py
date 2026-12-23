@@ -264,6 +264,73 @@ class HeedAuthTests(unittest.TestCase):
         self.assertIn("--apply", captured[1]["cmd"])
         self.assertNotIn("--password-stdin", captured[1]["cmd"])
 
+    def test_mailboxes_and_list_mailbox_cli_args(self):
+        import importlib.util
+        import io
+        import sys
+        from contextlib import redirect_stdout
+
+        spec = importlib.util.spec_from_file_location(
+            "heed_cli_mod", Path(__file__).with_name("heed-cli.py")
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        calls: list[tuple] = []
+
+        class FakeCore:
+            def __init__(self, *_args, **_kwargs):
+                pass
+
+            def call(self, method, params=None):
+                calls.append((method, params))
+                return {"items": []}
+
+            def close(self):
+                pass
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_core = Path(tmp) / "heed-core"
+            fake_core.write_text("")
+            db_path = Path(tmp) / "heed.db"
+            with mock.patch.object(mod, "Core", FakeCore):
+                with mock.patch.object(
+                    sys,
+                    "argv",
+                    ["heed", "--core", str(fake_core), "--db", str(db_path), "mailboxes"],
+                ):
+                    with redirect_stdout(io.StringIO()):
+                        mod.main()
+                with mock.patch.object(
+                    sys,
+                    "argv",
+                    [
+                        "heed",
+                        "--core",
+                        str(fake_core),
+                        "--db",
+                        str(db_path),
+                        "list",
+                        "--limit",
+                        "15",
+                        "--account-id",
+                        "acct-1",
+                        "--mailbox",
+                        "INBOX",
+                    ],
+                ):
+                    with redirect_stdout(io.StringIO()):
+                        mod.main()
+
+        self.assertEqual(calls[0], ("list_mailboxes", None))
+        self.assertEqual(
+            calls[1],
+            (
+                "list_messages",
+                {"limit": 15, "cursor": None, "account_id": "acct-1", "mailbox": "INBOX"},
+            ),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

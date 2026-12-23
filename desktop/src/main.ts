@@ -169,6 +169,9 @@ const mail = createMailController(page, {
   },
   banner: showBanner,
   clearBanner,
+  mailboxes(items) {
+    patchShell({ mailboxes: items });
+  },
   opened(id, keyboard) {
     // The controller confirms the current completed read; DOM ownership decides
     // whether its initiating row still owns focus after navigation/search.
@@ -188,6 +191,8 @@ let shellState: ShellState = {
   theme: theme.state(),
   recoveryBusy: false,
   recoveryText: "本地邮件服务已断开。已显示的正文保留；请重新打开 Heed 恢复操作。",
+  mailboxes: [],
+  selectedMailboxKey: "",
 };
 const shell = mountAppShell(
   element("app-shell-root"),
@@ -203,6 +208,20 @@ const shell = mountAppShell(
     password: () => openPassword(),
     restart: () => {
       void restartCore();
+    },
+    selectMailbox: (key) => {
+      patchShell({ selectedMailboxKey: key });
+      if (!key) {
+        void mail.selectMailbox(null);
+        return;
+      }
+      const sep = key.indexOf("\0");
+      if (sep >= 0) {
+        void mail.selectMailbox({
+          account_id: key.slice(0, sep),
+          mailbox: key.slice(sep + 1),
+        });
+      }
     },
   },
   shellState,
@@ -471,6 +490,7 @@ async function loadRuntimeStatus() {
     const status = await rpc<{
       read_only?: boolean;
       pdf_available?: boolean;
+      sandbox_mode?: string;
       storage: {
         sqlite_allocated_bytes: number;
         jobs: Array<{ kind: string; status: string; count: number }>;
@@ -503,6 +523,7 @@ async function loadRuntimeStatus() {
     const layout = status.layout
       ? ` · blobs=${status.layout.blobs_bytes}B(${status.layout.blobs_files}) · index_db=${status.layout.index_db_bytes}B`
       : "";
+    const sandbox = status.sandbox_mode ? ` · sandbox: ${status.sandbox_mode}` : "";
     runtimeStatusMessage.textContent =
       [
         `read_only=${status.read_only === true ? "true" : "false"}`,
@@ -512,7 +533,8 @@ async function loadRuntimeStatus() {
         samples ? `timings: ${samples}` : "timings: none",
       ].join(" · ") +
       indexSummary +
-      layout;
+      layout +
+      sandbox;
   } catch (error) {
     if (!page.alive()) return;
     runtimeStatusMessage.textContent = `无法读取运行诊断：${errorText(error)}`;

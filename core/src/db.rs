@@ -1437,6 +1437,16 @@ impl Database {
     }
 
     pub fn list_messages(&self, cursor: Option<&str>, limit: usize) -> Result<MessagePage> {
+        self.list_messages_scoped(cursor, limit, None, None)
+    }
+
+    pub fn list_messages_scoped(
+        &self,
+        cursor: Option<&str>,
+        limit: usize,
+        account_id: Option<&str>,
+        mailbox: Option<&str>,
+    ) -> Result<MessagePage> {
         let decoded = match cursor {
             Some(value) => {
                 let bytes = URL_SAFE_NO_PAD.decode(value).map_err(|_| {
@@ -1456,17 +1466,24 @@ impl Database {
         };
         let limit = limit.clamp(1, 100);
         let mut statement = self.connection.prepare(
-            "SELECT id, mailbox_id, uid, internal_date, sender, subject, flags, body IS NOT NULL,
-                    (SELECT desired_state FROM operation_outbox o WHERE o.entry_id = mailbox_entries.id
+            "SELECT e.id, e.mailbox_id, e.uid, e.internal_date, e.sender, e.subject, e.flags, e.body IS NOT NULL,
+                    (SELECT desired_state FROM operation_outbox o WHERE o.entry_id = e.id
                      AND o.status IN ('pending', 'in_flight', 'outcome_unknown') ORDER BY o.queue_sequence DESC LIMIT 1)
-             FROM mailbox_entries WHERE active = 1
-             AND (?1 IS NULL OR internal_date < ?1 OR (internal_date = ?1 AND id < ?2))
-             ORDER BY internal_date DESC, id DESC LIMIT ?3",
+             FROM mailbox_entries e
+             JOIN mailboxes m ON m.id = e.mailbox_id
+             WHERE e.active = 1
+             AND (?1 IS NULL OR e.internal_date < ?1 OR (e.internal_date = ?1 AND e.id < ?2))
+             AND (?3 IS NULL OR m.account_id = ?3)
+             AND (?4 IS NULL OR m.server_name = ?4)
+             ORDER BY e.internal_date DESC, e.id DESC LIMIT ?5",
         )?;
         let date = decoded.as_ref().map(|value| value.internal_date);
         let id = decoded.as_ref().map(|value| value.id.as_str());
         let mut items: Vec<MessageSummary> = statement
-            .query_map(params![date, id, (limit + 1) as i64], summary_from_row)?
+            .query_map(
+                params![date, id, account_id, mailbox, (limit + 1) as i64],
+                summary_from_row,
+            )?
             .collect::<rusqlite::Result<_>>()?;
         let has_more = items.len() > limit;
         items.truncate(limit);
@@ -1485,6 +1502,39 @@ impl Database {
             None
         };
         Ok(MessagePage { items, next_cursor })
+    }
+
+    pub fn list_local_mailboxes(&self) -> Result<serde_json::Value> {
+        let mut statement = self.connection.prepare(
+            "SELECT m.account_id, m.server_name, m.id,
+                    coalesce(sum(CASE WHEN e.active = 1 THEN 1 ELSE 0 END), 0),
+                    coalesce(sum(CASE WHEN e.active = 1 AND coalesce((
+                        SELECT desired_state = 'seen' FROM operation_outbox o
+                        WHERE o.entry_id = e.id AND o.status IN ('pending', 'in_flight', 'outcome_unknown')
+                        ORDER BY o.queue_sequence DESC LIMIT 1
+                    ), EXISTS(SELECT 1 FROM json_each(e.flags) WHERE lower(value) = lower('\\Seen'))) = 0 THEN 1 ELSE 0 END), 0),
+                    s.last_success_at,
+                    coalesce(s.phase, 'idle')
+             FROM mailboxes m
+             LEFT JOIN mailbox_entries e ON e.mailbox_id = m.id
+             LEFT JOIN sync_status s ON s.account_id = m.account_id AND s.mailbox = m.server_name
+             GROUP BY m.id, m.account_id, m.server_name, s.last_success_at, s.phase
+             ORDER BY m.account_id ASC, m.server_name ASC",
+        )?;
+        let items: Vec<serde_json::Value> = statement
+            .query_map([], |row| {
+                Ok(serde_json::json!({
+                    "account_id": row.get::<_, String>(0)?,
+                    "mailbox": row.get::<_, String>(1)?,
+                    "mailbox_id": row.get::<_, String>(2)?,
+                    "message_count": row.get::<_, i64>(3)?,
+                    "unread_count": row.get::<_, i64>(4)?,
+                    "last_success_at": row.get::<_, Option<i64>>(5)?,
+                    "sync_phase": row.get::<_, String>(6)?,
+                }))
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(serde_json::json!({ "items": items }))
     }
 
     /// Rebuilds all derived scores from server facts and user events. No network is involved.

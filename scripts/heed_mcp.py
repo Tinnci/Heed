@@ -412,6 +412,16 @@ def build_server(default_db: str | None = None, *, shared_core: bool = False) ->
         )
 
     @mcp.tool()
+    def heed_mailboxes(db: str | None = None) -> dict[str, Any]:
+        """List locally synced mailboxes with active message/unread counts and sync status."""
+        return _call_heed(
+            ["mailboxes"],
+            db_path=db or default_db,
+            shared_core=shared_core,
+            extra_env={"HEED_READ_ONLY": "1"},
+        )
+
+    @mcp.tool()
     def heed_runtime_status(db: str | None = None) -> dict[str, Any]:
         """Inspect read-only runtime status, storage layout, jobs, and timing metrics."""
         return _call_heed(

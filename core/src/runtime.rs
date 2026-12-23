@@ -341,6 +341,7 @@ impl CoreRuntime {
                     | "get_runtime_status"
                     | "get_background_indexing"
                     | "set_background_indexing"
+                    | "list_mailboxes"
             )
         }) {
             let r = request.unwrap();
@@ -382,6 +383,8 @@ impl CoreRuntime {
                     let result = db.cancel_index_jobs(now_seconds())?;
                     self.content_generation.fetch_add(1, Ordering::AcqRel);
                     Ok(result)
+                } else if r.method == "list_mailboxes" {
+                    db.list_local_mailboxes()
                 } else {
                     let layout = crate::storage_engine::StorageLayout::usage_for_db(&self.db_path)
                         .ok()
@@ -393,7 +396,7 @@ impl CoreRuntime {
                             })
                         });
                     Ok(
-                        json!({"storage":db.runtime_storage_status()?,"layout":layout,"timings":crate::runtime_metrics::snapshot(),"pdf_available":crate::worker_sandbox::supported(),"read_only":crate::read_only::is_enabled()}),
+                        json!({"storage":db.runtime_storage_status()?,"layout":layout,"timings":crate::runtime_metrics::snapshot(),"pdf_available":crate::worker_sandbox::supported(),"sandbox_mode":crate::worker_sandbox::worker_mode_label(),"sandbox_confined":crate::worker_sandbox::supported(),"read_only":crate::read_only::is_enabled()}),
                     )
                 }
             })();
@@ -411,6 +414,60 @@ impl CoreRuntime {
                 crate::local_application::no_params(&request.params)?;
                 self.worker.as_ref().ok_or(CoreError::OnlineRequired)?;
                 Ok(json!({"cancelled":self.remote_tasks.cancel_all()?}))
+            })();
+            return crate::protocol::application_response(request.id, result);
+        }
+        if request.as_ref().is_some_and(|r| {
+            r.method == "list_messages"
+                && (r.params.get("mailbox").is_some_and(|v| !v.is_null())
+                    || r.params.get("account_id").is_some_and(|v| !v.is_null()))
+        }) {
+            let request = request.unwrap();
+            if request.jsonrpc != "2.0" {
+                return rpc_error(request.id, -32600, "jsonrpc must be 2.0");
+            }
+            let result = (|| {
+                #[derive(Deserialize)]
+                #[serde(deny_unknown_fields)]
+                struct ScopedPage {
+                    #[serde(default)]
+                    cursor: Option<String>,
+                    #[serde(default = "default_page_limit")]
+                    limit: usize,
+                    #[serde(default)]
+                    account_id: Option<String>,
+                    #[serde(default)]
+                    mailbox: Option<String>,
+                }
+                fn default_page_limit() -> usize {
+                    50
+                }
+                let params: ScopedPage =
+                    serde_json::from_value(request.params.clone()).map_err(|_| {
+                        CoreError::InvalidArgument(
+                            "parameters do not match the method schema".into(),
+                        )
+                    })?;
+                if !(1..=100).contains(&params.limit) {
+                    return Err(CoreError::InvalidArgument("limit must be 1..100".into()).into());
+                }
+                if let Some(c) = &params.cursor {
+                    crate::local_application::identifier(c, "cursor", 2048)?;
+                }
+                if let Some(a) = &params.account_id {
+                    crate::local_application::identifier(a, "account_id", 1024)?;
+                }
+                if let Some(m) = &params.mailbox {
+                    crate::local_application::identifier(m, "mailbox", 1024)?;
+                }
+                let db = self.lock_db()?;
+                let page = db.list_messages_scoped(
+                    params.cursor.as_deref(),
+                    params.limit,
+                    params.account_id.as_deref(),
+                    params.mailbox.as_deref(),
+                )?;
+                Ok(serde_json::to_value(page)?)
             })();
             return crate::protocol::application_response(request.id, result);
         }
