@@ -243,7 +243,7 @@ mod tests {
         db.connection
             .execute_batch(
                 "DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts;
-            DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order;
+            DROP INDEX IF EXISTS outbox_active_entry_idx; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order;
             DROP INDEX operation_queue_sequence; ALTER TABLE operation_outbox DROP COLUMN queue_sequence;
             PRAGMA user_version=10;",
             )

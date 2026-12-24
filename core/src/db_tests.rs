@@ -57,7 +57,7 @@ fn v7_migration_preserves_identity_pending_intent_and_content_and_versions_survi
         )
         .unwrap();
     // This fixture simulates an older schema, so remove tables that did not exist then.
-    db.connection.execute_batch("DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order; DROP INDEX operation_queue_sequence;
+    db.connection.execute_batch("DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts; DROP INDEX IF EXISTS outbox_active_entry_idx; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order; DROP INDEX operation_queue_sequence;
             ALTER TABLE operation_outbox DROP COLUMN queue_sequence;").unwrap();
     let db = Database::from_connection(db.connection).unwrap();
     let original = db.get_message(&id).unwrap().unwrap();
@@ -325,7 +325,7 @@ fn migrates_v5_mailbox_to_range_cursor() {
         )
         .unwrap();
     // This fixture simulates an older schema, so remove tables that did not exist then.
-    db.connection.execute_batch("DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order; DROP INDEX operation_queue_sequence;
+    db.connection.execute_batch("DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts; DROP INDEX IF EXISTS outbox_active_entry_idx; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order; DROP INDEX operation_queue_sequence;
             ALTER TABLE operation_outbox DROP COLUMN queue_sequence;").unwrap();
     let db = Database::from_connection(db.connection).unwrap();
     assert_eq!(
@@ -527,7 +527,7 @@ fn migrates_existing_v1_database_to_body_cache_schema() {
         )
         .unwrap();
     // This fixture simulates an older schema, so remove tables that did not exist then.
-    db.connection.execute_batch("DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order; DROP INDEX operation_queue_sequence;
+    db.connection.execute_batch("DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts; DROP INDEX IF EXISTS outbox_active_entry_idx; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order; DROP INDEX operation_queue_sequence;
             ALTER TABLE operation_outbox DROP COLUMN queue_sequence;").unwrap();
     let db = Database::from_connection(db.connection).unwrap();
     let version: i64 = db
@@ -675,7 +675,7 @@ fn migrates_existing_v2_database_to_scan_schema() {
         )
         .unwrap();
     // This fixture simulates an older schema, so remove tables that did not exist then.
-    db.connection.execute_batch("DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order; DROP INDEX operation_queue_sequence;
+    db.connection.execute_batch("DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts; DROP INDEX IF EXISTS outbox_active_entry_idx; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order; DROP INDEX operation_queue_sequence;
             ALTER TABLE operation_outbox DROP COLUMN queue_sequence;").unwrap();
     let db = Database::from_connection(db.connection).unwrap();
     let version: i64 = db
@@ -776,7 +776,7 @@ fn migrates_existing_v3_submission_table() {
         )
         .unwrap();
     // This fixture simulates an older schema, so remove tables that did not exist then.
-    db.connection.execute_batch("DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order; DROP INDEX operation_queue_sequence;
+    db.connection.execute_batch("DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts; DROP INDEX IF EXISTS outbox_active_entry_idx; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order; DROP INDEX operation_queue_sequence;
             ALTER TABLE operation_outbox DROP COLUMN queue_sequence;").unwrap();
     let db = Database::from_connection(db.connection).unwrap();
     let version: i64 = db
@@ -900,7 +900,7 @@ fn migrates_existing_v4_database_to_priority_schema() {
         )
         .unwrap();
     // This fixture simulates an older schema, so remove tables that did not exist then.
-    db.connection.execute_batch("DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order; DROP INDEX operation_queue_sequence;
+    db.connection.execute_batch("DROP TABLE seen_execution_attempts; DROP TABLE seen_execution_accounts; DROP INDEX IF EXISTS outbox_active_entry_idx; DROP INDEX operation_entry_order; DROP TRIGGER operation_queue_order; DROP INDEX operation_queue_sequence;
             ALTER TABLE operation_outbox DROP COLUMN queue_sequence;").unwrap();
     let mut db = Database::from_connection(db.connection).unwrap();
     let version: i64 = db

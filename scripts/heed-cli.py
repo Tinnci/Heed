@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Scriptable command-line client for the headless Heed core.
 
-The CLI owns one short-lived core process per invocation. It never opens SQLite
-directly and therefore exercises the same versioned RPC boundary as the UI.
+The CLI owns one short-lived core process per invocation and exercises the same
+versioned RPC boundary as the UI (except `render` and `storage-stats`, which use
+read-only SQLite helpers in `heed_render.py`).
 """
 
 import argparse

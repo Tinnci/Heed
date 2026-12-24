@@ -541,6 +541,45 @@ fn decode_minimal_entities(raw: &str) -> String {
             out.push(ch);
             continue;
         }
+        if chars.peek() == Some(&'#') {
+            chars.next();
+            let is_hex = matches!(chars.peek(), Some('x' | 'X'));
+            let hex_prefix = if is_hex { chars.next() } else { None };
+            let mut digits = String::new();
+            let max_len = if is_hex { 8 } else { 10 };
+            while let Some(&next) = chars.peek() {
+                let valid = if is_hex {
+                    next.is_ascii_hexdigit()
+                } else {
+                    next.is_ascii_digit()
+                };
+                if !valid || digits.len() >= max_len {
+                    break;
+                }
+                digits.push(next);
+                chars.next();
+            }
+            if !digits.is_empty() {
+                if chars.peek() == Some(&';') {
+                    chars.next();
+                }
+                let code = if is_hex {
+                    u32::from_str_radix(&digits, 16).ok()
+                } else {
+                    digits.parse::<u32>().ok()
+                };
+                if let Some(c) = code.and_then(char::from_u32) {
+                    out.push(c);
+                    continue;
+                }
+            }
+            out.push_str("&#");
+            if let Some(p) = hex_prefix {
+                out.push(p);
+            }
+            out.push_str(&digits);
+            continue;
+        }
         let mut entity = String::new();
         let mut closed = false;
         while let Some(&next) = chars.peek() {
@@ -566,10 +605,6 @@ fn decode_minimal_entities(raw: &str) -> String {
             "gt" => Some('>'),
             "quot" => Some('"'),
             "apos" => Some('\''),
-            s if s.starts_with("#x") || s.starts_with("#X") => u32::from_str_radix(&s[2..], 16)
-                .ok()
-                .and_then(char::from_u32),
-            s if s.starts_with('#') => s[1..].parse::<u32>().ok().and_then(char::from_u32),
             _ => None,
         };
         if let Some(c) = decoded {
@@ -621,12 +656,67 @@ fn is_unsafe_scheme(url: &str) -> bool {
         || compact.starts_with("data:image/svg")
 }
 
+fn is_css_at_import(after_at: &str) -> bool {
+    let bytes = after_at.as_bytes();
+    let mut i = 0usize;
+    let mut decoded = [0u8; 6];
+    let mut count = 0usize;
+    while count < 6 && i < bytes.len() {
+        if bytes[i] == b'\\' {
+            i += 1;
+            if i >= bytes.len() {
+                return false;
+            }
+            if bytes[i].is_ascii_hexdigit() {
+                let start = i;
+                while i < bytes.len() && i - start < 6 && bytes[i].is_ascii_hexdigit() {
+                    i += 1;
+                }
+                let Ok(code) = u32::from_str_radix(&after_at[start..i], 16) else {
+                    return false;
+                };
+                if i < bytes.len() && matches!(bytes[i], b' ' | b'\t' | b'\r' | b'\n' | b'\x0c') {
+                    if bytes[i] == b'\r' && i + 1 < bytes.len() && bytes[i + 1] == b'\n' {
+                        i += 2;
+                    } else {
+                        i += 1;
+                    }
+                }
+                let Ok(b) = u8::try_from(code) else {
+                    return false;
+                };
+                decoded[count] = b.to_ascii_lowercase();
+                count += 1;
+            } else {
+                decoded[count] = bytes[i].to_ascii_lowercase();
+                i += 1;
+                count += 1;
+            }
+        } else {
+            decoded[count] = bytes[i].to_ascii_lowercase();
+            i += 1;
+            count += 1;
+        }
+    }
+    if count != 6 || &decoded != b"import" {
+        return false;
+    }
+    // Ensure "import" is not merely a prefix of a longer at-rule identifier.
+    if i < bytes.len() {
+        let next = bytes[i];
+        if next.is_ascii_alphanumeric() || next == b'-' || next == b'_' {
+            return false;
+        }
+    }
+    true
+}
+
 fn strip_css_at_import(css: &str) -> String {
     let mut out = String::with_capacity(css.len());
     let mut i = 0usize;
     let bytes = css.as_bytes();
     while i < bytes.len() {
-        if bytes[i] == b'@' && strip_ascii_prefix(&css[i..], "@import").is_some() {
+        if bytes[i] == b'@' && is_css_at_import(&css[i + 1..]) {
             if let Some(semi) = bytes[i..].iter().position(|&b| b == b';') {
                 i += semi + 1;
             } else {
@@ -651,12 +741,14 @@ fn strip_css_urls(css: &str) -> (String, usize) {
             let ws = after.len() - after.trim_start().len();
             if after[ws..].starts_with('(') {
                 let open_pos = i + 3 + ws;
+                blocked += 1;
+                out.push_str("none");
                 if let Some(close_rel) = bytes[open_pos + 1..].iter().position(|&b| b == b')') {
-                    blocked += 1;
-                    out.push_str("none");
                     i = open_pos + 1 + close_rel + 1;
                     continue;
                 }
+                // Fail-closed: drop remainder when `url(` is unclosed.
+                break;
             }
         }
         let ch = css[i..].chars().next().unwrap_or(' ');
@@ -825,5 +917,35 @@ Content-Transfer-Encoding: base64\r\n\r\n\
         let rendered = render_raw_mime_html(&raw);
         assert_eq!(rendered.inline_images_inlined, 0);
         assert!(!rendered.html.unwrap().contains("data:image/png"));
+    }
+
+    #[test]
+    fn strips_unclosed_css_url_fail_closed() {
+        let html = r#"<div style="background-image: url(https://evil.test/pixel.png">x</div>"#;
+        let rendered = render_raw_mime_html(&multipart_email(html, None));
+        let doc = rendered.html.unwrap();
+        assert!(!doc.contains("evil.test"));
+        assert!(!doc.contains("url("));
+        assert!(rendered.remote_urls_blocked >= 1);
+    }
+
+    #[test]
+    fn decodes_semicolonless_numeric_entities_and_blocks_javascript_href() {
+        let html = r#"<a href="&#106avascript:alert(1)">dec</a><a href="&#x6a avascript:alert(2)">hex</a>"#;
+        let rendered = render_raw_mime_html(&multipart_email(html, None));
+        let doc = rendered.html.unwrap();
+        assert!(!doc.contains("javascript:"));
+        assert!(!doc.contains("alert(1)"));
+        assert!(!doc.contains("alert(2)"));
+    }
+
+    #[test]
+    fn strips_css_escaped_at_import() {
+        let html = r#"<style>@\69mport url('https://evil.test/a.css'); @\0069 mport 'https://evil.test/b.css'; @\i\m\p\o\r\t 'https://evil.test/c.css'; p { color: #111; }</style><p>ok</p>"#;
+        let rendered = render_raw_mime_html(&multipart_email(html, None));
+        let doc = rendered.html.unwrap();
+        assert!(!doc.contains("evil.test"));
+        assert!(!doc.contains("mport"));
+        assert!(doc.contains("color: #111;"));
     }
 }

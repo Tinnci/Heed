@@ -1136,16 +1136,25 @@ pub struct BodyBackfillSummary {
 /// using `BODY.PEEK[]` (or `BODYSTRUCTURE` + text-part `BODY.PEEK[<part>]` when
 /// full `RFC822.SIZE` exceeds `max_message_bytes`), stopping cleanly on limit,
 /// byte budget, or deadline.
+#[allow(clippy::too_many_arguments)]
 pub fn fetch_message_bodies_batch(
     config: &ImapConfig,
     password: &str,
     items: &[(String, RemoteEntryRef)],
     max_bytes: usize,
     max_message_bytes: Option<usize>,
+    control: Option<&RemoteControl>,
     mut on_message: impl FnMut(&str, &RemoteEntryRef, Vec<u8>) -> Result<()>,
     mut on_text_only: impl FnMut(&str, &str, Option<&str>, Option<&str>) -> Result<()>,
 ) -> Result<BodyBackfillSummary> {
-    let control = default_control(300)?;
+    let owned_control;
+    let control = match control {
+        Some(control) => control,
+        None => {
+            owned_control = default_control(300)?;
+            &owned_control
+        }
+    };
     let timer = crate::runtime_metrics::Timer::track("imap_backfill_bodies");
     let result = control.result((|| -> Result<BodyBackfillSummary> {
         let mut summary = BodyBackfillSummary {
@@ -1161,7 +1170,7 @@ pub fn fetch_message_bodies_batch(
             return Ok(summary);
         }
         let mode = connection_mode(config)?;
-        let client = connect_for_commands(config, mode, &control)?;
+        let client = connect_for_commands(config, mode, control)?;
         let mut session = client
             .login(&config.username, password)
             .map_err(|(error, _)| crate::sync_error::login_failure(error))?;
@@ -1258,7 +1267,7 @@ pub fn fetch_message_bodies_batch(
         let _ = session.logout();
         Ok(summary)
     })());
-    finish_imap_timer(timer, &control, result)
+    finish_imap_timer(timer, control, result)
 }
 
 fn fetch_message_body_inner(

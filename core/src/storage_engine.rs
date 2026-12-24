@@ -93,8 +93,13 @@ impl StorageLayout {
     }
 
     /// Deletes only external blob files whose SHA-256 name is absent from `referenced`.
+    /// When `dry_run` is true, reports the reclaimable count and bytes without deleting.
     /// Non-blob entries (such as in-flight `.tmp` files) are skipped and never deleted.
-    pub fn sweep_orphan_blobs(&self, referenced: &HashSet<String>) -> io::Result<BlobSweepReport> {
+    pub fn sweep_orphan_blobs(
+        &self,
+        referenced: &HashSet<String>,
+        dry_run: bool,
+    ) -> io::Result<BlobSweepReport> {
         let blobs_root = self.profile_dir.join("blobs");
         let mut report = BlobSweepReport {
             deleted_count: 0,
@@ -131,7 +136,9 @@ impl StorageLayout {
                     report.retained_count += 1;
                 } else {
                     let len = item.metadata()?.len();
-                    fs::remove_file(&path)?;
+                    if !dry_run {
+                        fs::remove_file(&path)?;
+                    }
                     report.deleted_count += 1;
                     report.reclaimed_bytes += len;
                 }
@@ -217,7 +224,19 @@ mod tests {
         assert_eq!(before.external_blob_count, 2);
 
         let referenced = HashSet::from([keep_id.clone()]);
-        let report = layout.sweep_orphan_blobs(&referenced).unwrap();
+        let dry_report = layout.sweep_orphan_blobs(&referenced, true).unwrap();
+        assert_eq!(
+            dry_report,
+            BlobSweepReport {
+                deleted_count: 1,
+                reclaimed_bytes: drop_len as u64,
+                retained_count: 1,
+                skipped_entries: 1,
+            }
+        );
+        assert!(layout.blobs().get(&drop_id).is_ok());
+
+        let report = layout.sweep_orphan_blobs(&referenced, false).unwrap();
         assert_eq!(
             report,
             BlobSweepReport {

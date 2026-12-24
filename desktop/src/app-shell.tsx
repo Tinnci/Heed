@@ -112,7 +112,7 @@ function AppShell({
             value={state.selectedMailboxKey ?? ""}
             onChange={(event) => actions.selectMailbox?.(event.currentTarget.value)}
           >
-            <option value="">All mailboxes</option>
+            <option value="">全部邮箱</option>
             {state.mailboxes.map((item) => {
               const value = `${item.account_id}\0${item.mailbox}`;
               return (

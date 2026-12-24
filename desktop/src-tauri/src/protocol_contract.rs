@@ -34,9 +34,9 @@ mod tests {
         }
         assert!(desktop_allowed("configure_analysis_model"));
         assert!(desktop_allowed("get_conversation"));
+        assert!(desktop_allowed("prepare_submission"));
+        assert!(desktop_allowed("get_submission"));
         for method in [
-            "prepare_submission",
-            "get_submission",
             "export_interactions",
             "list_priority",
             "preview_storage_cleanup",

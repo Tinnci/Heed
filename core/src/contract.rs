@@ -150,13 +150,9 @@ mod tests {
                 .supported_schema_versions
                 .contains(&contract.schema_version)
         );
-        for method in [
-            "prepare_submission",
-            "get_submission",
-            "export_interactions",
-        ] {
+        for method in ["prepare_submission", "get_submission"] {
             assert!(
-                !contract
+                contract
                     .methods
                     .iter()
                     .find(|m| m.name == method)
@@ -164,6 +160,14 @@ mod tests {
                     .desktop
             );
         }
+        assert!(
+            !contract
+                .methods
+                .iter()
+                .find(|m| m.name == "export_interactions")
+                .unwrap()
+                .desktop
+        );
         assert!(
             hello(false)["capabilities"]
                 .as_array()

@@ -1387,7 +1387,7 @@
     },
     {
       "name": "prepare_submission",
-      "desktop": false,
+      "desktop": true,
       "requires_online": false,
       "application_read": false,
       "application_local": true,
@@ -1455,7 +1455,7 @@
     },
     {
       "name": "get_submission",
-      "desktop": false,
+      "desktop": true,
       "requires_online": false,
       "application_read": false,
       "application_local": true,

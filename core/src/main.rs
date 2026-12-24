@@ -568,6 +568,7 @@ fn run_backfill_bodies(
         &items,
         max_bytes,
         Some(max_message_bytes),
+        None,
         |entry_id, reference, raw| {
             content_service::ingest(
                 &database,
@@ -631,9 +632,9 @@ fn run_sweep_blobs(db_path: &Path, apply: bool) -> Result<Value, Box<dyn Error>>
         .parent()
         .filter(|parent| !parent.as_os_str().is_empty())
         .unwrap_or_else(|| Path::new("."));
+    let layout = heed_core::storage_engine::StorageLayout::new(profile_dir);
+    let report = layout.sweep_orphan_blobs(&referenced, !apply)?;
     if apply {
-        let layout = heed_core::storage_engine::StorageLayout::new(profile_dir);
-        let report = layout.sweep_orphan_blobs(&referenced)?;
         return Ok(json!({
             "dry_run": false,
             "deleted_count": report.deleted_count,
@@ -642,54 +643,23 @@ fn run_sweep_blobs(db_path: &Path, apply: bool) -> Result<Value, Box<dyn Error>>
             "skipped_entries": report.skipped_entries,
         }));
     }
-
-    let blobs_root = profile_dir.join("blobs");
-    let mut orphan_count = 0usize;
-    let mut reclaimed_bytes = 0u64;
-    let mut retained_count = 0usize;
-    let mut skipped_entries = 0usize;
-    if blobs_root.exists() {
-        for shard_entry in std::fs::read_dir(&blobs_root)? {
-            let shard_path = shard_entry?.path();
-            if !shard_path.is_dir() {
-                skipped_entries += 1;
-                continue;
-            }
-            for item in std::fs::read_dir(&shard_path)? {
-                let item = item?;
-                let path = item.path();
-                if !path.is_file() {
-                    skipped_entries += 1;
-                    continue;
-                }
-                let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
-                    skipped_entries += 1;
-                    continue;
-                };
-                let is_sha256 = name.len() == 64
-                    && name
-                        .bytes()
-                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
-                if !is_sha256 {
-                    skipped_entries += 1;
-                    continue;
-                }
-                if referenced.contains(name) {
-                    retained_count += 1;
-                } else {
-                    orphan_count += 1;
-                    reclaimed_bytes += item.metadata()?.len();
-                }
-            }
-        }
-    }
     Ok(json!({
         "dry_run": true,
-        "orphan_count": orphan_count,
-        "reclaimed_bytes": reclaimed_bytes,
-        "retained_count": retained_count,
-        "skipped_entries": skipped_entries,
+        "orphan_count": report.deleted_count,
+        "reclaimed_bytes": report.reclaimed_bytes,
+        "retained_count": report.retained_count,
+        "skipped_entries": report.skipped_entries,
     }))
+}
+
+fn close_unused_fd(fd: i32) {
+    #[cfg(unix)]
+    if fd >= 3 {
+        use std::os::unix::io::FromRawFd;
+        let _ = unsafe { std::fs::File::from_raw_fd(fd) };
+    }
+    #[cfg(not(unix))]
+    let _ = fd;
 }
 
 fn now_seconds() -> i64 {
@@ -706,9 +676,23 @@ fn load_optional_smtp(
         .map(std::path::PathBuf::from)
         .or_else(|| db_path.parent().map(|dir| dir.join("smtp.json")));
     let Some(path) = config_path.filter(|p| p.is_file()) else {
+        if let Some(fd) = smtp_password_fd {
+            close_unused_fd(fd);
+        }
         return Ok(None);
     };
-    let config: SmtpConfig = serde_json::from_slice(&std::fs::read(&path)?)?;
+    let config: SmtpConfig = match std::fs::read(&path)
+        .map_err(Box::<dyn Error>::from)
+        .and_then(|bytes| serde_json::from_slice(&bytes).map_err(Box::<dyn Error>::from))
+    {
+        Ok(config) => config,
+        Err(err) => {
+            if let Some(fd) = smtp_password_fd {
+                close_unused_fd(fd);
+            }
+            return Err(err);
+        }
+    };
     let password = match smtp_password_fd {
         Some(fd) => Some(read_password_from_fd(fd)?),
         None => std::env::var("HEED_SMTP_PASSWORD").ok(),

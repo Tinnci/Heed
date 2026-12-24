@@ -243,6 +243,7 @@ def main():
                 db.execute("DROP TABLE " + table)
             db.execute("DROP TABLE seen_execution_attempts")
             db.execute("DROP TABLE seen_execution_accounts")
+            db.execute("DROP INDEX IF EXISTS outbox_active_entry_idx")
             db.execute("DROP INDEX operation_entry_order")
             db.execute("DROP TRIGGER operation_queue_order")
             db.execute("DROP INDEX operation_queue_sequence")

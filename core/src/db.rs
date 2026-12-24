@@ -558,6 +558,13 @@ impl Database {
             )?;
         }
         storage_lifecycle_store::migrate(&connection)?;
+        connection.execute_batch(
+            "CREATE INDEX IF NOT EXISTS outbox_active_entry_idx
+                 ON operation_outbox(entry_id, queue_sequence DESC, desired_state)
+                 WHERE status IN ('pending', 'in_flight', 'outcome_unknown');
+             CREATE INDEX IF NOT EXISTS entries_mailbox_counts_idx
+                 ON mailbox_entries(mailbox_id, active, flags, id);",
+        )?;
         Ok(Self {
             connection,
             _profile_lock: None,
@@ -1521,20 +1528,30 @@ impl Database {
 
     pub fn list_local_mailboxes(&self) -> Result<serde_json::Value> {
         let mut statement = self.connection.prepare(
-            "SELECT m.account_id, m.server_name, m.id,
-                    coalesce(sum(CASE WHEN e.active = 1 THEN 1 ELSE 0 END), 0),
-                    coalesce(sum(CASE WHEN e.active = 1 AND coalesce((
-                        SELECT desired_state = 'seen' FROM operation_outbox o
-                        WHERE o.entry_id = e.id AND o.status IN ('pending', 'in_flight', 'outcome_unknown')
-                        ORDER BY o.queue_sequence DESC LIMIT 1
-                    ), EXISTS(SELECT 1 FROM json_each(e.flags) WHERE lower(value) = lower('\\Seen'))) = 0 THEN 1 ELSE 0 END), 0),
-                    s.last_success_at,
-                    coalesce(s.phase, 'idle')
-             FROM mailboxes m
-             LEFT JOIN mailbox_entries e ON e.mailbox_id = m.id
-             LEFT JOIN sync_status s ON s.account_id = m.account_id AND s.mailbox = m.server_name
-             GROUP BY m.id, m.account_id, m.server_name, s.last_success_at, s.phase
-             ORDER BY m.account_id ASC, m.server_name ASC",
+            r#"WITH active_outbox AS (
+                SELECT entry_id, desired_state
+                FROM (
+                    SELECT entry_id, desired_state,
+                           ROW_NUMBER() OVER (PARTITION BY entry_id ORDER BY queue_sequence DESC) AS rn
+                    FROM operation_outbox
+                    WHERE status IN ('pending', 'in_flight', 'outcome_unknown')
+                )
+                WHERE rn = 1
+            )
+            SELECT m.account_id, m.server_name, m.id,
+                   coalesce(sum(CASE WHEN e.active = 1 THEN 1 ELSE 0 END), 0),
+                   coalesce(sum(CASE WHEN e.active = 1 AND coalesce(
+                       ao.desired_state = 'seen',
+                       instr(lower(e.flags), '"\\seen"') > 0
+                   ) = 0 THEN 1 ELSE 0 END), 0),
+                   s.last_success_at,
+                   coalesce(s.phase, 'idle')
+            FROM mailboxes m
+            LEFT JOIN mailbox_entries e ON e.mailbox_id = m.id
+            LEFT JOIN active_outbox ao ON ao.entry_id = e.id
+            LEFT JOIN sync_status s ON s.account_id = m.account_id AND s.mailbox = m.server_name
+            GROUP BY m.id, m.account_id, m.server_name, s.last_success_at, s.phase
+            ORDER BY m.account_id ASC, m.server_name ASC"#,
         )?;
         let items: Vec<serde_json::Value> = statement
             .query_map([], |row| {

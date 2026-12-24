@@ -1097,6 +1097,7 @@ fn handle_backfill_bodies(
             &items,
             max_bytes,
             Some(max_message_bytes),
+            Some(&task.control),
             |entry_id, reference, raw| {
                 content_service::ingest(
                     database,
@@ -1329,37 +1330,69 @@ impl SyncWorker {
                 Ok(task) => task,
                 Err(_) => break,
             };
-            let seen_result = crate::seen_service::run_batch(
-                &crate::seen_service::SharedSeenStore(&database),
-                &crate::seen_service::ImapSeenRemote {
-                    config: &config,
-                    password: &password,
-                    control: Some(&task.control),
-                },
-                &config.account_id,
-                &config.mailbox,
-                now_seconds,
-                || {
-                    task.control.check().is_err()
-                        || shutdown
-                            .as_ref()
-                            .is_some_and(|c| c.stopping.load(Ordering::Acquire))
-                },
-            );
+            let folders = crate::imap_source::effective_mailboxes(&config);
+            let mut seen_error: Option<Box<dyn Error>> = None;
+            for folder in &folders {
+                if task.control.check().is_err()
+                    || shutdown
+                        .as_ref()
+                        .is_some_and(|c| c.stopping.load(Ordering::Acquire))
+                {
+                    break;
+                }
+                let mut folder_config = config.clone();
+                folder_config.mailbox = folder.clone();
+                let seen_result = crate::seen_service::run_batch(
+                    &crate::seen_service::SharedSeenStore(&database),
+                    &crate::seen_service::ImapSeenRemote {
+                        config: &folder_config,
+                        password: &password,
+                        control: Some(&task.control),
+                    },
+                    &folder_config.account_id,
+                    folder,
+                    now_seconds,
+                    || {
+                        task.control.check().is_err()
+                            || shutdown
+                                .as_ref()
+                                .is_some_and(|c| c.stopping.load(Ordering::Acquire))
+                    },
+                );
+                if let Err(err) = seen_result
+                    && seen_error.is_none()
+                {
+                    seen_error = Some(err);
+                }
+            }
             drop(task);
-            if seen_result.is_err() {
+            if seen_error.is_some() {
                 // Storage failures are not remote retries: stop this executor and
                 // retain its durable intent/uncertainty boundary for restart.
                 sync_diagnostic(&shutdown, "IMAP Seen storage could not finish");
                 break;
             }
-            let next_seen = database.lock().ok().and_then(|db| {
-                db.next_seen_execution_at(&config.account_id, &config.mailbox)
-                    .ok()
-            });
-            let Some(next_seen) = next_seen else {
+            let mut next_seen: Option<i64> = None;
+            let mut next_seen_ok = true;
+            if let Ok(db) = database.lock() {
+                for folder in &folders {
+                    match db.next_seen_execution_at(&config.account_id, folder) {
+                        Ok(Some(at)) => {
+                            next_seen = Some(next_seen.map_or(at, |prev| prev.min(at)));
+                        }
+                        Ok(None) => {}
+                        Err(_) => {
+                            next_seen_ok = false;
+                            break;
+                        }
+                    }
+                }
+            } else {
+                next_seen_ok = false;
+            }
+            if !next_seen_ok {
                 break;
-            };
+            }
             let mut delay = next_sync.saturating_duration_since(std::time::Instant::now());
             if let Some(at) = next_seen {
                 delay = delay.min(Duration::from_secs(

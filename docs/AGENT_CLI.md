@@ -2,7 +2,7 @@
 
 沿用 Rust core、SQLite FTS5 与 Python 标准库 CLI；Deno 不是要求。普通读取不需要模型，
 可选 feature 接入离线 embedding，模型安装是显式独立操作，不使用远端 Embedding 服务。
-core 自动迁移到 schema 18（新增可空 `in_reply_to`/`references_json` 列用于离线会话线程回退）。CLI 通过与桌面端相同的 framed JSON-RPC
+core 自动迁移到 schema 19（在 schema 18 可空 `in_reply_to`/`references_json` 列基础上增加 `entries_fts_trigram` 支持 CJK/子串索引）。CLI 通过与桌面端相同的 framed JSON-RPC
 调用 core；旧 `list`、`search` 保持成功输出，旧 `read` 改为有界正文并补充 `body_page` 和信任标记。
 
 ## 运行
@@ -132,7 +132,7 @@ GUI 和 CLI 同时设置 `HEED_SHARED_CORE=1`，或 CLI 使用 `--shared-core`�
 元数据/正文的本地检索闭环已完成（schema 19 增加 `entries_fts_trigram` 支持 3 字符及以上 CJK/子串索引检索）。内容阶段已接入 MIME 原文去重、Part/Attachment/Document/Chunk、
 文本提取、来源版本与可恢复解析任务；parser v3 另支持有界的 text-PDF 及 DOCX/XLSX/PPTX 提取，
 可选离线 E5 语义/混合检索已接入。stdio MCP 适配器（`scripts/heed_mcp.py`）已实现并可用，
-暴露搜索、读取、渲染（`heed_render_message`、`heed_render_html`）、邮箱列表（`heed_mailboxes`）、存储统计、批量读取、证据包、会话、附件、运行时状态、只读 `heed_backfill_bodies`
+暴露搜索、读取、渲染（`heed_render_html` 为纯 Rust 沙盒化 HTML RPC；`heed_render_message` 为 Python 导出/PDF/PNG 后端）、邮箱列表（`heed_mailboxes`）、存储统计、批量读取、证据包、会话、附件、运行时状态、只读 `heed_backfill_bodies`
 及 `heed_sync_once` 工具。OCR、非 Linux x86_64 沙箱及受控发送工作流仍待后续迭代，不声称语义理解已经完成。
 
 ```sh

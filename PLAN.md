@@ -1,6 +1,6 @@
 # Current work
 
-Updated 2026-10-11; current storage schema is 18 and parser version is 3 (intelligence delivery builds on `1b16e5f`). [Architecture](MAIL_CORE_DESIGN.md), [verification](docs/CORE_REFACTOR_PROGRESS.md) and [documentation index](docs/README.md) own the detailed facts.
+Updated 2026-10-11; current storage schema is 19 and parser version is 3 (intelligence delivery builds on `1b16e5f`). [Architecture](MAIL_CORE_DESIGN.md), [verification](docs/CORE_REFACTOR_PROGRESS.md) and [documentation index](docs/README.md) own the detailed facts.
 
 ## Delivered
 

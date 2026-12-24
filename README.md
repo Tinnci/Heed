@@ -12,7 +12,7 @@ Heed is an experimental local-first email client. A headless Rust core owns a pr
 - A desktop reading workspace with themes, setup/password recovery, attachment-text reads, independent indexing cancellation, event export and database backup.
 - Experimental explainable priority scores; the complete chronological view remains available.
 
-Rust is pinned by [rust-toolchain.toml](rust-toolchain.toml). Current storage schema is 18 and parser version is 3. Conversation summaries/Q&A, OCR, generic model providers, sending UI and storage GC/quotas are planned.
+Rust is pinned by [rust-toolchain.toml](rust-toolchain.toml). Current storage schema is 19 and parser version is 3. Conversation summaries/Q&A, OCR, generic model providers, sending UI and storage GC/quotas are planned.
 
 ## Build and checks
 

@@ -36,6 +36,21 @@ def _resolve_heed_cmd() -> list[str]:
     return [sys.executable, str(Path(__file__).with_name("heed-cli.py"))]
 
 
+def _validate_confined_output_path(
+    out: str, env_var: str = "HEED_RENDER_OUT_DIR"
+) -> tuple[str | None, dict[str, Any] | None]:
+    if not isinstance(out, str) or not out.strip():
+        return None, _invalid_arg("out must be a non-empty path")
+    base_raw = os.environ.get(env_var, "").strip()
+    if not base_raw:
+        return None, _invalid_arg(f"{env_var} must be set to allow writing output files")
+    base = Path(base_raw).expanduser().resolve()
+    target = Path(out).expanduser().resolve()
+    if target == base or not target.is_relative_to(base):
+        return None, _invalid_arg(f"out must stay strictly inside {env_var}")
+    return str(target), None
+
+
 def _validate_id(name: str, value: str | None) -> dict[str, Any] | None:
     if not isinstance(value, str) or not value or value.startswith("-"):
         return _invalid_arg(f"{name} must be a non-empty string not starting with '-'")
@@ -248,7 +263,7 @@ def build_server(default_db: str | None = None, *, shared_core: bool = False) ->
         strict_fidelity: bool = False,
         db: str | None = None,
     ) -> dict[str, Any]:
-        """Render raw MIME (from --db entry_id or --eml) to HTML/PDF/PNG with fidelity metrics."""
+        """Export raw MIME to HTML/PDF/PNG via Python backend (prefer heed_render_html for pure-Rust HTML)."""
         if bool(entry_id) == bool(eml):
             return _invalid_arg("specify exactly one of entry_id or eml")
         if fmt not in _VALID_FORMATS:
@@ -430,7 +445,10 @@ def build_server(default_db: str | None = None, *, shared_core: bool = False) ->
             return err
         args = ["render-html"]
         if out is not None:
-            args.append(f"--out={out}")
+            resolved_out, err = _validate_confined_output_path(out)
+            if err is not None:
+                return err
+            args.append(f"--out={resolved_out}")
         args.extend(["--", entry_id])
         return _call_heed(
             args,

@@ -285,18 +285,36 @@ class HeedMcpTests(unittest.TestCase):
             self.assertEqual(mocked.call_args.args[0], ["mailboxes"])
             self.assertEqual(mocked.call_args.kwargs["extra_env"], {"HEED_READ_ONLY": "1"})
 
-        # render_html validates entry_id and enforces read-only mode
+        # render_html validates entry_id, confines out to HEED_RENDER_OUT_DIR, and enforces read-only
         bad_render = registered["heed_render_html"]("-bad")  # type: ignore[operator]
         self.assertFalse(bad_render["ok"])
         self.assertEqual(bad_render["error"]["code"], "INVALID_ARGUMENT")
 
-        with patch.object(heed_mcp, "_call_heed", return_value={"has_html": True}) as mocked:
-            registered["heed_render_html"]("entry-1", out="/tmp/out.html")  # type: ignore[operator]
-            self.assertEqual(
-                mocked.call_args.args[0],
-                ["render-html", "--out=/tmp/out.html", "--", "entry-1"],
-            )
-            self.assertEqual(mocked.call_args.kwargs["extra_env"], {"HEED_READ_ONLY": "1"})
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("HEED_RENDER_OUT_DIR", None)
+            unset_out = registered["heed_render_html"]("entry-1", out="/tmp/out.html")  # type: ignore[operator]
+            self.assertFalse(unset_out["ok"])
+            self.assertEqual(unset_out["error"]["code"], "INVALID_ARGUMENT")
+
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as base_dir:
+            escaped_path = str(Path(base_dir) / ".." / "escape.html")
+            valid_path = Path(base_dir) / "nested" / "out.html"
+            with patch.dict(os.environ, {"HEED_RENDER_OUT_DIR": base_dir}, clear=False):
+                bad_out = registered["heed_render_html"]("entry-1", out=escaped_path)  # type: ignore[operator]
+                self.assertFalse(bad_out["ok"])
+                self.assertEqual(bad_out["error"]["code"], "INVALID_ARGUMENT")
+
+                with patch.object(
+                    heed_mcp, "_call_heed", return_value={"has_html": True}
+                ) as mocked:
+                    registered["heed_render_html"]("entry-1", out=str(valid_path))  # type: ignore[operator]
+                    self.assertEqual(
+                        mocked.call_args.args[0],
+                        ["render-html", f"--out={valid_path.resolve()}", "--", "entry-1"],
+                    )
+                    self.assertEqual(mocked.call_args.kwargs["extra_env"], {"HEED_READ_ONLY": "1"})
 
         with patch.object(heed_mcp, "_call_heed", return_value={"read_only": True}) as mocked:
             registered["heed_runtime_status"]()  # type: ignore[operator]
