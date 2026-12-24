@@ -238,6 +238,7 @@ class HeedMcpTests(unittest.TestCase):
             "heed_render_message",
             "heed_storage_stats",
             "heed_mailboxes",
+            "heed_render_html",
             "heed_runtime_status",
             "heed_backfill_bodies",
             "heed_sync_once",
@@ -282,6 +283,19 @@ class HeedMcpTests(unittest.TestCase):
         with patch.object(heed_mcp, "_call_heed", return_value={"items": []}) as mocked:
             registered["heed_mailboxes"]()  # type: ignore[operator]
             self.assertEqual(mocked.call_args.args[0], ["mailboxes"])
+            self.assertEqual(mocked.call_args.kwargs["extra_env"], {"HEED_READ_ONLY": "1"})
+
+        # render_html validates entry_id and enforces read-only mode
+        bad_render = registered["heed_render_html"]("-bad")  # type: ignore[operator]
+        self.assertFalse(bad_render["ok"])
+        self.assertEqual(bad_render["error"]["code"], "INVALID_ARGUMENT")
+
+        with patch.object(heed_mcp, "_call_heed", return_value={"has_html": True}) as mocked:
+            registered["heed_render_html"]("entry-1", out="/tmp/out.html")  # type: ignore[operator]
+            self.assertEqual(
+                mocked.call_args.args[0],
+                ["render-html", "--out=/tmp/out.html", "--", "entry-1"],
+            )
             self.assertEqual(mocked.call_args.kwargs["extra_env"], {"HEED_READ_ONLY": "1"})
 
         with patch.object(heed_mcp, "_call_heed", return_value={"read_only": True}) as mocked:

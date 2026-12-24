@@ -331,6 +331,91 @@ class HeedAuthTests(unittest.TestCase):
             ),
         )
 
+    def test_attachment_save_streams_chunks_and_guards_overwrite(self):
+        import base64
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "heed_cli_mod", Path(__file__).with_name("heed-cli.py")
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        part1 = b"hello-"
+        part2 = b"attachment"
+        full = part1 + part2
+        digest = hashlib.sha256(full).hexdigest()
+        seen_params: list[dict] = []
+
+        class FakeCore:
+            def call(self, method, params):
+                assert method == "read_attachment"
+                seen_params.append(params)
+                if params["offset"] == 0:
+                    return {
+                        "source_version": 3,
+                        "sha256": digest,
+                        "data": base64.b64encode(part1).decode("ascii"),
+                        "next_offset": len(part1),
+                    }
+                return {
+                    "source_version": 3,
+                    "sha256": digest,
+                    "data": base64.b64encode(part2).decode("ascii"),
+                    "next_offset": None,
+                }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            target = out_dir / "file.bin"
+            # Directory target rejected
+            with self.assertRaises(mod.CoreError):
+                mod.save_attachment_to_path(FakeCore(), "e1", "a1", out_dir)
+            report = mod.save_attachment_to_path(FakeCore(), "e1", "a1", target)
+            self.assertEqual(target.read_bytes(), full)
+            self.assertEqual(report["bytes"], len(full))
+            self.assertEqual(report["sha256"], digest)
+            self.assertEqual(seen_params[1]["if_source_version"], 3)
+            if os.name == "posix":
+                self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+            # Refuses overwrite without flag
+            with self.assertRaises(mod.CoreError):
+                mod.save_attachment_to_path(FakeCore(), "e1", "a1", target)
+            # Allows overwrite with flag
+            mod.save_attachment_to_path(FakeCore(), "e1", "a1", target, overwrite=True)
+
+    def test_render_html_command_writes_summary_without_dumping_html(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "heed_cli_mod", Path(__file__).with_name("heed-cli.py")
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        class FakeCore:
+            def call(self, method, params):
+                assert method == "get_rendered_message"
+                assert params == {"id": "entry-1"}
+                return {
+                    "has_html": True,
+                    "html": "<html><body><p>ok</p></body></html>",
+                    "inline_images_inlined": 1,
+                    "remote_urls_blocked": 2,
+                    "fidelity": "html_sanitized",
+                }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "mail.html"
+            summary = mod.render_html_command(FakeCore(), "entry-1", target)
+            self.assertTrue(summary["has_html"])
+            self.assertNotIn("html", summary)
+            self.assertEqual(summary["saved_path"], str(target))
+            self.assertEqual(summary["remote_urls_blocked"], 2)
+            self.assertIn("<p>ok</p>", target.read_text(encoding="utf-8"))
+            if os.name == "posix":
+                self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+
 
 if __name__ == "__main__":
     unittest.main()

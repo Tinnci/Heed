@@ -5,6 +5,9 @@ The CLI owns one short-lived core process per invocation. It never opens SQLite
 directly and therefore exercises the same versioned RPC boundary as the UI.
 """
 
+import argparse
+import base64
+import hashlib
 import json
 import os
 import struct
@@ -381,6 +384,118 @@ def default_profile_paths() -> tuple[Path | None, Path | None]:
     return (Path(db_val) if db_val else None, Path(cfg_val) if cfg_val else None)
 
 
+def _write_bytes_atomic(out_path: Path, data: bytes, *, overwrite: bool = False) -> Path:
+    if out_path.exists() and out_path.is_dir():
+        raise CoreError(f"output path is a directory: {out_path}", "INVALID_ARGUMENT")
+    if out_path.exists() and not overwrite:
+        raise CoreError(
+            f"output file already exists: {out_path} (pass --overwrite to replace)",
+            "INVALID_ARGUMENT",
+        )
+    parent = out_path.parent
+    parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".heed-tmp-", dir=str(parent))
+    tmp_path = Path(tmp_name)
+    try:
+        if os.name == "posix":
+            os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, out_path)
+    except Exception:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+    return out_path
+
+
+def save_attachment_to_path(
+    core, entry_id: str, attachment_id: str, out_path: Path, *, overwrite: bool = False
+) -> dict:
+    if out_path.exists() and out_path.is_dir():
+        raise CoreError(f"output path is a directory: {out_path}", "INVALID_ARGUMENT")
+    if out_path.exists() and not overwrite:
+        raise CoreError(
+            f"output file already exists: {out_path} (pass --overwrite to replace)",
+            "INVALID_ARGUMENT",
+        )
+    offset = 0
+    source_version = None
+    expected_sha256 = None
+    buffer = bytearray()
+    while True:
+        params: dict[str, object] = {
+            "entry_id": entry_id,
+            "id": attachment_id,
+            "offset": offset,
+            "max_bytes": 262144,
+        }
+        if source_version is not None:
+            params["if_source_version"] = source_version
+        chunk = core.call("read_attachment", params)
+        if not isinstance(chunk, dict):
+            raise CoreError("unexpected read_attachment response")
+        if source_version is None:
+            source_version = chunk.get("source_version")
+        if expected_sha256 is None:
+            expected_sha256 = chunk.get("sha256")
+        raw = base64.b64decode(chunk["data"])
+        buffer.extend(raw)
+        next_offset = chunk.get("next_offset")
+        if next_offset is None:
+            break
+        if next_offset <= offset:
+            raise CoreError("attachment pagination did not advance")
+        offset = next_offset
+    payload = bytes(buffer)
+    actual_sha256 = hashlib.sha256(payload).hexdigest()
+    if expected_sha256 and actual_sha256 != expected_sha256:
+        raise CoreError("attachment sha256 mismatch")
+    _write_bytes_atomic(out_path, payload, overwrite=overwrite)
+    return {
+        "entry_id": entry_id,
+        "attachment_id": attachment_id,
+        "saved_path": str(out_path),
+        "bytes": len(payload),
+        "sha256": actual_sha256,
+    }
+
+
+def render_html_command(
+    core, entry_id: str, out_path: Path | None = None, *, overwrite: bool = False
+) -> dict:
+    rendered = core.call("get_rendered_message", {"id": entry_id})
+    if not isinstance(rendered, dict):
+        raise CoreError("unexpected get_rendered_message response")
+    if out_path is not None:
+        html = rendered.get("html")
+        if rendered.get("has_html") and isinstance(html, str):
+            _write_bytes_atomic(out_path, html.encode("utf-8"), overwrite=overwrite)
+            return {
+                "entry_id": entry_id,
+                "has_html": True,
+                "saved_path": str(out_path),
+                "bytes": len(html.encode("utf-8")),
+                "inline_images_inlined": rendered.get("inline_images_inlined", 0),
+                "remote_urls_blocked": rendered.get("remote_urls_blocked", 0),
+                "fidelity": rendered.get("fidelity", "html_sanitized"),
+            }
+        return {
+            "entry_id": entry_id,
+            "has_html": False,
+            "saved_path": None,
+            "bytes": 0,
+            "inline_images_inlined": 0,
+            "remote_urls_blocked": rendered.get("remote_urls_blocked", 0),
+            "fidelity": rendered.get("fidelity", "none"),
+        }
+    return rendered
+
+
 def main():
     default_db, default_config = default_profile_paths()
     parser = AgentParser(
@@ -544,6 +659,26 @@ def main():
         help="inspect read-only SQLite/WAL/raw-MIME usage, largest entries, and quota status",
     )
     storage_stats.add_argument("--quota-mb", type=float, default=None)
+    render_html = commands.add_parser(
+        "render-html",
+        help="render cached raw MIME to sanitized HTML via core get_rendered_message RPC",
+    )
+    render_html.add_argument("entry_id")
+    render_html.add_argument("--out", type=Path, default=None, help="write sanitized HTML to file")
+    render_html.add_argument("--overwrite", action="store_true")
+    attachment_group = commands.choices["attachment"]
+    attachment_sub = next(
+        action
+        for action in attachment_group._actions
+        if isinstance(action, argparse._SubParsersAction)
+    )
+    attachment_save = attachment_sub.add_parser(
+        "save", help="stream a cached attachment to disk atomically"
+    )
+    attachment_save.add_argument("entry_id")
+    attachment_save.add_argument("attachment_id")
+    attachment_save.add_argument("--out", type=Path, required=True)
+    attachment_save.add_argument("--overwrite", action="store_true")
     auth = commands.add_parser(
         "auth",
         help="manage OS-keyring IMAP credentials and 0600 account config",
@@ -950,6 +1085,16 @@ def main():
                     "meaning_version": contract["version"],
                     "meaning": meaning,
                 }
+        elif args.command == "render-html":
+            result = render_html_command(core, args.entry_id, args.out, overwrite=args.overwrite)
+        elif args.command == "attachment" and args.action == "save":
+            result = save_attachment_to_path(
+                core,
+                args.entry_id,
+                args.attachment_id,
+                args.out,
+                overwrite=args.overwrite,
+            )
         elif args.command == "rpc":
             params = json.loads(args.params)
             if not isinstance(params, dict):

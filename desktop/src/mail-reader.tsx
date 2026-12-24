@@ -73,7 +73,23 @@ function ContentPanel({
       </p>
       {content.manifest?.attachments.map((a) => (
         <p key={a.id}>
-          {a.filename || "未命名附件"} · {a.extraction}
+          {a.filename || "未命名附件"} · {a.extraction}{" "}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={
+              content.loading ||
+              Boolean(content.downloadingId) ||
+              !allowed("read_attachment") ||
+              content.manifest?.source_version === undefined
+            }
+            onClick={() => {
+              void controller.downloadAttachment(a.id, a.filename);
+            }}
+          >
+            {content.downloadingId === a.id ? "保存中…" : "保存"}
+          </Button>
         </p>
       ))}
       {content.manifest?.documents

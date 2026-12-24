@@ -422,6 +422,24 @@ def build_server(default_db: str | None = None, *, shared_core: bool = False) ->
         )
 
     @mcp.tool()
+    def heed_render_html(
+        entry_id: str, out: str | None = None, db: str | None = None
+    ) -> dict[str, Any]:
+        """Render cached raw MIME to sanitized HTML via the pure-Rust core sanitizer (read-only)."""
+        if err := _validate_id("entry_id", entry_id):
+            return err
+        args = ["render-html"]
+        if out is not None:
+            args.append(f"--out={out}")
+        args.extend(["--", entry_id])
+        return _call_heed(
+            args,
+            db_path=db or default_db,
+            shared_core=shared_core,
+            extra_env={"HEED_READ_ONLY": "1"},
+        )
+
+    @mcp.tool()
     def heed_runtime_status(db: str | None = None) -> dict[str, Any]:
         """Inspect read-only runtime status, storage layout, jobs, and timing metrics."""
         return _call_heed(
