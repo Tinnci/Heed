@@ -386,6 +386,11 @@ impl CoreRuntime {
                 } else if r.method == "list_mailboxes" {
                     db.list_local_mailboxes()
                 } else {
+                    let storage = db.runtime_storage_status()?;
+                    let timings = crate::runtime_metrics::snapshot();
+                    let sandbox_confined = crate::worker_sandbox::supported();
+                    let (health, anomalies) =
+                        assess_runtime_health(&storage, &timings, sandbox_confined);
                     let layout = crate::storage_engine::StorageLayout::usage_for_db(&self.db_path)
                         .ok()
                         .map(|usage| {
@@ -396,7 +401,7 @@ impl CoreRuntime {
                             })
                         });
                     Ok(
-                        json!({"storage":db.runtime_storage_status()?,"layout":layout,"timings":crate::runtime_metrics::snapshot(),"pdf_available":crate::worker_sandbox::supported(),"sandbox_mode":crate::worker_sandbox::worker_mode_label(),"sandbox_confined":crate::worker_sandbox::supported(),"read_only":crate::read_only::is_enabled()}),
+                        json!({"health":health,"anomalies":anomalies,"storage":storage,"layout":layout,"timings":timings,"pdf_available":sandbox_confined,"sandbox_mode":crate::worker_sandbox::worker_mode_label(),"sandbox_confined":sandbox_confined,"read_only":crate::read_only::is_enabled()}),
                     )
                 }
             })();
@@ -1266,4 +1271,136 @@ fn handle_agent_read(database: &Database, request: Request) -> Value {
 
 fn rpc_error(id: Value, code: i32, message: &str) -> Value {
     json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
+}
+
+/// Derives a transparent top-level triage verdict and concrete anomaly list from
+/// existing storage, timing, and confinement telemetry.
+pub fn assess_runtime_health(
+    storage: &Value,
+    timings: &Value,
+    sandbox_confined: bool,
+) -> (&'static str, Vec<Value>) {
+    let mut anomalies = Vec::new();
+    if !sandbox_confined {
+        anomalies.push(json!({
+            "code": "sandbox_unconfined",
+            "severity": "warning",
+            "message": "parser worker confinement is unavailable on this platform",
+        }));
+    }
+    if let Some(jobs) = storage.get("jobs").and_then(Value::as_array) {
+        let failed_count: u64 = jobs
+            .iter()
+            .filter(|job| job.get("status").and_then(Value::as_str) == Some("failed"))
+            .filter_map(|job| job.get("count").and_then(Value::as_u64))
+            .sum();
+        if failed_count > 0 {
+            anomalies.push(json!({
+                "code": "index_jobs_failed",
+                "severity": "warning",
+                "message": format!("{failed_count} background job(s) in failed state"),
+            }));
+        }
+    }
+    let dropped_keys = timings
+        .get("dropped_keys")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    if dropped_keys > 0 {
+        anomalies.push(json!({
+            "code": "metrics_keys_dropped",
+            "severity": "warning",
+            "message": format!("{dropped_keys} metric sample(s) dropped after hitting key limit"),
+        }));
+    }
+    if let Some(samples) = timings.get("samples").and_then(Value::as_object) {
+        for (key, sample) in samples {
+            let errors = sample.get("errors").and_then(Value::as_u64).unwrap_or(0);
+            if errors > 0 {
+                anomalies.push(json!({
+                    "code": "runtime_errors",
+                    "severity": "warning",
+                    "message": format!("{key}: {errors} error(s) recorded"),
+                }));
+            }
+        }
+    }
+    let allocated = storage
+        .get("sqlite_allocated_bytes")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let free = storage
+        .get("sqlite_free_bytes")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    if allocated >= 16 * 1024 * 1024 && free.saturating_mul(2) > allocated {
+        anomalies.push(json!({
+            "code": "sqlite_fragmented",
+            "severity": "warning",
+            "message": format!("SQLite freelist is {free} of {allocated} allocated bytes"),
+        }));
+    }
+    let has_error = anomalies
+        .iter()
+        .any(|a| a.get("severity").and_then(Value::as_str) == Some("error"));
+    let health = if has_error {
+        "broken"
+    } else if !anomalies.is_empty() {
+        "degraded"
+    } else {
+        "healthy"
+    };
+    (health, anomalies)
+}
+
+#[cfg(test)]
+mod health_tests {
+    use super::assess_runtime_health;
+    use serde_json::json;
+
+    #[test]
+    fn clean_runtime_reports_healthy_with_no_anomalies() {
+        let storage = json!({
+            "sqlite_allocated_bytes": 32 * 1024 * 1024,
+            "sqlite_free_bytes": 1024 * 1024,
+            "jobs": [{"kind": "parse_mime", "status": "succeeded", "count": 10}]
+        });
+        let timings = json!({
+            "dropped_keys": 0,
+            "samples": {"rpc": {"count": 5, "errors": 0}}
+        });
+        let (health, anomalies) = assess_runtime_health(&storage, &timings, true);
+        assert_eq!(health, "healthy");
+        assert!(anomalies.is_empty());
+    }
+
+    #[test]
+    fn detects_each_degraded_anomaly_rule() {
+        let storage = json!({
+            "sqlite_allocated_bytes": 20 * 1024 * 1024,
+            "sqlite_free_bytes": 12 * 1024 * 1024,
+            "jobs": [{"kind": "parse_mime", "status": "failed", "count": 2}]
+        });
+        let timings = json!({
+            "dropped_keys": 3,
+            "samples": {"rpc": {"count": 5, "errors": 1}}
+        });
+        let (health, anomalies) = assess_runtime_health(&storage, &timings, false);
+        assert_eq!(health, "degraded");
+        let codes: Vec<&str> = anomalies
+            .iter()
+            .filter_map(|a| a["code"].as_str())
+            .collect();
+        assert_eq!(
+            codes,
+            vec![
+                "sandbox_unconfined",
+                "index_jobs_failed",
+                "metrics_keys_dropped",
+                "runtime_errors",
+                "sqlite_fragmented",
+            ]
+        );
+        assert!(anomalies[3]["message"].as_str().unwrap().contains("rpc"));
+    }
 }

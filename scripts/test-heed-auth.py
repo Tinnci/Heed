@@ -416,6 +416,104 @@ class HeedAuthTests(unittest.TestCase):
             if os.name == "posix":
                 self.assertEqual(target.stat().st_mode & 0o777, 0o600)
 
+    def test_core_surfaces_redacted_stderr_tail_on_crash_and_keeps_normal_calls_clean(self):
+        import importlib.util
+        import json
+        import sys
+
+        spec = importlib.util.spec_from_file_location(
+            "heed_cli_mod", Path(__file__).with_name("heed-cli.py")
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        # (a) Crashed child stderr tail surfaced with secret tokens redacted.
+        secret_stderr = (
+            "panic: boom password=my-secret-pw token: tok-123 "
+            "authorization: Bearer jwt-xyz https://alice:pass@imap.example.test/x\n"
+        )
+        redacted = mod.redact_stderr_tail(secret_stderr)
+        self.assertIn("panic: boom", redacted)
+        self.assertNotIn("my-secret-pw", redacted)
+        self.assertNotIn("tok-123", redacted)
+        self.assertNotIn("jwt-xyz", redacted)
+        self.assertNotIn("alice:pass", redacted)
+        self.assertIn("https://***@imap.example.test/x", redacted)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            # (a1) Post-hello crash during RPC call surfaces redacted stderr in CORE_TRANSPORT_FAILED.
+            hello = json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "protocol_version": mod.PROTOCOL["protocol_version"],
+                        "schema_version": mod.PROTOCOL["supported_schema_versions"][0],
+                    },
+                }
+            ).encode()
+            crash_script = Path(tmp) / "fake_core_crash.py"
+            crash_script.write_text(
+                "import struct, sys\n"
+                "hdr = sys.stdin.buffer.read(4)\n"
+                "size = struct.unpack('>I', hdr)[0]\n"
+                "sys.stdin.buffer.read(size)\n"
+                f"payload = {hello!r}\n"
+                "sys.stdout.buffer.write(struct.pack('>I', len(payload)) + payload)\n"
+                "sys.stdout.buffer.flush()\n"
+                "hdr2 = sys.stdin.buffer.read(4)\n"
+                "size2 = struct.unpack('>I', hdr2)[0]\n"
+                "sys.stdin.buffer.read(size2)\n"
+                "sys.stderr.write('thread main panicked password=hidden-pw token=sec-9\\n')\n"
+                "sys.stderr.flush()\n"
+                "sys.exit(101)\n",
+                encoding="utf-8",
+            )
+            fake_bin = Path(tmp) / "heed-core"
+            fake_bin.write_text(
+                f'#!/bin/sh\nexec {sys.executable!r} {str(crash_script)!r} "$@"\n',
+                encoding="utf-8",
+            )
+            if os.name == "posix":
+                os.chmod(fake_bin, 0o700)
+                core = mod.Core(fake_bin, Path(tmp) / "heed.db", None)
+                try:
+                    with self.assertRaises(mod.CoreError) as ctx:
+                        core.call("get_rendered_message", {"id": "e1"})
+                    self.assertEqual(ctx.exception.code, "CORE_TRANSPORT_FAILED")
+                    self.assertIn("thread main panicked", str(ctx.exception))
+                    self.assertNotIn("hidden-pw", str(ctx.exception))
+                    self.assertNotIn("sec-9", str(ctx.exception))
+                finally:
+                    core.close()
+
+            # (b) Normal call succeeds unaffected even when stderr is empty.
+            ok_script = Path(tmp) / "fake_core_ok.py"
+            pong = json.dumps({"jsonrpc": "2.0", "id": 2, "result": {"ok": True}}).encode()
+            ok_script.write_text(
+                "import struct, sys\n"
+                f"for payload in ({hello!r}, {pong!r}):\n"
+                "    hdr = sys.stdin.buffer.read(4)\n"
+                "    if not hdr: break\n"
+                "    size = struct.unpack('>I', hdr)[0]\n"
+                "    sys.stdin.buffer.read(size)\n"
+                "    sys.stdout.buffer.write(struct.pack('>I', len(payload)) + payload)\n"
+                "    sys.stdout.buffer.flush()\n",
+                encoding="utf-8",
+            )
+            ok_bin = Path(tmp) / "heed-core-ok"
+            ok_bin.write_text(
+                f'#!/bin/sh\nexec {sys.executable!r} {str(ok_script)!r} "$@"\n',
+                encoding="utf-8",
+            )
+            if os.name == "posix":
+                os.chmod(ok_bin, 0o700)
+                core = mod.Core(ok_bin, Path(tmp) / "heed.db", None)
+                try:
+                    self.assertEqual(core.call("ping"), {"ok": True})
+                finally:
+                    core.close()
+
 
 if __name__ == "__main__":
     unittest.main()

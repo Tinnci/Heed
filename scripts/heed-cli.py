@@ -10,6 +10,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -95,6 +96,26 @@ def response_timeout(method):
     return 90 if method in ("backup_database", "run_index_jobs", "search_content") else 30
 
 
+STDERR_TAIL_BYTES = 1024
+STDERR_SNIPPET_CHARS = 512
+_URL_USERINFO_RE = re.compile(r"([a-zA-Z][a-zA-Z0-9+.-]*://)[^\s/@]+@")
+_AUTH_HEADER_RE = re.compile(r"(?i)(authorization\s*[:=]\s*(?:bearer|basic)\s+)[^\s,;]+")
+_SECRET_KV_RE = re.compile(
+    r'(?i)\b(password|passwd|token|secret|authorization)(\s*[:=]\s*)(?:"[^"]*"|\'[^\']*\'|[^\s,;]+)'
+)
+
+
+def redact_stderr_tail(raw: str, max_chars: int = STDERR_SNIPPET_CHARS) -> str:
+    """Redact credential-like tokens and collapse stderr into a bounded diagnostic snippet."""
+    cleaned = _URL_USERINFO_RE.sub(r"\1***@", raw)
+    cleaned = _AUTH_HEADER_RE.sub(r"\1[REDACTED]", cleaned)
+    cleaned = _SECRET_KV_RE.sub(r"\1\2[REDACTED]", cleaned)
+    collapsed = " ".join(cleaned.split())
+    if len(collapsed) > max_chars:
+        return collapsed[-max_chars:]
+    return collapsed
+
+
 class Core:
     def __init__(self, binary: Path, database: Path, config: Path | None, shared=False):
         command = [str(binary), "serve-shared" if shared else "serve", str(database)]
@@ -107,6 +128,10 @@ class Core:
             stderr=subprocess.PIPE,
             env=env_with_keyring_password(config),
         )
+        self._stderr_tail = bytearray()
+        self._stderr_lock = threading.Lock()
+        self._stderr_thread = threading.Thread(target=self._drain_stderr, daemon=True)
+        self._stderr_thread.start()
         self.sequence = 0
         self.failed = False
         try:
@@ -182,13 +207,51 @@ class Core:
             return decode_reply(response, self.sequence)
         except (OSError, ValueError) as error:
             self.invalidate()
+            snippet = self._stderr_snippet(wait_seconds=0.2)
+            message = (
+                f"core RPC transport or reply is invalid: {snippet}"
+                if snippet
+                else "core RPC transport or reply is invalid"
+            )
             raise CoreError(
-                "core RPC transport or reply is invalid",
+                message,
                 "CORE_TRANSPORT_FAILED",
                 "Reconnect to the core and inspect operation status before retrying writes.",
             ) from error
         finally:
             timer.cancel()
+
+    def _drain_stderr(self):
+        stream = self.process.stderr
+        if stream is None:
+            return
+        try:
+            while True:
+                chunk = stream.read(256)
+                if not chunk:
+                    break
+                with self._stderr_lock:
+                    self._stderr_tail.extend(chunk)
+                    if len(self._stderr_tail) > STDERR_TAIL_BYTES:
+                        del self._stderr_tail[:-STDERR_TAIL_BYTES]
+        except OSError:
+            pass
+        except ValueError:
+            pass
+        finally:
+            try:
+                stream.close()
+            except OSError:
+                pass
+
+    def _stderr_raw(self, wait_seconds: float = 0.0) -> str:
+        if wait_seconds > 0 and self._stderr_thread.is_alive():
+            self._stderr_thread.join(timeout=wait_seconds)
+        with self._stderr_lock:
+            return self._stderr_tail.decode(errors="replace")
+
+    def _stderr_snippet(self, wait_seconds: float = 0.0) -> str:
+        return redact_stderr_tail(self._stderr_raw(wait_seconds=wait_seconds))
 
     def invalidate(self):
         self.failed = True
@@ -215,12 +278,13 @@ class Core:
                 self.process.kill()
                 self.process.wait()
         self.process.stdout.close()
-        error = self.process.stderr.read().decode(errors="replace")
-        self.process.stderr.close()
+        raw_error = self._stderr_raw(wait_seconds=1.0)
         if self.process.returncode != 0 and (
-            not self.failed or (report_startup_failure and error.strip())
+            not self.failed or (report_startup_failure and raw_error.strip())
         ):
-            raise CoreError(error.strip() or f"core exited {self.process.returncode}")
+            raise CoreError(
+                redact_stderr_tail(raw_error) or f"core exited {self.process.returncode}"
+            )
 
 
 def parse_fields(raw: str | None) -> set[str] | None:

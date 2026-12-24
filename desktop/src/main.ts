@@ -488,6 +488,8 @@ async function loadRuntimeStatus() {
   runtimeStatusMessage.textContent = "正在读取运行诊断…";
   try {
     const status = await rpc<{
+      health?: "healthy" | "degraded" | "broken";
+      anomalies?: Array<{ code: string; severity: "warning" | "error"; message: string }>;
       read_only?: boolean;
       pdf_available?: boolean;
       sandbox_mode?: string;
@@ -524,7 +526,14 @@ async function loadRuntimeStatus() {
       ? ` · blobs=${status.layout.blobs_bytes}B(${status.layout.blobs_files}) · index_db=${status.layout.index_db_bytes}B`
       : "";
     const sandbox = status.sandbox_mode ? ` · sandbox: ${status.sandbox_mode}` : "";
+    const anomalyCount = status.anomalies?.length ?? 0;
+    const verdict = status.health
+      ? status.health === "healthy"
+        ? "healthy"
+        : `${status.health} (${anomalyCount})`
+      : "";
     runtimeStatusMessage.textContent =
+      (verdict ? `${verdict} · ` : "") +
       [
         `read_only=${status.read_only === true ? "true" : "false"}`,
         `pdf_available=${status.pdf_available === true ? "true" : "false"}`,

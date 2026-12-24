@@ -2006,6 +2006,46 @@
           },
           "sandbox_confined": {
             "type": "boolean"
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "degraded",
+              "broken"
+            ],
+            "description": "Top-level runtime triage verdict derived from storage, timing, and confinement checks"
+          },
+          "anomalies": {
+            "type": "array",
+            "description": "List of active runtime anomalies contributing to the health verdict",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable anomaly identifier"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "warning",
+                    "error"
+                  ],
+                  "description": "Anomaly severity level"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Human-readable anomaly summary"
+                }
+              },
+              "required": [
+                "code",
+                "severity",
+                "message"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
