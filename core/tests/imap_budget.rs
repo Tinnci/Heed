@@ -112,6 +112,7 @@ fn exercise(peer: Peer) -> (Result<Vec<u8>, Box<dyn std::error::Error>>, Vec<Str
         port,
         username: "test".into(),
         mailbox: "INBOX".into(),
+        mailboxes: Vec::new(),
         transport: Transport::LocalPlaintext,
     };
     let started = Instant::now();

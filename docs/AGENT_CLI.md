@@ -111,6 +111,12 @@ stdout 只输出成功数据。错误在 stderr 输出带 `code`、`message`、`
   - `backfill-bodies [--limit N] [--max-bytes M] [--max-message-bytes K]`：默认 `limit=20`（1–200）、`max_bytes=20 MiB`、`max_message_bytes=512 KiB`，单会话只读从最新邮件开始补齐正文；超过 `max_message_bytes` 时通过 `BODYSTRUCTURE` 仅拉取文本部分写入 `mailbox_entries.body`（跳过大附件，不写入 `entry_sources`）。
   - `backfill-headers [--limit N]`：单会话只读批量补齐 `IN-REPLY-TO` / `REFERENCES` 线程头（schema 18），供无附件缓存的离线 `conversation get` 使用。
   - `sweep-blobs [--apply]`：默认仅 dry-run 报告孤立外部 Blob；带 `--apply` 时才删除 `<profile>/blobs/<hh>/<sha256>` 中未被 `mime_sources`/`attachment_blobs` 引用的文件，且受 `HEED_READ_ONLY=1` 阻止。
+- **邮箱文件夹、渲染、附件导出与运行诊断：**
+  - `mailboxes`：列出本地已同步文件夹（`account_id`、`mailbox`、消息数、未读数及同步阶段）；`list` 支持可选 `--account-id` / `--mailbox` 过滤。
+  - IMAP 配置支持可选 `"mailboxes": ["INBOX", "Sent"]` 指定多文件夹增量同步范围（省略时仅同步 `mailbox`）。
+  - `render-html <entry_id> [--out <path>] [--overwrite]`：调用只读 `get_rendered_message` RPC 生成沙盒化 HTML（阻止外链资源与脚本，内联受限 `cid:` 图片并附带内层 CSP）；指定 `--out` 时以 `0600` 原子写入并仅输出摘要 JSON。
+  - `attachment save <entry_id> <attachment_id> --out <path> [--overwrite]`：按 `262144` 字节分块流式调用 `read_attachment` 并校验 SHA-256，以 `0600` 原子写入本地（默认拒绝覆盖已有文件）。
+  - `get_runtime_status` 额外报告 `health`（`healthy`/`degraded`/`broken`）、`anomalies` 及 `sandbox_mode`/`sandbox_confined`；`python3 scripts/heed_metrics_diff.py <baseline.json> <current.json> [--pretty] [--fail-on-regression]` 对比两份快照的存储、布局与分位延迟（`p95_upper_us`）变化。
 
 ## 范围与验证
 
@@ -123,10 +129,10 @@ GUI 和 CLI 同时设置 `HEED_SHARED_CORE=1`，或 CLI 使用 `--shared-core`�
 这也不是针对拥有完整 Shell 权限的 Agent 的安全沙箱。
 旧 Seen、SMTP 开发命令仍然存在，发送的独立授权边界没有在本轮实现。
 
-元数据/正文的本地检索闭环已完成。内容阶段已接入 MIME 原文去重、Part/Attachment/Document/Chunk、
+元数据/正文的本地检索闭环已完成（schema 19 增加 `entries_fts_trigram` 支持 3 字符及以上 CJK/子串索引检索）。内容阶段已接入 MIME 原文去重、Part/Attachment/Document/Chunk、
 文本提取、来源版本与可恢复解析任务；parser v3 另支持有界的 text-PDF 及 DOCX/XLSX/PPTX 提取，
 可选离线 E5 语义/混合检索已接入。stdio MCP 适配器（`scripts/heed_mcp.py`）已实现并可用，
-暴露搜索、读取、渲染、存储统计、批量读取、证据包、会话、附件、运行时状态、只读 `heed_backfill_bodies`
+暴露搜索、读取、渲染（`heed_render_message`、`heed_render_html`）、邮箱列表（`heed_mailboxes`）、存储统计、批量读取、证据包、会话、附件、运行时状态、只读 `heed_backfill_bodies`
 及 `heed_sync_once` 工具。OCR、非 Linux x86_64 沙箱及受控发送工作流仍待后续迭代，不声称语义理解已经完成。
 
 ```sh

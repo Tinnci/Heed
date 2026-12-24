@@ -1487,6 +1487,103 @@
       }
     },
     {
+      "name": "flush_smtp",
+      "desktop": true,
+      "requires_online": true,
+      "application_read": false,
+      "application_local": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "command_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-maxUtf8Bytes": 128,
+            "pattern": "^[^\\u0000]*$",
+            "description": "Frozen submission command identifier"
+          },
+          "confirm_send": {
+            "type": "boolean",
+            "description": "Explicit user confirmation required to dispatch SMTP (must be true)"
+          }
+        },
+        "required": [
+          "command_id",
+          "confirm_send"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/LocalSubmission"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "flush_sent_copy",
+      "desktop": true,
+      "requires_online": true,
+      "application_read": false,
+      "application_local": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "command_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-maxUtf8Bytes": 128,
+            "pattern": "^[^\\u0000]*$",
+            "description": "Accepted submission command identifier"
+          }
+        },
+        "required": [
+          "command_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/LocalSubmission"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reconcile_sent_copy",
+      "desktop": true,
+      "requires_online": true,
+      "application_read": false,
+      "application_local": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "command_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-maxUtf8Bytes": 128,
+            "pattern": "^[^\\u0000]*$",
+            "description": "Submission command identifier to reconcile against Sent"
+          }
+        },
+        "required": [
+          "command_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/LocalSubmission"
+      }
+    },
+    {
       "name": "get_content_manifest",
       "desktop": true,
       "requires_online": false,

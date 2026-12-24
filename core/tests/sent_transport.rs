@@ -107,6 +107,7 @@ fn config(port: u16) -> SentCopyConfig {
             port,
             username: "synthetic".into(),
             mailbox: "Sent".into(),
+            mailboxes: Vec::new(),
             transport: Transport::LocalPlaintext,
         },
         sent_copy_policy: SentCopyPolicy::ManualAppend,

@@ -135,6 +135,33 @@ function ReplyDraftPanelBody({
     }
   }
 
+  async function runSubmissionAction(
+    label: string,
+    work: (id: string) => Promise<LocalSubmission | null>,
+  ) {
+    const id = submission?.command_id;
+    if (busy || !id) return;
+    const current = ++generation.current;
+    setBusy(true);
+    setError("");
+    try {
+      const updated = await work(id);
+      if (current !== generation.current) return;
+      if (updated) {
+        setSubmission(updated);
+      } else if (allowed("get_submission")) {
+        const refreshed = await client("get_submission", { command_id: id });
+        if (current === generation.current) setSubmission(refreshed);
+      }
+      if (current === generation.current) setBusy(false);
+    } catch (cause) {
+      if (current === generation.current) {
+        setBusy(false);
+        setError(`${label}失败：${formatCoreError(cause)}`);
+      }
+    }
+  }
+
   function resetIntentOnEdit() {
     if (!submission && commandId.current !== null) {
       commandId.current = null;
@@ -312,6 +339,51 @@ function ReplyDraftPanelBody({
                 查询回执
               </Button>
             )}
+            {submission?.status === "prepared" && allowed("flush_smtp") && (
+              <Button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  void runSubmissionAction("发送", (id) =>
+                    client("flush_smtp", { command_id: id, confirm_send: true }),
+                  );
+                }}
+              >
+                {busy ? "正在发送…" : "确认发送"}
+              </Button>
+            )}
+            {submission?.status === "accepted" &&
+              submission.sent_copy_status === "not_started" &&
+              allowed("flush_sent_copy") && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    void runSubmissionAction("同步已发送副本", (id) =>
+                      client("flush_sent_copy", { command_id: id }),
+                    );
+                  }}
+                >
+                  同步已发送副本
+                </Button>
+              )}
+            {submission?.status === "accepted" &&
+              submission.sent_copy_status !== "saved" &&
+              allowed("reconcile_sent_copy") && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    void runSubmissionAction("核对已发送", (id) =>
+                      client("reconcile_sent_copy", { command_id: id }),
+                    );
+                  }}
+                >
+                  核对已发送
+                </Button>
+              )}
             {submission && (
               <Button type="button" variant="ghost" disabled={busy} onClick={startNewDraft}>
                 新建草稿

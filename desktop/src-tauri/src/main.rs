@@ -206,11 +206,36 @@ fn resolve_unix_core_path() -> Result<PathBuf, String> {
 }
 
 #[cfg(unix)]
+fn read_optional_smtp_password(
+    profile_dir: &std::path::Path,
+    account_id: &str,
+) -> Option<credential_store::SecretString> {
+    if let Ok(value) = std::env::var("HEED_SMTP_PASSWORD")
+        && !value.is_empty()
+    {
+        return Some(credential_store::SecretString::new(value));
+    }
+    let key = credential_store::scoped_key(
+        profile_dir,
+        account_id,
+        credential_store::CredentialProtocol::Smtp,
+    );
+    let raw = keyring::Entry::new(credential_store::CREDENTIAL_SERVICE, &key)
+        .ok()?
+        .get_password()
+        .ok()?;
+    credential_store::CredentialEnvelope::parse_or_legacy(&raw)
+        .ok()?
+        .into_password_secret()
+}
+
+#[cfg(unix)]
 fn spawn_unix_core_with_password_fd(
     mut args: Vec<String>,
     control_address: &str,
     token: &str,
     password: &credential_store::SecretString,
+    smtp_password: Option<&credential_store::SecretString>,
     sender: mpsc::Sender<Result<Value, String>>,
 ) -> Result<CoreChild, String> {
     use std::io::{Read, Write};
@@ -230,20 +255,37 @@ fn spawn_unix_core_with_password_fd(
     args.push("--password-fd".to_owned());
     args.push(read_fd.to_string());
 
+    let smtp_pipe = if smtp_password.is_some() {
+        let (smtp_reader, smtp_writer) = std::io::pipe().map_err(|error| error.to_string())?;
+        let smtp_fd = smtp_reader.as_raw_fd();
+        args.push("--smtp-password-fd".to_owned());
+        args.push(smtp_fd.to_string());
+        Some((smtp_reader, smtp_writer, smtp_fd))
+    } else {
+        None
+    };
+    let smtp_read_fd = smtp_pipe.as_ref().map(|(_, _, fd)| *fd);
+
     let mut command = Command::new(core_path);
     command
         .args(&args)
         .env("HEED_CONTROL_ADDRESS", control_address)
         .env("HEED_CONTROL_TOKEN", token)
         .env_remove("HEED_IMAP_PASSWORD")
+        .env_remove("HEED_SMTP_PASSWORD")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     // Clear FD_CLOEXEC only in the forked child before exec so the core process
-    // receives the anonymous password pipe without exporting it in environ.
+    // receives anonymous password pipes without exporting secrets in environ.
     unsafe {
         command.pre_exec(move || {
             if fcntl(read_fd, F_SETFD, 0) == -1 {
+                return Err(std::io::Error::last_os_error());
+            }
+            if let Some(fd) = smtp_read_fd
+                && fcntl(fd, F_SETFD, 0) == -1
+            {
                 return Err(std::io::Error::last_os_error());
             }
             Ok(())
@@ -261,6 +303,20 @@ fn spawn_unix_core_with_password_fd(
         return Err(error.to_string());
     }
     drop(writer);
+    if let Some((smtp_reader, mut smtp_writer, _)) = smtp_pipe {
+        drop(smtp_reader);
+        if let Some(secret) = smtp_password
+            && let Err(error) = smtp_writer
+                .write_all(secret.expose().as_bytes())
+                .and_then(|()| smtp_writer.write_all(b"\n"))
+                .and_then(|()| smtp_writer.flush())
+        {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(error.to_string());
+        }
+        drop(smtp_writer);
+    }
     let stderr_tail = std::sync::Arc::new(std::sync::Mutex::new(Vec::<u8>::new()));
     if let Some(mut stderr) = child.stderr.take() {
         let tail = std::sync::Arc::clone(&stderr_tail);
@@ -450,12 +506,18 @@ impl CoreBridge {
         listener.set_nonblocking(true).map_err(|e| e.to_string())?;
         let (sender, replies) = mpsc::channel(8);
         #[cfg(unix)]
+        let smtp_password = account
+            .as_ref()
+            .filter(|_| online)
+            .and_then(|value| read_optional_smtp_password(&profile_dir, &value.account_id));
+        #[cfg(unix)]
         let child = if let Some(password) = password.as_ref().filter(|_| online) {
             spawn_unix_core_with_password_fd(
                 args,
                 &control_address,
                 &token,
                 password,
+                smtp_password.as_ref(),
                 sender.clone(),
             )?
         } else {

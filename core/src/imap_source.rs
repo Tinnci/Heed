@@ -37,7 +37,47 @@ pub struct ImapConfig {
     pub port: u16,
     pub username: String,
     pub mailbox: String,
+    #[serde(default)]
+    pub mailboxes: Vec<String>,
     pub transport: Transport,
+}
+
+/// Returns deduplicated, trimmed, non-empty mailbox names starting with `config.mailbox`
+/// followed by any extra entries in `config.mailboxes` (preserving order).
+pub fn effective_mailboxes(config: &ImapConfig) -> Vec<String> {
+    let mut seen = HashSet::new();
+    let mut result = Vec::new();
+    for candidate in std::iter::once(&config.mailbox).chain(config.mailboxes.iter()) {
+        let name = candidate.trim();
+        if !name.is_empty() && seen.insert(name.to_owned()) {
+            result.push(name.to_owned());
+        }
+    }
+    result
+}
+
+/// Returns selectable mailbox names advertising `\Sent`, `\Drafts`, or `\Archive`
+/// (excluding `\NoSelect`), sorted and deduplicated.
+pub fn discover_sync_mailboxes(probe: &ImapProbe) -> Vec<String> {
+    let mut found = Vec::new();
+    for mailbox in &probe.mailboxes {
+        let selectable = !mailbox
+            .attributes
+            .iter()
+            .any(|attr| attr.eq_ignore_ascii_case("\\NoSelect"));
+        let is_special = mailbox.attributes.iter().any(|attr| {
+            attr.eq_ignore_ascii_case("\\Sent")
+                || attr.eq_ignore_ascii_case("\\Drafts")
+                || attr.eq_ignore_ascii_case("\\Archive")
+        });
+        let name = mailbox.name.trim();
+        if selectable && is_special && !name.is_empty() {
+            found.push(name.to_owned());
+        }
+    }
+    found.sort();
+    found.dedup();
+    found
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1520,7 +1560,10 @@ mod fetch_headers_tests {
 
 #[cfg(test)]
 mod text_backfill_tests {
-    use super::{decode_text_part_bytes, select_text_part, strip_html_tags};
+    use super::{
+        ImapConfig, ImapProbe, MailboxProbe, MoveStrategy, Transport, decode_text_part_bytes,
+        discover_sync_mailboxes, effective_mailboxes, select_text_part, strip_html_tags,
+    };
     use imap_proto::{
         BodyContentCommon, BodyContentSinglePart, BodyStructure, ContentEncoding, ContentType,
     };
@@ -1617,5 +1660,80 @@ mod text_backfill_tests {
             charset: Some("utf-8".into()),
         };
         assert_eq!(decode_text_part_bytes(b"<p>OLR=20ok</p>", &html), "OLR ok");
+    }
+
+    #[test]
+    fn effective_mailboxes_deduplicates_and_preserves_order() {
+        let config = ImapConfig {
+            account_id: "acct".into(),
+            host: "127.0.0.1".into(),
+            port: 1143,
+            username: "user".into(),
+            mailbox: " INBOX ".into(),
+            mailboxes: vec![
+                "".into(),
+                "INBOX".into(),
+                "Sent".into(),
+                "  Archive  ".into(),
+                "Sent".into(),
+            ],
+            transport: Transport::LocalPlaintext,
+        };
+        assert_eq!(
+            effective_mailboxes(&config),
+            vec!["INBOX".to_owned(), "Sent".to_owned(), "Archive".to_owned()]
+        );
+
+        let fallback: ImapConfig = serde_json::from_str(
+            r#"{"account_id":"a","host":"127.0.0.1","port":1143,"username":"u","mailbox":"INBOX","transport":"local_plaintext"}"#,
+        )
+        .unwrap();
+        assert_eq!(effective_mailboxes(&fallback), vec!["INBOX".to_owned()]);
+    }
+
+    #[test]
+    fn discover_sync_mailboxes_selects_special_use_and_excludes_noselect() {
+        let probe = ImapProbe {
+            account_id: "acct".into(),
+            capabilities: vec!["SPECIAL-USE".into()],
+            mailboxes: vec![
+                MailboxProbe {
+                    name: "Sent".into(),
+                    delimiter: Some("/".into()),
+                    attributes: vec!["\\Sent".into()],
+                },
+                MailboxProbe {
+                    name: "Drafts".into(),
+                    delimiter: Some("/".into()),
+                    attributes: vec!["\\Drafts".into()],
+                },
+                MailboxProbe {
+                    name: "Archive".into(),
+                    delimiter: Some("/".into()),
+                    attributes: vec!["\\Archive".into()],
+                },
+                MailboxProbe {
+                    name: "Container".into(),
+                    delimiter: Some("/".into()),
+                    attributes: vec!["\\NoSelect".into(), "\\Sent".into()],
+                },
+                MailboxProbe {
+                    name: "Junk".into(),
+                    delimiter: Some("/".into()),
+                    attributes: vec!["\\Junk".into()],
+                },
+            ],
+            selected_mailbox: "INBOX".into(),
+            uidvalidity: None,
+            uidnext: None,
+            highest_modseq: None,
+            sync_mode: "uid".into(),
+            idle_supported: false,
+            move_strategy: MoveStrategy::Unsupported,
+        };
+        assert_eq!(
+            discover_sync_mailboxes(&probe),
+            vec!["Archive".to_owned(), "Drafts".to_owned(), "Sent".to_owned()]
+        );
     }
 }

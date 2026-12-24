@@ -80,6 +80,7 @@ pub struct CoreRuntime {
     sync_thread: Option<thread::JoinHandle<()>>,
     maintenance_slot: Mutex<()>,
     remote_tasks: Arc<RemoteTasks>,
+    smtp: Mutex<Option<Arc<(crate::smtp_source::SmtpConfig, Option<String>)>>>,
 }
 impl Drop for CoreRuntime {
     fn drop(&mut self) {
@@ -262,7 +263,16 @@ impl CoreRuntime {
             sync_thread,
             maintenance_slot: Mutex::new(()),
             remote_tasks,
+            smtp: Mutex::new(None),
         })
+    }
+    pub fn with_smtp(
+        self,
+        config: crate::smtp_source::SmtpConfig,
+        password: Option<String>,
+    ) -> Self {
+        *self.smtp.lock().unwrap_or_else(|e| e.into_inner()) = Some(Arc::new((config, password)));
+        self
     }
     pub fn prepare_shutdown(&self) -> bool {
         let Some(_slot) = self.content_slot.try_idle() else {
@@ -501,6 +511,141 @@ impl CoreRuntime {
                     None => crate::html_render::RenderedMessageHtml::none(),
                 };
                 Ok(serde_json::to_value(rendered)?)
+            })();
+            return crate::protocol::application_response(request.id, result);
+        }
+        if request.as_ref().is_some_and(|r| {
+            matches!(
+                r.method.as_str(),
+                "flush_smtp" | "flush_sent_copy" | "reconcile_sent_copy"
+            )
+        }) {
+            let request = request.unwrap();
+            if request.jsonrpc != "2.0" {
+                return rpc_error(request.id, -32600, "jsonrpc must be 2.0");
+            }
+            let result = (|| -> crate::application::Result<Value> {
+                match request.method.as_str() {
+                    "flush_smtp" => {
+                        #[derive(Deserialize)]
+                        #[serde(deny_unknown_fields)]
+                        struct FlushSmtpParams {
+                            command_id: String,
+                            confirm_send: bool,
+                        }
+                        let params: FlushSmtpParams =
+                            serde_json::from_value(request.params.clone()).map_err(|_| {
+                                CoreError::InvalidArgument(
+                                    "parameters do not match the method schema".into(),
+                                )
+                            })?;
+                        crate::local_application::identifier(
+                            &params.command_id,
+                            "command_id",
+                            128,
+                        )?;
+                        if !params.confirm_send {
+                            return Err(CoreError::InvalidArgument(
+                                "confirm_send must be true to dispatch SMTP".into(),
+                            )
+                            .into());
+                        }
+                        let smtp = self
+                            .smtp
+                            .lock()
+                            .map_err(|_| CoreError::LocalStoreFailed)?
+                            .clone()
+                            .ok_or(CoreError::OnlineRequired)?;
+                        let (smtp_config, smtp_password) = &*smtp;
+                        let task = self
+                            .remote_tasks
+                            .start(configured_timeout(Duration::from_secs(60))?)?;
+                        let mut db = self.lock_db()?;
+                        let Some(existing) = db.get_submission(&params.command_id)? else {
+                            return Ok(Value::Null);
+                        };
+                        if existing.status != "prepared" {
+                            return Ok(serde_json::to_value(existing)?);
+                        }
+                        let record = crate::smtp_source::flush_one_controlled(
+                            smtp_config,
+                            smtp_password.as_deref(),
+                            &mut db,
+                            &task.control,
+                        )
+                        .map_err(|e| -> Box<dyn Error> { e.to_string().into() })?;
+                        Ok(serde_json::to_value(record)?)
+                    }
+                    "flush_sent_copy" => {
+                        #[derive(Deserialize)]
+                        #[serde(deny_unknown_fields)]
+                        struct CommandParams {
+                            command_id: String,
+                        }
+                        let params: CommandParams = serde_json::from_value(request.params.clone())
+                            .map_err(|_| {
+                                CoreError::InvalidArgument(
+                                    "parameters do not match the method schema".into(),
+                                )
+                            })?;
+                        crate::local_application::identifier(
+                            &params.command_id,
+                            "command_id",
+                            128,
+                        )?;
+                        let worker = self.worker.as_ref().ok_or(CoreError::OnlineRequired)?;
+                        let sent_cfg = crate::sent_copy::SentCopyConfig {
+                            imap: worker.config.clone(),
+                            sent_copy_policy: crate::sent_copy::SentCopyPolicy::ManualAppend,
+                        };
+                        let task = self
+                            .remote_tasks
+                            .start(configured_timeout(Duration::from_secs(60))?)?;
+                        let mut db = self.lock_db()?;
+                        if db.get_submission(&params.command_id)?.is_none() {
+                            return Ok(Value::Null);
+                        }
+                        let record = crate::sent_copy::flush_one_controlled(
+                            &sent_cfg,
+                            &worker.password,
+                            &mut db,
+                            &task.control,
+                        )
+                        .map_err(|e| -> Box<dyn Error> { e.to_string().into() })?;
+                        Ok(serde_json::to_value(record)?)
+                    }
+                    _ => {
+                        #[derive(Deserialize)]
+                        #[serde(deny_unknown_fields)]
+                        struct CommandParams {
+                            command_id: String,
+                        }
+                        let params: CommandParams = serde_json::from_value(request.params.clone())
+                            .map_err(|_| {
+                                CoreError::InvalidArgument(
+                                    "parameters do not match the method schema".into(),
+                                )
+                            })?;
+                        crate::local_application::identifier(
+                            &params.command_id,
+                            "command_id",
+                            128,
+                        )?;
+                        let worker = self.worker.as_ref().ok_or(CoreError::OnlineRequired)?;
+                        let sent_cfg = crate::sent_copy::SentCopyConfig {
+                            imap: worker.config.clone(),
+                            sent_copy_policy: crate::sent_copy::SentCopyPolicy::ManualAppend,
+                        };
+                        let mut db = self.lock_db()?;
+                        let record = crate::sent_copy::reconcile(
+                            &sent_cfg,
+                            &worker.password,
+                            &mut db,
+                            &params.command_id,
+                        )?;
+                        Ok(serde_json::to_value(record)?)
+                    }
+                }
             })();
             return crate::protocol::application_response(request.id, result);
         }
@@ -1075,15 +1220,7 @@ impl SyncWorker {
             if sync_requested.swap(false, Ordering::AcqRel)
                 || std::time::Instant::now() >= next_sync
             {
-                let started = now_seconds();
-                let started_ok = database.lock().ok().and_then(|mut db| {
-                    db.begin_sync_attempt(&config.account_id, &config.mailbox, started)
-                        .ok()
-                });
-                if started_ok.is_none() {
-                    sync_diagnostic(&shutdown, "IMAP sync status could not start");
-                    break;
-                }
+                let folders = crate::imap_source::effective_mailboxes(&config);
                 let task = match configured_timeout(Duration::from_secs(300))
                     .and_then(|timeout| remote_tasks.start(timeout))
                 {
@@ -1093,43 +1230,86 @@ impl SyncWorker {
                         break;
                     }
                 };
-                let result = sync_incremental_shared_controlled(
-                    &config,
-                    &password,
-                    &database,
-                    &task.control,
-                );
+                let mut first_error: Option<String> = None;
+                let mut status_failed = false;
+                let mut folder_results = Vec::with_capacity(folders.len());
+                for folder in folders {
+                    if let Some(control) = &shutdown
+                        && control.stopping.load(Ordering::Acquire)
+                    {
+                        break;
+                    }
+                    let started = now_seconds();
+                    let started_ok = database.lock().ok().and_then(|mut db| {
+                        db.begin_sync_attempt(&config.account_id, &folder, started)
+                            .ok()
+                    });
+                    if started_ok.is_none() {
+                        sync_diagnostic(&shutdown, "IMAP sync status could not start");
+                        status_failed = true;
+                        break;
+                    }
+                    let mut folder_config = config.clone();
+                    folder_config.mailbox = folder.clone();
+                    let result = sync_incremental_shared_controlled(
+                        &folder_config,
+                        &password,
+                        &database,
+                        &task.control,
+                    );
+                    if let Err(error) = &result
+                        && first_error.is_none()
+                    {
+                        first_error =
+                            Some(crate::sync_error::sync_error_code(error.as_ref()).to_owned());
+                    }
+                    folder_results.push((folder, result));
+                }
                 drop(task);
+                if status_failed {
+                    break;
+                }
                 let finished = now_seconds();
-                let delay = if result.is_ok() {
-                    failures = 0;
-                    interval
-                } else {
+                let had_error = first_error.is_some();
+                let delay = if had_error {
                     failures = failures.saturating_add(1);
                     Duration::from_secs((5_u64 << failures.min(6)).min(300))
+                } else {
+                    failures = 0;
+                    interval
                 };
                 next_sync = std::time::Instant::now() + delay;
                 let next = finished.saturating_add(i64::try_from(delay.as_secs()).unwrap_or(300));
-                let recorded = database.lock().ok().and_then(|mut db| {
-                    let outcome = match &result {
-                        Ok(report) => Ok(report),
-                        Err(error) => Err(crate::sync_error::sync_error_code(error.as_ref())),
-                    };
-                    db.finish_sync_attempt(
-                        &config.account_id,
-                        &config.mailbox,
-                        finished,
-                        Some(next),
-                        outcome,
-                    )
-                    .ok()
-                });
-                if recorded.is_none() {
-                    sync_diagnostic(&shutdown, "IMAP sync status could not finish");
+                let mut finish_failed = false;
+                for (folder, result) in &folder_results {
+                    let recorded = database.lock().ok().and_then(|mut db| {
+                        let outcome = match result {
+                            Ok(report) => Ok(report),
+                            Err(error) => Err(crate::sync_error::sync_error_code(error.as_ref())),
+                        };
+                        db.finish_sync_attempt(
+                            &config.account_id,
+                            folder,
+                            finished,
+                            Some(next),
+                            outcome,
+                        )
+                        .ok()
+                    });
+                    if recorded.is_none() {
+                        sync_diagnostic(&shutdown, "IMAP sync status could not finish");
+                        finish_failed = true;
+                        break;
+                    }
+                }
+                if finish_failed {
                     break;
                 }
-                if result.is_err() {
-                    sync_diagnostic(&shutdown, "IMAP sync failed; retry scheduled");
+                if let Some(code) = first_error {
+                    sync_diagnostic(
+                        &shutdown,
+                        &format!("IMAP sync failed ({code}); retry scheduled"),
+                    );
                 }
             }
             if crate::read_only::is_enabled() {
@@ -1402,5 +1582,15 @@ mod health_tests {
             ]
         );
         assert!(anomalies[3]["message"].as_str().unwrap().contains("rpc"));
+    }
+
+    #[test]
+    fn smtp_and_sent_copy_rpcs_are_blocked_in_read_only_mode() {
+        for method in ["flush_smtp", "flush_sent_copy", "reconcile_sent_copy"] {
+            assert!(
+                crate::read_only::is_blocked_rpc(method),
+                "{method} must remain blocked in read-only mode"
+            );
+        }
     }
 }

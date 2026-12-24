@@ -127,6 +127,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         .is_some_and(|c| matches!(c.as_str(), "serve" | "serve-shared" | "owner"));
     let mut password_from_stdin = false;
     let mut password_fd: Option<i32> = None;
+    let mut smtp_password_fd: Option<i32> = None;
     let mut args = Vec::with_capacity(raw_args.len());
     let mut idx = 0usize;
     while idx < raw_args.len() {
@@ -158,8 +159,43 @@ fn run() -> Result<(), Box<dyn Error>> {
             idx += 1;
             continue;
         }
+        if idx >= 2 && is_server && arg == "--smtp-password-fd" {
+            let val = raw_args.get(idx + 1).ok_or_else(|| {
+                CoreError::InvalidArgument("--smtp-password-fd requires an fd".into())
+            })?;
+            let fd = val
+                .parse::<i32>()
+                .map_err(|_| CoreError::InvalidArgument("invalid --smtp-password-fd".into()))?;
+            smtp_password_fd = Some(fd);
+            idx += 2;
+            continue;
+        }
+        if idx >= 2
+            && is_server
+            && let Some(val) = arg.strip_prefix("--smtp-password-fd=")
+        {
+            let fd = val
+                .parse::<i32>()
+                .map_err(|_| CoreError::InvalidArgument("invalid --smtp-password-fd".into()))?;
+            smtp_password_fd = Some(fd);
+            idx += 1;
+            continue;
+        }
         args.push(arg.clone());
         idx += 1;
+    }
+    if let Some(fd) = smtp_password_fd {
+        if fd < 3 {
+            return Err(
+                CoreError::InvalidArgument("--smtp-password-fd must be >= 3".into()).into(),
+            );
+        }
+        if password_fd == Some(fd) {
+            return Err(CoreError::InvalidArgument(
+                "--smtp-password-fd must differ from --password-fd".into(),
+            )
+            .into());
+        }
     }
     if let Some(command) = args.get(1)
         && heed_core::read_only::is_enabled()
@@ -176,10 +212,10 @@ fn run() -> Result<(), Box<dyn Error>> {
             Ok(())
         }
         [_, command, db_path] if matches!(command.as_str(), "serve" | "serve-shared" | "owner") => {
-            start_server(command, Path::new(db_path), None, password_fd)
+            start_server(command, Path::new(db_path), None, password_fd, smtp_password_fd)
         }
         [_, command, db_path, config_path] if matches!(command.as_str(), "serve" | "serve-shared" | "owner") => {
-            start_server(command, Path::new(db_path), Some(config_path), password_fd)
+            start_server(command, Path::new(db_path), Some(config_path), password_fd, smtp_password_fd)
         }
         [_, command, db_path] if command == "rebuild-priority" => {
             let mut database = Database::open(Path::new(db_path))?;
@@ -662,11 +698,30 @@ fn now_seconds() -> i64 {
         .map_or(0, |v| v.as_secs() as i64)
 }
 
+fn load_optional_smtp(
+    db_path: &Path,
+    smtp_password_fd: Option<i32>,
+) -> Result<Option<(SmtpConfig, Option<String>)>, Box<dyn Error>> {
+    let config_path = std::env::var_os("HEED_SMTP_CONFIG")
+        .map(std::path::PathBuf::from)
+        .or_else(|| db_path.parent().map(|dir| dir.join("smtp.json")));
+    let Some(path) = config_path.filter(|p| p.is_file()) else {
+        return Ok(None);
+    };
+    let config: SmtpConfig = serde_json::from_slice(&std::fs::read(&path)?)?;
+    let password = match smtp_password_fd {
+        Some(fd) => Some(read_password_from_fd(fd)?),
+        None => std::env::var("HEED_SMTP_PASSWORD").ok(),
+    };
+    Ok(Some((config, password)))
+}
+
 fn start_server(
     command: &str,
     path: &Path,
     config_path: Option<&str>,
     password_fd: Option<i32>,
+    smtp_password_fd: Option<i32>,
 ) -> Result<(), Box<dyn Error>> {
     let (sync_config, fingerprint) = if let Some(config_path) = config_path {
         let bytes = std::fs::read(config_path)?;
@@ -702,7 +757,8 @@ fn start_server(
         (None, None)
     };
     if command == "serve" {
-        return serve(path, sync_config);
+        let smtp = load_optional_smtp(path, smtp_password_fd)?;
+        return serve(path, sync_config, smtp);
     }
     #[cfg(unix)]
     {
@@ -716,12 +772,13 @@ fn start_server(
             );
         }
         let canonical = heed_core::local_owner::canonical_profile(path)?;
-        let runtime = Arc::new(CoreRuntime::open(
-            &canonical,
-            sync_config,
-            true,
-            std::env::current_exe()?,
-        )?);
+        let smtp = load_optional_smtp(&canonical, smtp_password_fd)?;
+        let mut runtime =
+            CoreRuntime::open(&canonical, sync_config, true, std::env::current_exe()?)?;
+        if let Some((smtp_config, smtp_password)) = smtp {
+            runtime = runtime.with_smtp(smtp_config, smtp_password);
+        }
+        let runtime = Arc::new(runtime);
         let stopping = Arc::clone(&runtime);
         heed_core::local_owner::serve(
             &canonical,
@@ -737,13 +794,16 @@ fn start_server(
     }
 }
 
-fn serve(path: &Path, sync_config: SyncConfig) -> Result<(), Box<dyn Error>> {
-    let runtime = Arc::new(CoreRuntime::open(
-        path,
-        sync_config,
-        false,
-        std::env::current_exe()?,
-    )?);
+fn serve(
+    path: &Path,
+    sync_config: SyncConfig,
+    smtp: Option<(SmtpConfig, Option<String>)>,
+) -> Result<(), Box<dyn Error>> {
+    let mut runtime = CoreRuntime::open(path, sync_config, false, std::env::current_exe()?)?;
+    if let Some((smtp_config, smtp_password)) = smtp {
+        runtime = runtime.with_smtp(smtp_config, smtp_password);
+    }
+    let runtime = Arc::new(runtime);
     let control_runtime = Arc::clone(&runtime);
     let _control = heed_core::control_channel::start(move |frame| control_runtime.response(frame))?;
     let mut input = io::stdin().lock();
@@ -802,6 +862,7 @@ mod tests {
             port: 993,
             username: "user@example.test".into(),
             mailbox: "INBOX".into(),
+            mailboxes: Vec::new(),
             transport: Transport::ImplicitTls,
         }
     }

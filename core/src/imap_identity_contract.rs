@@ -277,6 +277,7 @@ fn seen_never_calls_before_store_after_either_stage_bye() {
                 port,
                 username: "synthetic".into(),
                 mailbox: "INBOX".into(),
+                mailboxes: Vec::new(),
                 transport: Transport::LocalPlaintext,
             };
             let reference = RemoteEntryRef {
