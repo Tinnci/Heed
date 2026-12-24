@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-core:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build heed-core release binary
+        run: cargo build --release --locked -p heed-core
+      - name: Package artifact and checksum (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          triple="$(rustc -vV | awk '/^host:/ { print $2 }')"
+          pkg="heed-core-${triple}"
+          stage="dist/${pkg}"
+          mkdir -p "${stage}"
+          cp "target/release/heed-core" "${stage}/heed-core"
+          cp README.md "${stage}/README.md"
+          if [ -f LICENSE ]; then cp LICENSE "${stage}/LICENSE"; fi
+          tar -C dist -czf "dist/${pkg}.tar.gz" "${pkg}"
+          rm -rf "${stage}"
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd dist && sha256sum "${pkg}.tar.gz" > "${pkg}.tar.gz.sha256")
+          else
+            (cd dist && shasum -a 256 "${pkg}.tar.gz" > "${pkg}.tar.gz.sha256")
+          fi
+      - name: Package artifact and checksum (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $triple = ((rustc -vV) | Select-String '^host:\s*(.+)$').Matches[0].Groups[1].Value.Trim()
+          $pkg = "heed-core-$triple"
+          $stage = Join-Path 'dist' $pkg
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item 'target/release/heed-core.exe' (Join-Path $stage 'heed-core.exe')
+          Copy-Item 'README.md' (Join-Path $stage 'README.md')
+          if (Test-Path 'LICENSE') { Copy-Item 'LICENSE' (Join-Path $stage 'LICENSE') }
+          $archive = Join-Path 'dist' "$pkg.zip"
+          Compress-Archive -Path $stage -DestinationPath $archive -Force
+          Remove-Item -Recurse -Force $stage
+          $hash = (Get-FileHash -Algorithm SHA256 -Path $archive).Hash.ToLowerInvariant()
+          "$hash  $pkg.zip" | Set-Content -Encoding ascii -NoNewline "$archive.sha256"
+          "`n" | Add-Content -Encoding ascii -NoNewline "$archive.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heed-core-${{ matrix.os }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+
+  draft-release:
+    needs: build-core
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Combine checksums
+        run: |
+          set -euo pipefail
+          cat dist/*.sha256 | sort -k2 > dist/SHA256SUMS.txt
+      - name: Create draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          notes="Unsigned heed-core CLI/sidecar release artifacts with SHA-256 checksums. Signed Tauri desktop auto-updater bundles are not produced until TAURI_SIGNING_PRIVATE_KEY and tauri-plugin-updater are configured."
+          gh release create "$TAG" dist/* \
+            --draft \
+            --title "$TAG" \
+            --notes "$notes" \
+            --generate-notes

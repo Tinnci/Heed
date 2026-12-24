@@ -45,8 +45,12 @@ Heed's desktop updater is designed to stay **silent, fail-closed, and non-disrup
    - Exposed read-only via Tauri command `get_update_status`.
    - Formatted in `desktop/src/update-state.ts` without intrusive popups.
 
+## Current Release Workflow
+
+`.github/workflows/release.yml` currently builds `cargo build --release --locked -p heed-core` on `ubuntu-latest`, `windows-latest`, and `macos-latest`, packages the binary with `README.md` and SHA-256 checksums, and creates a **draft** GitHub Release on `v*` tags. It does **not** emit signed desktop installers or `latest.json` updater signatures yet.
+
 ## Enabling Live Signed Updates
 
 1. Generate a signing keypair (`tauri signer generate -w ~/.tauri/heed.key`).
 2. Store the private key in GitHub Secrets (`TAURI_SIGNING_PRIVATE_KEY` + password) and configure the public key via `HEED_UPDATE_PUBKEY` (or Tauri updater plugin `pubkey`).
-3. Publish signed platform installers + `latest.json` from a `v*` tag release workflow.
+3. Add `tauri-plugin-updater` and extend the `v*` tag release workflow to publish signed platform installers + `latest.json`.
