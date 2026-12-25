@@ -820,10 +820,18 @@ impl CoreRuntime {
                         backend
                             .verify(&AtomicBool::new(false))
                             .map_err(|e| crate::analysis_service::backend_error(&e))?;
-                        let directory = std::fs::canonicalize(&params.directory)
-                            .map_err(|_| CoreError::LocalIoFailed)?;
+                        let directory =
+                            if params.directory == crate::analysis_backend::APPLE_AFM_DIRECTORY {
+                                crate::analysis_backend::APPLE_AFM_DIRECTORY.to_owned()
+                            } else {
+                                std::fs::canonicalize(&params.directory)
+                                    .map_err(|_| CoreError::LocalIoFailed)?
+                                    .to_str()
+                                    .ok_or(CoreError::InvalidModel)?
+                                    .to_owned()
+                            };
                         let result = store.configure_analysis_model(
-                            directory.to_str().ok_or(CoreError::InvalidModel)?,
+                            &directory,
                             backend.manifest(),
                             now_seconds(),
                         )?;
@@ -888,12 +896,29 @@ impl CoreRuntime {
                             .lock()
                             .map_err(|_| CoreError::LocalStoreFailed)?
                             .clone();
-                        Ok(
-                            json!({"experimental":true,"task":crate::analysis_service::TASK,"configured_model":model,
-                            "permission_boundary":if cfg!(target_os="linux") {"linux_bubblewrap_required"} else {"unavailable"},
-                            "asset_verification":"on_configuration_and_each_execution","automatic_requests":false,
-                            "automatic_processing":self._content_worker.is_some(),"pending":store.pending_analysis()?,"active_job_id":active}),
-                        )
+                        let apple_intelligence = crate::analysis_backend::apple_afm_status();
+                        let permission_boundary = if cfg!(target_os = "linux") {
+                            "linux_bubblewrap_required"
+                        } else if apple_intelligence.as_ref().is_some_and(|s| s.available) {
+                            "apple_foundation_models"
+                        } else {
+                            "unavailable"
+                        };
+                        let mut status = json!({
+                            "experimental": true,
+                            "task": crate::analysis_service::TASK,
+                            "configured_model": model,
+                            "permission_boundary": permission_boundary,
+                            "asset_verification": "on_configuration_and_each_execution",
+                            "automatic_requests": false,
+                            "automatic_processing": self._content_worker.is_some(),
+                            "pending": store.pending_analysis()?,
+                            "active_job_id": active
+                        });
+                        if let Some(afm) = apple_intelligence {
+                            status["apple_intelligence"] = json!(afm);
+                        }
+                        Ok(status)
                     }
                     _ => unreachable!(),
                 }

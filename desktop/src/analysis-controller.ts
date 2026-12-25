@@ -55,7 +55,8 @@ export function createAnalysisController(
   const usable = () =>
     Boolean(
       state.status?.configured_model &&
-        state.status.permission_boundary === "linux_bubblewrap_required",
+        (state.status.permission_boundary === "linux_bubblewrap_required" ||
+          state.status.permission_boundary === "apple_foundation_models"),
     );
   async function refreshStatus() {
     if (disposed || !allowed("get_analysis_status")) return;

@@ -358,7 +358,11 @@ def run(core):
             assert status["pending"] is False and status["automatic_requests"] is False, status
             assert status["automatic_processing"] is False, status
             assert status["asset_verification"] == "on_configuration_and_each_execution", status
-            assert status["permission_boundary"] in ("linux_bubblewrap_required", "unavailable"), (
+            assert status["permission_boundary"] in (
+                "linux_bubblewrap_required",
+                "apple_foundation_models",
+                "unavailable",
+            ), (
                 status
             )
             try:

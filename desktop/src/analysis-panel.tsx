@@ -78,8 +78,12 @@ export function AnalysisPanel({
           ? "正在检查…"
           : state.status
             ? controller.usable()
-              ? `已配置本地模型 · ${state.status.automatic_processing ? "后台会处理排队任务" : "自动处理未启用；在工具中手动处理一个排队任务"}`
-              : "摘要不可用：需要通过 CLI 配置已验证模型，并具备 Linux 隔离环境。"
+              ? `已配置本地模型${state.status.permission_boundary === "apple_foundation_models" ? " (Apple Intelligence AFM3)" : ""} · ${state.status.automatic_processing ? "后台会处理排队任务" : "自动处理未启用；在工具中手动处理一个排队任务"}`
+              : state.status.apple_intelligence
+                ? state.status.apple_intelligence.available
+                  ? "Apple Intelligence (AFM3) 可用；请在工具面板中一键启用。"
+                  : `摘要不可用：${state.status.apple_intelligence.explanation}`
+                : "摘要不可用：需要通过 CLI 配置已验证模型，并具备 Linux 隔离环境。"
             : "请先检查本地摘要功能。"}
       </p>
       {task === "question" && (

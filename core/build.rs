@@ -71,4 +71,23 @@ fn main() {
     println!("cargo:rustc-env=HEED_BUILD_DISTANCE={distance}");
     println!("cargo:rustc-env=HEED_BUILD_DIRTY={dirty}");
     println!("cargo:rustc-env=HEED_BUILD_CHANNEL={channel}");
+
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        let swift_src = Path::new("apple_afm/heed-afm.swift");
+        emit_rerun_if_exists(swift_src);
+        if swift_src.is_file()
+            && let Ok(out_dir) = std::env::var("OUT_DIR")
+        {
+            let out_bin = Path::new(&out_dir).join("heed-afm");
+            let status = Command::new("swiftc")
+                .args(["-O", "-parse-as-library"])
+                .arg(swift_src)
+                .arg("-o")
+                .arg(&out_bin)
+                .status();
+            if status.is_ok_and(|s| s.success()) {
+                println!("cargo:rustc-env=HEED_AFM_HELPER_PATH={}", out_bin.display());
+            }
+        }
+    }
 }

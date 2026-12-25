@@ -259,6 +259,8 @@ mod unix {
         loop {
             match listener.accept() {
                 Ok((mut stream, _)) => {
+                    // On macOS/BSD, accepted sockets inherit O_NONBLOCK from a non-blocking listener.
+                    let _ = stream.set_nonblocking(false);
                     idle_since = Instant::now();
                     if count
                         .try_update(Ordering::SeqCst, Ordering::SeqCst, |n| {

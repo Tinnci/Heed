@@ -85,9 +85,28 @@ function IntelligencePanel({ controller, close }: { controller: Controller; clos
               <p>
                 {state.analysis.permission_boundary === "linux_bubblewrap_required"
                   ? "执行要求 Linux bubblewrap 隔离；配置及每次执行都会校验模型与引擎文件。"
-                  : "当前平台无法提供所需的隔离环境，不能执行本地分析。"}
+                  : state.analysis.permission_boundary === "apple_foundation_models"
+                    ? `Apple Intelligence (AFM3)：${state.analysis.apple_intelligence?.explanation ?? "Runs on Apple Intelligence on this Mac. Nothing leaves it."}`
+                    : state.analysis.apple_intelligence
+                      ? `Apple Intelligence (AFM3) 不可用：${state.analysis.apple_intelligence.explanation}`
+                      : "当前平台无法提供所需的隔离环境，不能执行本地分析。"}
               </p>
             )}
+            {controller.allowed("configure_analysis_model") &&
+              state.analysis?.apple_intelligence?.available && (
+                <div className="panel-actions">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={state.modelBusy}
+                    onClick={() => {
+                      void controller.configureAnalysis("apple-foundation-models");
+                    }}
+                  >
+                    启用 Apple Intelligence (AFM3)
+                  </Button>
+                </div>
+              )}
             {controller.allowed("configure_analysis_model") ? (
               <form
                 className="setup-form"
@@ -177,7 +196,8 @@ function IntelligencePanel({ controller, close }: { controller: Controller; clos
                 state.modelBusy ||
                 !controller.allowed("run_analysis_jobs") ||
                 !state.analysis?.configured_model ||
-                state.analysis.permission_boundary !== "linux_bubblewrap_required"
+                (state.analysis.permission_boundary !== "linux_bubblewrap_required" &&
+                  state.analysis.permission_boundary !== "apple_foundation_models")
               }
               onClick={() => {
                 void controller.runOneAnalysis();

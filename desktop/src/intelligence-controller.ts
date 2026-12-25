@@ -167,7 +167,8 @@ export function createIntelligenceController(client: DesktopClient, publish: () 
         state.modelBusy ||
         !allowed("run_analysis_jobs") ||
         !state.analysis?.configured_model ||
-        state.analysis.permission_boundary !== "linux_bubblewrap_required"
+        (state.analysis.permission_boundary !== "linux_bubblewrap_required" &&
+          state.analysis.permission_boundary !== "apple_foundation_models")
       )
         return;
       const request = ++queueGeneration;

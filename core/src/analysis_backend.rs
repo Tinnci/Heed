@@ -11,7 +11,7 @@ use std::{
     sync::atomic::{AtomicBool, Ordering},
     time::{Duration, Instant},
 };
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 use std::{
     io::Write,
     process::{Command, Stdio},
@@ -23,6 +23,106 @@ pub const ENGINE_REVISION: &str = "23b0202a189c44a54625aadcb37a946dd1d6278d";
 pub const MODEL_REVISION: &str = "23749fefcc72300e3a2ad315e1317431b06b590a";
 pub const MODEL_SHA256: &str = "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031";
 pub const TEMPLATE: &str = "qwen3-chatml-no-think-v1";
+
+pub const APPLE_AFM_DIRECTORY: &str = "apple-foundation-models";
+pub const APPLE_AFM_ENGINE_REVISION: &str = "apple-foundation-models-v1";
+pub const APPLE_AFM_MODEL_REVISION: &str = "apple-afm3-on-device";
+pub const APPLE_AFM_TEMPLATE: &str = "apple-afm3-guided-v1";
+pub const APPLE_AFM_DIGEST: &str =
+    "0000000000000000000000000000000000000000000000000000000000000000";
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AppleIntelligenceStatus {
+    pub available: bool,
+    pub status: String,
+    pub explanation: String,
+    pub can_open_settings: bool,
+    pub context_tokens: u32,
+}
+
+pub fn apple_afm_manifest(context_tokens: u32) -> AnalysisManifest {
+    AnalysisManifest {
+        version: 1,
+        engine_revision: APPLE_AFM_ENGINE_REVISION.into(),
+        engine_sha256: APPLE_AFM_DIGEST.into(),
+        model_revision: APPLE_AFM_MODEL_REVISION.into(),
+        model_sha256: APPLE_AFM_DIGEST.into(),
+        template: APPLE_AFM_TEMPLATE.into(),
+        context_tokens: context_tokens.clamp(1024, 4096),
+        output_tokens: 512,
+        threads: 1,
+        deadline_seconds: 60,
+        max_output_bytes: 32768,
+        memory_bytes: 1024 * 1024 * 1024,
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn find_apple_afm_helper() -> Option<PathBuf> {
+    if let Ok(explicit) = std::env::var("HEED_AFM_HELPER") {
+        let path = PathBuf::from(explicit);
+        if path.is_file() {
+            return Some(path);
+        }
+    }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(dir) = exe.parent()
+    {
+        let sibling = dir.join("heed-afm");
+        if sibling.is_file() {
+            return Some(sibling);
+        }
+    }
+    if let Some(built) = option_env!("HEED_AFM_HELPER_PATH") {
+        let path = PathBuf::from(built);
+        if path.is_file() {
+            return Some(path);
+        }
+    }
+    None
+}
+
+pub fn apple_afm_status() -> Option<AppleIntelligenceStatus> {
+    #[cfg(not(target_os = "macos"))]
+    {
+        None
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let Some(helper) = find_apple_afm_helper() else {
+            return Some(AppleIntelligenceStatus {
+                available: false,
+                status: "unavailable".into(),
+                explanation: "Apple Intelligence helper binary is not installed in this build."
+                    .into(),
+                can_open_settings: false,
+                context_tokens: 4096,
+            });
+        };
+        let output = Command::new(helper)
+            .arg("status")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .output()
+            .ok();
+        match output {
+            Some(out) if out.status.success() => {
+                serde_json::from_slice::<AppleIntelligenceStatus>(&out.stdout).ok()
+            }
+            _ => None,
+        }
+        .or_else(|| {
+            Some(AppleIntelligenceStatus {
+                available: false,
+                status: "unavailable".into(),
+                explanation: "Apple Intelligence isn’t available right now.".into(),
+                can_open_settings: true,
+                context_tokens: 4096,
+            })
+        })
+    }
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -41,14 +141,24 @@ pub struct AnalysisManifest {
     pub memory_bytes: u64,
 }
 impl AnalysisManifest {
+    pub fn is_apple_afm(&self) -> bool {
+        self.engine_revision == APPLE_AFM_ENGINE_REVISION
+            && self.model_revision == APPLE_AFM_MODEL_REVISION
+            && self.template == APPLE_AFM_TEMPLATE
+    }
     pub fn validate(&self) -> Result<(), AnalysisError> {
+        let valid_identity = if self.is_apple_afm() {
+            self.engine_sha256 == APPLE_AFM_DIGEST && self.model_sha256 == APPLE_AFM_DIGEST
+        } else {
+            self.engine_revision == ENGINE_REVISION
+                && self.model_revision == MODEL_REVISION
+                && self.model_sha256 == MODEL_SHA256
+                && self.template == TEMPLATE
+                && self.engine_sha256.len() == 64
+                && self.engine_sha256.bytes().all(|b| b.is_ascii_hexdigit())
+        };
         if self.version != 1
-            || self.engine_revision != ENGINE_REVISION
-            || self.model_revision != MODEL_REVISION
-            || self.model_sha256 != MODEL_SHA256
-            || self.template != TEMPLATE
-            || self.engine_sha256.len() != 64
-            || !self.engine_sha256.bytes().all(|b| b.is_ascii_hexdigit())
+            || !valid_identity
             || !(1024..=4096).contains(&self.context_tokens)
             || !(1..=512).contains(&self.output_tokens)
             || !(1..=4).contains(&self.threads)
@@ -127,6 +237,22 @@ pub struct LocalAnalysisBackend {
 }
 impl LocalAnalysisBackend {
     pub fn open(directory: impl AsRef<Path>) -> Result<Self, AnalysisError> {
+        if directory.as_ref() == Path::new(APPLE_AFM_DIRECTORY) {
+            #[cfg(target_os = "macos")]
+            {
+                let status = apple_afm_status().ok_or(AnalysisError::Unavailable)?;
+                let manifest = apple_afm_manifest(status.context_tokens);
+                manifest.validate()?;
+                return Ok(Self {
+                    directory: PathBuf::from(APPLE_AFM_DIRECTORY),
+                    manifest,
+                });
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                return Err(AnalysisError::Unavailable);
+            }
+        }
         let directory = directory
             .as_ref()
             .canonicalize()
@@ -153,6 +279,24 @@ impl LocalAnalysisBackend {
     /// Verify assets and actual namespace availability outside the owner DB lock.
     /// Rechecked at execution; a previous verification is not publication authority.
     pub fn verify(&self, cancelled: &AtomicBool) -> Result<(), AnalysisError> {
+        if self.manifest.is_apple_afm() {
+            if cancelled.load(Ordering::Acquire) {
+                return Err(AnalysisError::Cancelled);
+            }
+            #[cfg(target_os = "macos")]
+            {
+                let status = apple_afm_status().ok_or(AnalysisError::Unavailable)?;
+                return if status.available {
+                    Ok(())
+                } else {
+                    Err(AnalysisError::Unavailable)
+                };
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                return Err(AnalysisError::Unavailable);
+            }
+        }
         #[cfg(not(target_os = "linux"))]
         {
             let _ = cancelled;
@@ -273,12 +417,36 @@ impl LocalAnalysisBackend {
         evidence: &[AnalysisEvidence],
         cancelled: &AtomicBool,
     ) -> Result<AnalysisOutput, AnalysisError> {
-        if !cfg!(target_os = "linux") {
-            return Err(AnalysisError::Unavailable);
-        }
         let started = Instant::now();
         let deadline = Duration::from_secs(self.manifest.deadline_seconds.into());
         check_budget(cancelled, started, deadline)?;
+        if self.manifest.is_apple_afm() {
+            #[cfg(target_os = "macos")]
+            {
+                let batches =
+                    prepare_batches(task, evidence, &self.manifest, cancelled, started, deadline)?;
+                let mut batch_outputs = Vec::new();
+                for batch in batches {
+                    check_budget(cancelled, started, deadline)?;
+                    let generated =
+                        self.generate_apple_afm_batch(task, &batch, cancelled, started, deadline)?;
+                    batch_outputs.push(generated);
+                }
+                let output = select_claims(batch_outputs, evidence, cancelled, started, deadline)?;
+                check_budget(cancelled, started, deadline)?;
+                return validate_output(
+                    &serde_json::to_vec(&output).map_err(|_| AnalysisError::InvalidOutput)?,
+                    evidence,
+                );
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                return Err(AnalysisError::Unavailable);
+            }
+        }
+        if !cfg!(target_os = "linux") {
+            return Err(AnalysisError::Unavailable);
+        }
         let batches =
             prepare_batches(task, evidence, &self.manifest, cancelled, started, deadline)?;
         let mut engine = open_asset(&self.directory.join("engine"))?;
@@ -312,6 +480,101 @@ impl LocalAnalysisBackend {
             evidence,
         )
     }
+    #[cfg(target_os = "macos")]
+    fn generate_apple_afm_batch(
+        &self,
+        task: &crate::analysis_service::AnalysisTask,
+        evidence: &[AnalysisEvidence],
+        cancelled: &AtomicBool,
+        started: Instant,
+        deadline: Duration,
+    ) -> Result<AnalysisOutput, AnalysisError> {
+        let helper = find_apple_afm_helper().ok_or(AnalysisError::Unavailable)?;
+        let (task_name, question) = match task {
+            crate::analysis_service::AnalysisTask::Summary => ("summary", None),
+            crate::analysis_service::AnalysisTask::Question { question } => {
+                ("question", Some(question.as_str()))
+            }
+        };
+        let payload = serde_json::to_vec(&serde_json::json!({
+            "task": task_name,
+            "question": question,
+            "evidence": evidence,
+            "max_output_tokens": self.manifest.output_tokens,
+        }))
+        .map_err(|_| AnalysisError::InvalidInput)?;
+        let mut child = Command::new(helper)
+            .arg("generate")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|_| AnalysisError::Unavailable)?;
+        let mut stdin = child.stdin.take().ok_or(AnalysisError::Io)?;
+        let stdout = child.stdout.take().ok_or(AnalysisError::Io)?;
+        let stderr = child.stderr.take().ok_or(AnalysisError::Io)?;
+        let writer = thread::spawn(move || {
+            let _ = stdin.write_all(&payload);
+            let _ = stdin.flush();
+        });
+        let exceeded = Arc::new(AtomicBool::new(false));
+        let out = read_bounded(
+            stdout,
+            self.manifest.max_output_bytes,
+            Arc::clone(&exceeded),
+        );
+        let err = read_bounded(stderr, 4096, Arc::new(AtomicBool::new(false)));
+        let status = loop {
+            if cancelled.load(Ordering::Acquire) {
+                let _ = child.kill();
+                let _ = child.wait();
+                let _ = writer.join();
+                let _ = out.join();
+                let _ = err.join();
+                return Err(AnalysisError::Cancelled);
+            }
+            if exceeded.load(Ordering::Acquire) {
+                let _ = child.kill();
+                let _ = child.wait();
+                let _ = writer.join();
+                let _ = out.join();
+                let _ = err.join();
+                return Err(AnalysisError::OutputLimit);
+            }
+            if let Some(status) = child.try_wait().map_err(|_| AnalysisError::Io)? {
+                break status;
+            }
+            if started.elapsed() >= deadline {
+                let _ = child.kill();
+                let _ = child.wait();
+                let _ = writer.join();
+                let _ = out.join();
+                let _ = err.join();
+                return Err(AnalysisError::Timeout);
+            }
+            thread::sleep(Duration::from_millis(20));
+        };
+        let _ = writer.join();
+        let bytes = out
+            .join()
+            .map_err(|_| AnalysisError::Io)?
+            .map_err(|_| AnalysisError::Io)?;
+        let _ = err.join();
+        if exceeded.load(Ordering::Acquire) {
+            return Err(AnalysisError::OutputLimit);
+        }
+        if !status.success() {
+            return Err(match status.code() {
+                Some(2) => AnalysisError::InvalidInput,
+                Some(3) => AnalysisError::Unavailable,
+                Some(4) => AnalysisError::InputTooLarge,
+                Some(5) => AnalysisError::Timeout,
+                _ => AnalysisError::WorkerFailed,
+            });
+        }
+        validate_output(&bytes, evidence)
+    }
+
     #[cfg(not(target_os = "linux"))]
     fn generate_prompt(
         &self,
@@ -792,7 +1055,7 @@ fn hash_file(
     }
     Ok(format!("{:x}", hash.finalize()))
 }
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 fn read_bounded<R: Read + Send + 'static>(
     mut reader: R,
     limit: usize,
@@ -836,6 +1099,17 @@ mod tests {
         let encoded = encode_evidence(&evidence).unwrap();
         assert!(!encoded.contains("<|"));
         assert!(evidence[0].text.contains("<|im_start|>"));
+    }
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn apple_afm_status_and_manifest_roundtrip() {
+        let status = apple_afm_status().expect("macOS returns AppleIntelligenceStatus");
+        assert!(!status.status.is_empty());
+        assert!(!status.explanation.is_empty());
+        let backend = LocalAnalysisBackend::open(APPLE_AFM_DIRECTORY)
+            .expect("macOS opens built-in apple-foundation-models backend");
+        assert!(backend.manifest().is_apple_afm());
+        assert!(backend.manifest().validate().is_ok());
     }
     #[cfg(target_os = "linux")]
     #[test]
