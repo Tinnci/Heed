@@ -80,9 +80,29 @@ button:disabled {
 }
 .workspace {
   display: grid;
-  grid-template-columns: auto minmax(310px, 380px) minmax(0, 1fr);
+  grid-template-columns: auto var(--list-pane-width, 350px) 5px minmax(0, 1fr);
   flex: 1;
   min-height: 0;
+}
+.workspace-splitter {
+  position: relative;
+  cursor: col-resize;
+  background: var(--list-surface);
+  border-right: 1px solid var(--border);
+  transition: background-color 120ms ease;
+}
+.workspace-splitter::after {
+  content: "";
+  position: absolute;
+  inset: 0 -2px;
+}
+.workspace-splitter:hover,
+.workspace-splitter[data-dragging="true"] {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.workspace-splitter:focus-visible {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: -2px;
 }
 .mailbox-rail {
   width: 212px;
@@ -193,7 +213,6 @@ button:disabled {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-right: 1px solid var(--border);
   background: var(--list-surface);
 }
 .eyebrow {
@@ -468,6 +487,12 @@ h1 {
 @media (max-width: 840px) {
   .workspace {
     grid-template-columns: 320px minmax(0, 1fr);
+  }
+  .workspace-splitter {
+    display: none;
+  }
+  .list-pane {
+    border-right: 1px solid var(--border);
   }
 }
 

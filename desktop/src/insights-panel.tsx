@@ -71,49 +71,65 @@ function InsightsPanelBody({
     action_candidate: "行动候选",
   };
   return (
-    <section aria-label="邮件要点提取">
-      <h3>日期、金额与行动线索</h3>
-      <p>从正文与勾选附件提取原文线索，无需模型。星期不推断具体日期，行动候选不会自动创建任务。</p>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={busy || version === undefined}
-        onClick={() => {
-          void extract();
-        }}
-      >
-        {busy ? "正在提取…" : "提取邮件要点"}
-      </Button>
-      <p role="status">{error}</p>
+    <section className="reader-analysis-panel" aria-label="邮件要点提取">
+      <div className="reader-analysis-top">
+        <div>
+          <h4>日期、金额与行动线索</h4>
+          <p className="reader-section-note">
+            从正文与勾选附件提取原文线索，无需模型。星期不推断具体日期，行动候选不会自动创建任务。
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={busy || version === undefined}
+          onClick={() => {
+            void extract();
+          }}
+        >
+          {busy ? "正在提取…" : "提取邮件要点"}
+        </Button>
+      </div>
+      {error && (
+        <p className="reader-section-status" role="status">
+          {error}
+        </p>
+      )}
       {result && (
-        <>
-          <p>
+        <div className="reader-insights-results">
+          <p className="reader-section-note">
             {result.coverage.selected_text_complete ? "已读取所选缓存文本" : "部分文本未包含"}
             {result.items_truncated ? " · 要点达到显示上限" : ""} · {result.items.length} 项
           </p>
-          {!result.items.length && <p>未找到日期、金额、联系人、链接或行动线索。</p>}
+          {!result.items.length && (
+            <p className="reader-section-note">未找到日期、金额、联系人、链接或行动线索。</p>
+          )}
           {Object.entries(labels).map(([kind, label]) => {
             const items = result.items.filter((item) => item.kind === kind);
             return (
               items.length > 0 && (
-                <div key={kind}>
-                  <h4>{label}</h4>
-                  <ul>
+                <div className="reader-insight-group" key={kind}>
+                  <h5>{label}</h5>
+                  <ul className="reader-insight-list">
                     {items.map((item) => (
-                      <li key={item.id}>
-                        <span>{item.text}</span>
-                        {item.normalized && item.normalized !== item.text && (
-                          <span> · {item.normalized}</span>
-                        )}
-                        {item.attribution !== "unclassified" && (
-                          <span>
-                            {" "}
-                            · {item.attribution === "quoted" ? "引用文本" : "可能为签名"}
-                          </span>
-                        )}
+                      <li className="reader-insight-item" key={item.id}>
+                        <div className="reader-insight-text">
+                          <strong>{item.text}</strong>
+                          {item.normalized && item.normalized !== item.text && (
+                            <span className="reader-insight-meta"> · {item.normalized}</span>
+                          )}
+                          {item.attribution !== "unclassified" && (
+                            <span className="reader-insight-meta">
+                              {" "}
+                              · {item.attribution === "quoted" ? "引用文本" : "可能为签名"}
+                            </span>
+                          )}
+                        </div>
                         <Button
                           type="button"
                           variant="outline"
+                          size="xs"
                           disabled={result.source_version == null || !allowed("read_document")}
                           onClick={() => {
                             if (result.source_version != null)
@@ -135,7 +151,7 @@ function InsightsPanelBody({
               )
             );
           })}
-        </>
+        </div>
       )}
     </section>
   );

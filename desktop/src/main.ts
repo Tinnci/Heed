@@ -1,4 +1,5 @@
 import "@fontsource-variable/geist";
+import { mountCommandPalette, type CommandItem } from "./command-palette";
 import { mountDialogsRoot, type SetupFormValues } from "./dialogs-root";
 import { mountIntelligencePanel } from "./intelligence-panel";
 import { mountMailboxRail } from "./mailbox-rail";
@@ -75,6 +76,14 @@ app.innerHTML = `
   <main id="workspace" class="workspace">
     <aside id="mailbox-rail-root" class="mailbox-rail heed-components" hidden></aside>
     <section id="mail-list-root" class="list-pane heed-components" aria-label="邮件列表"></section>
+    <div
+      id="workspace-splitter"
+      class="workspace-splitter"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="调整列表与阅读区宽度"
+      tabindex="0"
+    ></div>
     <section id="mail-reader-root" class="reader-pane heed-components" aria-label="邮件阅读"></section>
   </main>
   <div id="status-bar-root" class="status-bar-host heed-components"></div>
@@ -83,8 +92,171 @@ app.innerHTML = `
 `;
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const workspaceEl = element<HTMLElement>("workspace");
+const splitterEl = element<HTMLElement>("workspace-splitter");
+const listWidthStorageKey = "heed.listPaneWidth";
+function clampListWidth(width: number) {
+  return Math.max(260, Math.min(520, Math.round(width)));
+}
+function applyListWidth(width: number, persist = false) {
+  const clamped = clampListWidth(width);
+  workspaceEl.style.setProperty("--list-pane-width", `${clamped}px`);
+  if (persist) {
+    try {
+      localStorage.setItem(listWidthStorageKey, String(clamped));
+    } catch {
+      // Ignore storage quota or private-mode errors.
+    }
+  }
+}
+try {
+  const savedWidth = Number(localStorage.getItem(listWidthStorageKey));
+  if (Number.isFinite(savedWidth) && savedWidth > 0) applyListWidth(savedWidth);
+} catch {
+  // Ignore storage access errors.
+}
+let draggingSplitter = false;
+let dragStartX = 0;
+let dragStartWidth = 350;
+listen(splitterEl, "pointerdown", (event) => {
+  if (event.button !== 0) return;
+  draggingSplitter = true;
+  dragStartX = event.clientX;
+  dragStartWidth = element("mail-list-root").getBoundingClientRect().width;
+  splitterEl.setPointerCapture(event.pointerId);
+  splitterEl.dataset.dragging = "true";
+  document.body.style.cursor = "col-resize";
+});
+listen(splitterEl, "pointermove", (event) => {
+  if (!draggingSplitter) return;
+  applyListWidth(dragStartWidth + (event.clientX - dragStartX));
+});
+function stopSplitterDrag() {
+  if (!draggingSplitter) return;
+  draggingSplitter = false;
+  delete splitterEl.dataset.dragging;
+  document.body.style.cursor = "";
+  applyListWidth(element("mail-list-root").getBoundingClientRect().width, true);
+}
+listen(splitterEl, "pointerup", stopSplitterDrag);
+listen(splitterEl, "pointercancel", stopSplitterDrag);
+listen(splitterEl, "keydown", (event) => {
+  const step = event.shiftKey ? 40 : 16;
+  if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    applyListWidth(element("mail-list-root").getBoundingClientRect().width - step, true);
+  } else if (event.key === "ArrowRight") {
+    event.preventDefault();
+    applyListWidth(element("mail-list-root").getBoundingClientRect().width + step, true);
+  }
+});
+
 const intelligence = mountIntelligencePanel(app, (method, params) => rpc(method, params));
 page.own(() => intelligence.dispose());
+const commandPalette = mountCommandPalette(app, (): readonly CommandItem[] => {
+  const items: CommandItem[] = [
+    {
+      id: "sync",
+      group: "常用操作",
+      label: "立即同步邮件",
+      keywords: "sync refresh fetch 刷新",
+      disabled:
+        !shellState.canSync ||
+        !shellState.connected ||
+        Boolean(shellState.readOnly) ||
+        shellState.syncBusy,
+      run: () => void mail.requestSync(),
+    },
+    {
+      id: "intelligence",
+      group: "常用操作",
+      label: "本地全文与语义搜索",
+      keywords: "search semantic ai model 附件",
+      disabled: !shellState.configured,
+      run: () => intelligence.open(),
+    },
+    {
+      id: "sidebar",
+      group: "常用操作",
+      label: shellState.sidebarOpen ? "隐藏邮箱侧栏" : "显示邮箱侧栏",
+      keywords: "sidebar rail folder 导航",
+      shortcut: "[",
+      disabled: !(shellState.mailboxes && shellState.mailboxes.length > 0),
+      run: () => patchShell({ sidebarOpen: !shellState.sidebarOpen }),
+    },
+    {
+      id: "maintenance",
+      group: "常用操作",
+      label: "数据维护与备份",
+      keywords: "backup export prune 诊断",
+      run: openMaintenance,
+    },
+    {
+      id: "password",
+      group: "常用操作",
+      label: "更新登录密码",
+      keywords: "password keychain 钥匙串",
+      disabled: !shellState.configured,
+      run: openPassword,
+    },
+    {
+      id: "shortcuts",
+      group: "常用操作",
+      label: "查看键盘快捷键",
+      keywords: "help keyboard 帮助",
+      shortcut: "?",
+      run: showShortcuts,
+    },
+  ];
+  if (shellState.mailboxes && shellState.mailboxes.length > 0) {
+    items.push({
+      id: "mailbox:all",
+      group: "切换邮箱",
+      label: "全部邮箱",
+      keywords: "all inbox folder",
+      run: () => selectMailboxKey(""),
+    });
+    for (const box of shellState.mailboxes) {
+      const key = `${box.account_id}\0${box.mailbox}`;
+      items.push({
+        id: `mailbox:${key}`,
+        group: "切换邮箱",
+        label: box.mailbox,
+        keywords: `${box.account_id} folder mailbox`,
+        badge: box.unread_count > 0 ? String(box.unread_count) : undefined,
+        run: () => selectMailboxKey(key),
+      });
+    }
+  }
+  items.push(
+    {
+      id: "theme:system",
+      group: "外观",
+      label: "外观：跟随系统",
+      keywords: "theme appearance auto",
+      badge: shellState.theme.preference === "system" ? "当前" : undefined,
+      run: () => void theme.setPreference("system"),
+    },
+    {
+      id: "theme:light",
+      group: "外观",
+      label: "外观：浅色模式",
+      keywords: "theme light day",
+      badge: shellState.theme.preference === "light" ? "当前" : undefined,
+      run: () => void theme.setPreference("light"),
+    },
+    {
+      id: "theme:dark",
+      group: "外观",
+      label: "外观：深色模式",
+      keywords: "theme dark night",
+      badge: shellState.theme.preference === "dark" ? "当前" : undefined,
+      run: () => void theme.setPreference("dark"),
+    },
+  );
+  return items;
+});
+page.own(() => commandPalette.dispose());
 let coreCapabilities: readonly string[] = [];
 let activeAccountId: string | null = null;
 const mail = createMailController(page, {
@@ -168,6 +340,7 @@ const shell = mountAppShell(
     },
     maintenance: openMaintenance,
     intelligence: () => intelligence.open(),
+    commandPalette: () => commandPalette.open(),
     password: () => openPassword(),
     restart: () => {
       void restartCore();
@@ -632,6 +805,18 @@ async function loadRuntimeStatus() {
 }
 listen(document, "keydown", (event) => {
   if (!page.alive()) return;
+  if (
+    (event.metaKey || event.ctrlKey) &&
+    !event.altKey &&
+    event.key.toLowerCase() === "k" &&
+    !event.isComposing
+  ) {
+    if (commandPalette.isOpen() || !isAnyModalOpen()) {
+      event.preventDefault();
+      commandPalette.toggle();
+    }
+    return;
+  }
   const active = document.activeElement;
   const selected = mail.snapshot().selected;
   const messages = mail.snapshot().list.messages;
@@ -670,6 +855,16 @@ listen(document, "keydown", (event) => {
   } else if (action === "search") {
     searchInput.focus();
     searchInput.select();
+  } else if (action === "sidebar") {
+    if (shellState.mailboxes && shellState.mailboxes.length > 0) {
+      patchShell({ sidebarOpen: !shellState.sidebarOpen });
+    }
+  } else if (action === "reply") {
+    const toggle = document.getElementById("reply-draft-toggle");
+    if (toggle instanceof HTMLButtonElement && !toggle.disabled) {
+      toggle.click();
+      toggle.scrollIntoView({ block: "nearest" });
+    }
   } else if (
     action === "unread" &&
     selected &&

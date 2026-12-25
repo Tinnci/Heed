@@ -1,45 +1,154 @@
 .intelligence-dialog {
-  width: min(52rem, calc(100vw - 2rem));
+  width: min(54rem, calc(100vw - 2rem));
 }
 .intelligence-content {
   display: grid;
-  gap: 1.25rem;
+  gap: 1rem;
 }
-.intelligence-content h3 {
-  font-weight: 600;
+.intelligence-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--muted);
+  width: fit-content;
 }
-.intelligence-content section {
+.intelligence-tab-panel {
+  display: grid;
+  gap: 1rem;
+}
+.intelligence-card {
   display: grid;
   gap: 0.65rem;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--muted) 45%, var(--popover));
+}
+.intelligence-card h3 {
+  margin: 0;
+  font-size: var(--heed-font-control);
+  font-weight: 650;
+  color: var(--foreground);
+}
+.intelligence-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.intelligence-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.intelligence-note {
+  margin: 0;
+  font-size: var(--heed-font-meta);
+  color: var(--muted-foreground);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.intelligence-status {
+  margin: 0;
+  font-size: var(--heed-font-control);
+  color: var(--foreground);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.intelligence-afm-spotlight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
+  border-radius: 10px;
+  background: var(--secondary);
+}
+.intelligence-afm-spotlight strong {
+  display: block;
+  font-size: var(--heed-font-control);
+  color: var(--foreground);
+}
+.intelligence-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px auto;
+  gap: 8px;
+  align-items: center;
+}
+.intelligence-search-input-wrap,
+.intelligence-search-mode-wrap {
+  display: block;
 }
 .intelligence-results {
   display: grid;
-  gap: 1rem;
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.intelligence-results li {
+.intelligence-hit-card {
   display: grid;
-  gap: 0.35rem;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
   overflow-wrap: anywhere;
 }
-.intelligence-results button {
+.intelligence-hit-title {
   white-space: normal;
   height: auto;
+  padding: 0;
   justify-content: flex-start;
   text-align: left;
+  font-weight: 600;
+  color: var(--primary);
 }
-.intelligence-content pre {
+.intelligence-hit-meta {
+  margin: 0;
+  font-size: var(--heed-font-meta);
+  color: var(--muted-foreground);
+}
+.intelligence-hit-snippet {
+  margin: 2px 0 0;
+  font-size: var(--heed-font-control);
+  line-height: 1.55;
+  color: var(--foreground);
+}
+.intelligence-source-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+}
+.intelligence-source-pre {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--muted);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font: inherit;
+  font-size: var(--heed-font-control);
+  line-height: 1.6;
+  max-height: 300px;
+  overflow-y: auto;
 }
-
 .intelligence-model-details {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.35rem 0.75rem;
   margin-top: 0.65rem;
+  font-size: var(--heed-font-meta);
 }
 .intelligence-model-details dd {
   margin: 0;
@@ -47,4 +156,10 @@
 }
 .intelligence-model-details dt {
   font-weight: 600;
+  color: var(--muted-foreground);
+}
+@media (max-width: 640px) {
+  .intelligence-search-form {
+    grid-template-columns: 1fr;
+  }
 }

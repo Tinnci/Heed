@@ -3,6 +3,8 @@ export const shortcuts = [
   { action: "previous", key: "k", description: "上一封邮件（只移动焦点）" },
   { action: "open", key: "Enter", description: "打开焦点邮件；其他按钮沿用原生操作", native: true },
   { action: "unread", key: "u", description: "将当前阅读邮件标为未读；列表中请先打开邮件" },
+  { action: "reply", key: "r", description: "展开或收起当前邮件的回复草稿" },
+  { action: "sidebar", key: "[", description: "显示或隐藏邮箱侧栏" },
   { action: "search", key: "/", description: "聚焦搜索框" },
   { action: "back", key: "Escape", description: "关闭弹窗或同步详情；清空搜索；从正文返回列表" },
   { action: "help", key: "?", description: "显示快捷键帮助" },

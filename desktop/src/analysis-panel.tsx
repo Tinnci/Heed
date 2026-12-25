@@ -62,20 +62,27 @@ export function AnalysisPanel({
   )
     return null;
   return (
-    <section aria-label={label}>
-      <h3>{label}</h3>
-      <p>基于正文与勾选附件分段处理，并引用原文。请核对结果；更改附件选择不会取消已提交任务。</p>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={state.statusBusy}
-        onClick={() => {
-          void controller.refreshStatus();
-        }}
-      >
-        检查本地模型
-      </Button>
-      <p role="status">
+    <section className="reader-analysis-panel" aria-label={label}>
+      <div className="reader-analysis-top">
+        <div>
+          <h4>{label}</h4>
+          <p className="reader-section-note">
+            基于正文与勾选附件分段处理，并引用原文。请核对结果；更改附件选择不会取消已提交任务。
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={state.statusBusy}
+          onClick={() => {
+            void controller.refreshStatus();
+          }}
+        >
+          检查本地模型
+        </Button>
+      </div>
+      <p className="reader-section-status" role="status">
         {state.statusBusy
           ? "正在检查…"
           : state.status
@@ -89,7 +96,7 @@ export function AnalysisPanel({
             : "请先检查本地摘要功能。"}
       </p>
       {task === "question" && (
-        <label htmlFor={questionId}>
+        <label className="reader-analysis-field" htmlFor={questionId}>
           问题
           <Textarea
             id={questionId}
@@ -101,72 +108,83 @@ export function AnalysisPanel({
           />
         </label>
       )}
-      <Button
-        type="button"
-        variant="outline"
-        disabled={
-          version === undefined ||
-          !controller.usable() ||
-          state.requesting ||
-          Boolean(state.receipt) ||
-          (task === "question" && !question.trim())
-        }
-        onClick={() => {
-          void (task === "question" ? controller.ask(question) : controller.request());
-        }}
-      >
-        {state.requesting
-          ? "正在提交…"
-          : state.requestId && !state.receipt
-            ? "重试同一请求"
-            : task === "question"
-              ? "提问并引用来源"
-              : "生成邮件摘要"}
-      </Button>
-      {((state.requestId && !state.receipt && !state.requesting) ||
-        (state.receipt && jobState !== "queued" && jobState !== "running")) && (
-        <Button type="button" variant="outline" onClick={() => controller.newRequest()}>
-          新{task === "question" ? "问题" : "摘要"}
+      <div className="reader-action-row">
+        <Button
+          type="button"
+          variant="default"
+          size="sm"
+          disabled={
+            version === undefined ||
+            !controller.usable() ||
+            state.requesting ||
+            Boolean(state.receipt) ||
+            (task === "question" && !question.trim())
+          }
+          onClick={() => {
+            void (task === "question" ? controller.ask(question) : controller.request());
+          }}
+        >
+          {state.requesting
+            ? "正在提交…"
+            : state.requestId && !state.receipt
+              ? "重试同一请求"
+              : task === "question"
+                ? "提问并引用来源"
+                : "生成邮件摘要"}
         </Button>
-      )}
-      {state.requestId && <p>请求 {state.requestId}</p>}
+        {((state.requestId && !state.receipt && !state.requesting) ||
+          (state.receipt && jobState !== "queued" && jobState !== "running")) && (
+          <Button type="button" variant="outline" size="sm" onClick={() => controller.newRequest()}>
+            新{task === "question" ? "问题" : "摘要"}
+          </Button>
+        )}
+      </div>
+      {state.requestId && <p className="reader-section-note">请求 {state.requestId}</p>}
       {state.receipt && (
-        <>
-          <p>
+        <div className="reader-job-card">
+          <p className="reader-section-status">
             任务 {state.receipt.job_id} · {jobState ? jobLabels[jobState] : ""}
             {state.job?.freshness === "stale" ? " · 来源或模型已变化" : ""}
             {state.job?.last_error ? ` · ${state.job.last_error}` : ""}
           </p>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={state.refreshing || state.cancelling || !allowed("get_analysis_job")}
-            onClick={() => {
-              void controller.refreshJob();
-            }}
-          >
-            刷新任务与结果
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={
-              state.cancelling ||
-              !allowed("cancel_analysis_job") ||
-              (jobState !== "queued" && jobState !== "running")
-            }
-            onClick={() => {
-              void controller.cancel();
-            }}
-          >
-            取消此任务
-          </Button>
-        </>
+          <div className="reader-action-row">
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              disabled={state.refreshing || state.cancelling || !allowed("get_analysis_job")}
+              onClick={() => {
+                void controller.refreshJob();
+              }}
+            >
+              刷新任务与结果
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              disabled={
+                state.cancelling ||
+                !allowed("cancel_analysis_job") ||
+                (jobState !== "queued" && jobState !== "running")
+              }
+              onClick={() => {
+                void controller.cancel();
+              }}
+            >
+              取消此任务
+            </Button>
+          </div>
+        </div>
       )}
-      <p role="status">{state.error}</p>
+      {state.error && (
+        <p className="reader-section-status" role="status">
+          {state.error}
+        </p>
+      )}
       {result && (
-        <div role="region" aria-label="试验性摘要结果" tabIndex={0}>
-          <p>
+        <div className="reader-result-card" role="region" aria-label="试验性摘要结果" tabIndex={0}>
+          <p className="reader-section-note">
             {result.freshness === "stale"
               ? "结果已过期，请重新核对来源。"
               : "结果对应已记录的来源版本。"}{" "}
@@ -177,38 +195,52 @@ export function AnalysisPanel({
             · 远程完整性未知
           </p>
           {result.evidence && (
-            <p>
+            <p className="reader-section-note">
               证据包 {result.evidence.packet_id} · 来源版本 {result.evidence.source_version} ·{" "}
               {result.evidence.coverage.selected_chars} 字符 · 遗漏{" "}
               {result.evidence.omissions.length} 项
             </p>
           )}
-          {result.output?.claims.length === 0 && <p>未找到能够支持回答的证据。</p>}
-          {result.output?.claims.map((claim) => (
-            <div key={`${claim.text}:${claim.citations.join(",")}`}>
-              <p>{claim.text}</p>
-              {claim.citations.map((id) => {
-                const passage = result.evidence?.passages.find((p) => p.id === id);
-                const sourceVersion = result.evidence?.source_version;
-                return (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    key={id}
-                    disabled={!passage || sourceVersion == null || !allowed("read_document")}
-                    onClick={() => {
-                      if (passage && sourceVersion != null) openSource(passage, sourceVersion);
-                    }}
-                  >
-                    来源 {passage?.kind === "attachment_text" ? "附件" : "正文"}
-                    {passage?.locator.page_number ? ` · 第 ${passage.locator.page_number} 页` : ""}
-                    {passage?.locator.section_label ? ` · ${passage.locator.section_label}` : ""} ·{" "}
-                    {id}
-                  </Button>
-                );
-              })}
-            </div>
-          ))}
+          {result.output?.claims.length === 0 && (
+            <p className="reader-section-note">未找到能够支持回答的证据。</p>
+          )}
+          <div className="reader-claim-list">
+            {result.output?.claims.map((claim) => (
+              <div className="reader-claim-item" key={`${claim.text}:${claim.citations.join(",")}`}>
+                <p>{claim.text}</p>
+                {claim.citations.length > 0 && (
+                  <div className="reader-citation-row">
+                    {claim.citations.map((id) => {
+                      const passage = result.evidence?.passages.find((p) => p.id === id);
+                      const sourceVersion = result.evidence?.source_version;
+                      return (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          key={id}
+                          disabled={!passage || sourceVersion == null || !allowed("read_document")}
+                          onClick={() => {
+                            if (passage && sourceVersion != null)
+                              openSource(passage, sourceVersion);
+                          }}
+                        >
+                          来源 {passage?.kind === "attachment_text" ? "附件" : "正文"}
+                          {passage?.locator.page_number
+                            ? ` · 第 ${passage.locator.page_number} 页`
+                            : ""}
+                          {passage?.locator.section_label
+                            ? ` · ${passage.locator.section_label}`
+                            : ""}{" "}
+                          · {id}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </section>

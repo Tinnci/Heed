@@ -44,6 +44,7 @@ type Actions = {
   password: () => void;
   restart: () => void;
   intelligence?: () => void;
+  commandPalette?: () => void;
   selectMailbox?: (key: string) => void;
   toggleSidebar?: () => void;
 };
@@ -101,6 +102,24 @@ function SlidersIcon() {
       <circle cx="5.5" cy="4.5" r="1.25" fill="currentColor" />
       <circle cx="10.5" cy="8" r="1.25" fill="currentColor" />
       <circle cx="6.5" cy="11.5" r="1.25" fill="currentColor" />
+    </svg>
+  );
+}
+
+function SearchSparkIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-3.5 shrink-0"
+    >
+      <circle cx="7.25" cy="7.25" r="4.5" />
+      <path d="m10.8 10.8 2.7 2.7" />
     </svg>
   );
 }
@@ -204,6 +223,37 @@ function AppShell({
         <div className="topbar-drag-spacer" data-tauri-drag-region="" />
 
         <div className="topbar-right">
+          {actions.commandPalette && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="topbar-cmd-trigger"
+              aria-label="打开命令面板"
+              title={isMacOS ? "命令面板 (⌘K)" : "命令面板 (Ctrl+K)"}
+              onClick={actions.commandPalette}
+            >
+              <SearchSparkIcon />
+              <span>命令</span>
+              <kbd>{isMacOS ? "⌘K" : "Ctrl+K"}</kbd>
+            </Button>
+          )}
+          {actions.intelligence && state.configured && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="topbar-action"
+              title="本地内容与语义搜索"
+              onClick={() => {
+                updateSyncOpen(false);
+                actions.intelligence?.();
+              }}
+            >
+              <SearchSparkIcon />
+              <span>全文搜索</span>
+            </Button>
+          )}
           <Collapsible open={syncOpen} onOpenChange={updateSyncOpen} className="sync-details">
             <CollapsibleTrigger asChild>
               <Button
@@ -315,58 +365,88 @@ function AppShell({
               关闭
             </Button>
           </DialogHeader>
-          <DialogBody className="grid gap-2">
-            <label className="theme-control" htmlFor="theme-select">
-              外观
-              <NativeSelect
-                id="theme-select"
-                aria-describedby="theme-scope tools-theme-note"
-                value={state.theme.preference}
-                onChange={(event) => actions.theme(event.currentTarget.value)}
-              >
-                <option value="system">跟随系统</option>
-                <option value="light">浅色</option>
-                <option value="dark">深色</option>
-              </NativeSelect>
-            </label>
-            <p id="theme-scope">仅调整阅读界面；窗口外观仍由系统控制。</p>
-            <p id="tools-theme-note" role="status" hidden={!themeNote}>
-              {themeNote}
-            </p>
-            {actions.intelligence && (
+          <DialogBody className="grid gap-3">
+            <div className="tools-section">
+              <span className="tools-section-label">外观</span>
+              <label className="theme-control" htmlFor="theme-select">
+                主题模式
+                <NativeSelect
+                  id="theme-select"
+                  aria-describedby="theme-scope tools-theme-note"
+                  value={state.theme.preference}
+                  onChange={(event) => actions.theme(event.currentTarget.value)}
+                >
+                  <option value="system">跟随系统</option>
+                  <option value="light">浅色</option>
+                  <option value="dark">深色</option>
+                </NativeSelect>
+              </label>
+              <div className="tools-theme-pills" role="group" aria-label="快捷切换外观">
+                {(
+                  [
+                    ["system", "跟随系统"],
+                    ["light", "浅色"],
+                    ["dark", "深色"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <Button
+                    key={value}
+                    type="button"
+                    variant={state.theme.preference === value ? "secondary" : "ghost"}
+                    size="xs"
+                    aria-pressed={state.theme.preference === value}
+                    onClick={() => actions.theme(value)}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+              <p id="theme-scope">仅调整阅读界面；窗口外观仍由系统控制。</p>
+              <p id="tools-theme-note" role="status" hidden={!themeNote}>
+                {themeNote}
+              </p>
+            </div>
+            <div className="tools-section">
+              <span className="tools-section-label">功能与维护</span>
+              {actions.intelligence && (
+                <Button
+                  id="intelligence-button"
+                  variant="outline"
+                  type="button"
+                  className="w-full justify-start"
+                  onClick={() => {
+                    if (actions.intelligence) toolAction(actions.intelligence);
+                  }}
+                >
+                  本地内容搜索与后台处理
+                </Button>
+              )}
               <Button
-                id="intelligence-button"
+                id="export-button"
                 variant="outline"
                 type="button"
-                className="w-full"
-                onClick={() => {
-                  if (actions.intelligence) toolAction(actions.intelligence);
-                }}
+                className="w-full justify-start"
+                onClick={() => toolAction(actions.maintenance)}
               >
-                本地内容搜索与后台处理
+                数据维护
               </Button>
+              <Button
+                id="password-button"
+                variant="outline"
+                type="button"
+                className="w-full justify-start"
+                hidden={!state.configured}
+                onClick={() => toolAction(actions.password)}
+              >
+                更新登录密码
+              </Button>
+            </div>
+            {(state.coreVersion || state.updateStatus) && (
+              <div className="tools-meta">
+                {state.coreVersion && <p id="core-version">Core {state.coreVersion}</p>}
+                {state.updateStatus && <p id="update-status">{state.updateStatus}</p>}
+              </div>
             )}
-            <Button
-              id="export-button"
-              variant="outline"
-              type="button"
-              className="w-full"
-              onClick={() => toolAction(actions.maintenance)}
-            >
-              数据维护
-            </Button>
-            <Button
-              id="password-button"
-              variant="outline"
-              type="button"
-              className="w-full"
-              hidden={!state.configured}
-              onClick={() => toolAction(actions.password)}
-            >
-              更新登录密码
-            </Button>
-            {state.coreVersion && <p id="core-version">Core {state.coreVersion}</p>}
-            {state.updateStatus && <p id="update-status">{state.updateStatus}</p>}
           </DialogBody>
         </DialogContent>
       </Dialog>

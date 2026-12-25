@@ -93,6 +93,45 @@
 .heed-components .mail-filter-empty p {
   margin: 0;
 }
+.heed-components .mail-list-skeleton {
+  display: grid;
+  gap: 6px;
+  padding: 4px 2px;
+}
+.heed-components .mail-skeleton-row {
+  display: grid;
+  grid-template-columns: 1fr 48px;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+.heed-components .mail-skeleton-line {
+  display: block;
+  height: 11px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--border) 75%, transparent);
+  animation: heed-pulse 1.4s ease-in-out infinite;
+}
+.heed-components .mail-skeleton-sender {
+  width: 55%;
+}
+.heed-components .mail-skeleton-date {
+  width: 100%;
+}
+.heed-components .mail-skeleton-subject {
+  grid-column: 1 / -1;
+  width: 82%;
+}
+@keyframes heed-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
 .heed-components .mail-list-status {
   max-height: 4.5em;
   overflow-y: auto;

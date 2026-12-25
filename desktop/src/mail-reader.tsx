@@ -32,6 +32,7 @@ function ContentPanel({
   allowed: (method: string) => boolean;
 }) {
   const [attachments, setAttachments] = useState<string[]>([]);
+  const [inspectorTab, setInspectorTab] = useState<"insights" | "summary" | "question">("insights");
   const [, redraw] = useState(0);
   const [controller] = useState(() => createContentController(client, () => redraw((n) => n + 1)));
   useEffect(() => {
@@ -175,50 +176,83 @@ function ContentPanel({
           size="sm"
           className="reader-analysis-disclosure"
         >
-          <AnalysisPanel
-            key={JSON.stringify([entry, content.manifest.source_version, [...attachments].sort()])}
-            entry={entry}
-            version={content.manifest.source_version}
-            attachments={attachments}
-            client={client}
-            allowed={allowed}
-            openSource={(passage, version) => {
-              void controller.read(passage.document_id, passage.locator.start, version);
-            }}
-          />
-          <AnalysisPanel
-            task="question"
-            key={JSON.stringify([
-              "question",
-              entry,
-              content.manifest.source_version,
-              [...attachments].sort(),
-            ])}
-            entry={entry}
-            version={content.manifest.source_version}
-            attachments={attachments}
-            client={client}
-            allowed={allowed}
-            openSource={(passage, version) => {
-              void controller.read(passage.document_id, passage.locator.start, version);
-            }}
-          />
-          <InsightsPanel
-            key={JSON.stringify([
-              "insights",
-              entry,
-              content.manifest.source_version,
-              [...attachments].sort(),
-            ])}
-            entry={entry}
-            version={content.manifest.source_version}
-            attachments={attachments}
-            client={client}
-            allowed={allowed}
-            openSource={(document, offset, version) => {
-              void controller.read(document, offset, version);
-            }}
-          />
+          <div className="reader-inspector">
+            <div className="reader-inspector-tabs" role="tablist" aria-label="分析功能切换">
+              {(
+                [
+                  ["insights", "要点提取"],
+                  ["summary", "AI 摘要"],
+                  ["question", "邮件问答"],
+                ] as const
+              ).map(([tabKey, tabLabel]) => (
+                <Button
+                  key={tabKey}
+                  type="button"
+                  role="tab"
+                  aria-selected={inspectorTab === tabKey}
+                  variant={inspectorTab === tabKey ? "secondary" : "ghost"}
+                  size="xs"
+                  onClick={() => setInspectorTab(tabKey)}
+                >
+                  {tabLabel}
+                </Button>
+              ))}
+            </div>
+            {inspectorTab === "insights" && (
+              <InsightsPanel
+                key={JSON.stringify([
+                  "insights",
+                  entry,
+                  content.manifest.source_version,
+                  [...attachments].sort(),
+                ])}
+                entry={entry}
+                version={content.manifest.source_version}
+                attachments={attachments}
+                client={client}
+                allowed={allowed}
+                openSource={(document, offset, version) => {
+                  void controller.read(document, offset, version);
+                }}
+              />
+            )}
+            {inspectorTab === "summary" && (
+              <AnalysisPanel
+                key={JSON.stringify([
+                  entry,
+                  content.manifest.source_version,
+                  [...attachments].sort(),
+                ])}
+                entry={entry}
+                version={content.manifest.source_version}
+                attachments={attachments}
+                client={client}
+                allowed={allowed}
+                openSource={(passage, version) => {
+                  void controller.read(passage.document_id, passage.locator.start, version);
+                }}
+              />
+            )}
+            {inspectorTab === "question" && (
+              <AnalysisPanel
+                task="question"
+                key={JSON.stringify([
+                  "question",
+                  entry,
+                  content.manifest.source_version,
+                  [...attachments].sort(),
+                ])}
+                entry={entry}
+                version={content.manifest.source_version}
+                attachments={attachments}
+                client={client}
+                allowed={allowed}
+                openSource={(passage, version) => {
+                  void controller.read(passage.document_id, passage.locator.start, version);
+                }}
+              />
+            )}
+          </div>
         </Disclosure>
       )}
 
@@ -419,6 +453,20 @@ function MailReader({
         </div>
         <h2>{state.emptyTitle}</h2>
         <p>{state.emptyText}</p>
+        <div className="reader-empty-hints" aria-hidden="true">
+          <span>
+            <kbd>j</kbd>/<kbd>k</kbd> 切换
+          </span>
+          <span>
+            <kbd>Enter</kbd> 打开
+          </span>
+          <span>
+            <kbd>/</kbd> 搜索
+          </span>
+          <span>
+            <kbd>⌘K</kbd> 命令面板
+          </span>
+        </div>
       </div>
       <article
         ref={article}

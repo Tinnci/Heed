@@ -216,6 +216,7 @@ function ReplyDraftPanelBody({
       <div className="reader-draft-header">
         <h3>回复草稿</h3>
         <Button
+          id="reply-draft-toggle"
           type="button"
           variant="outline"
           size="sm"

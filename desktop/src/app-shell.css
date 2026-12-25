@@ -107,6 +107,29 @@
   font-weight: 550;
   color: var(--foreground);
 }
+.app-shell .topbar-cmd-trigger {
+  height: 28px;
+  padding-inline: 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-size: var(--heed-font-meta);
+  gap: 6px;
+}
+.app-shell .topbar-cmd-trigger:hover:not(:disabled) {
+  color: var(--foreground);
+  background: var(--muted);
+}
+.app-shell .topbar-cmd-trigger kbd {
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--muted);
+  font-family: inherit;
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
 .app-shell .sync-state {
   display: inline-flex;
   align-items: center;
@@ -208,6 +231,41 @@
   align-items: center;
   gap: 16px;
   font-size: var(--heed-font-control);
+}
+.tools-section {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--muted) 45%, var(--popover));
+}
+.tools-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.tools-theme-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+}
+.tools-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--heed-font-meta);
+  color: var(--muted-foreground);
+}
+.tools-meta p {
+  margin: 0;
 }
 #theme-scope {
   margin: 4px 0 8px;
