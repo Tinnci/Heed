@@ -183,6 +183,7 @@ function AppShell({
             <NativeSelect
               id="mailbox-filter"
               className="topbar-mailbox-select"
+              data-sidebar-open={state.sidebarOpen ? "true" : "false"}
               aria-label="邮箱文件夹"
               value={state.selectedMailboxKey ?? ""}
               onChange={(event) => actions.selectMailbox?.(event.currentTarget.value)}

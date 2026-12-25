@@ -74,6 +74,11 @@
   font-size: var(--heed-font-meta);
   border-radius: 7px;
 }
+@media (min-width: 961px) {
+  .app-shell .topbar-mailbox-select[data-sidebar-open="true"] {
+    display: none;
+  }
+}
 .app-shell .sync-details {
   position: relative;
   min-width: 0;

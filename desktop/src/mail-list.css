@@ -7,7 +7,7 @@
   color: var(--foreground);
 }
 .heed-components .mail-list-header {
-  padding: var(--space-2) var(--space-4);
+  padding: 10px 14px 6px;
 }
 .heed-components .mail-list-context,
 .heed-components .mail-list-title {
@@ -51,35 +51,47 @@
 }
 .heed-components .mail-search {
   display: flex;
-  gap: var(--space-2);
-  margin: 0 var(--space-4);
+  gap: 6px;
+  margin: 0 14px;
 }
 .heed-components .mail-search input {
   color: var(--foreground);
   background: var(--background);
   font-size: var(--mail-list-font);
-  height: 32px;
+  height: 30px;
   border-width: 1px;
 }
 .heed-components .mail-search button {
-  height: 32px;
+  height: 30px;
   background: var(--primary);
   color: var(--primary-foreground);
 }
 .heed-components .mail-search-scope {
-  margin: 4px var(--space-4) var(--space-2);
-  font-size: var(--mail-list-meta);
+  margin: 4px 14px 6px;
+  font-size: 11px;
   color: var(--muted-foreground);
 }
 .heed-components .mail-filter-bar {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 0 var(--space-4) var(--space-2);
+  padding: 0 14px 8px;
   flex-shrink: 0;
 }
 .heed-components .mail-filter-bar button {
   font-size: var(--mail-list-meta);
+}
+.heed-components .mail-filter-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: var(--mail-list-font);
+}
+.heed-components .mail-filter-empty p {
+  margin: 0;
 }
 .heed-components .mail-list-status {
   max-height: 4.5em;
@@ -141,8 +153,17 @@
 .heed-components .row-top strong {
   grid-column: 1;
   grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: var(--mail-list-font);
   font-weight: 500;
+}
+.heed-components .row-sender-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .heed-components .unread .row-top strong {
   font-weight: 700;
@@ -152,6 +173,7 @@
   grid-row: 1;
   justify-self: end;
   font-size: var(--mail-list-meta);
+  font-variant-numeric: tabular-nums;
   color: var(--muted-foreground);
 }
 .heed-components .row-subject {
@@ -178,6 +200,8 @@
 .heed-components .row-read-state {
   display: inline-flex;
   align-items: center;
+  color: var(--primary);
+  font-weight: 600;
 }
 .heed-components .unread-dot {
   display: inline-block;
@@ -185,13 +209,20 @@
   height: 7px;
   border-radius: 999px;
   background: var(--primary);
+  flex-shrink: 0;
+}
+.heed-components .message-row:not(.unread) .unread-dot {
+  display: none;
 }
 .heed-components .row-meta [data-slot="badge"] {
   color: var(--muted-foreground);
-  font-size: var(--mail-list-meta);
+  font-size: 11px;
   border-width: 0;
   padding: 0;
   border-radius: 0;
+}
+.heed-components .row-meta .row-cache-cached {
+  opacity: 0.7;
 }
 .heed-components .mail-more {
   flex-shrink: 0;

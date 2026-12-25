@@ -76,7 +76,9 @@ function MailList({
           <Badge id="message-count" variant="secondary">
             {state.query === null
               ? "尚未加载"
-              : `${state.messages.length}${state.hasMore ? "+" : ""} 封`}
+              : filter === "all"
+                ? `${state.messages.length}${state.hasMore ? "+" : ""} 封`
+                : `${visibleMessages.length} / ${state.messages.length} 封`}
           </Badge>
         </div>
         <p className="mail-list-description" title={state.query || undefined}>
@@ -184,6 +186,14 @@ function MailList({
         aria-label="邮件列表"
         aria-busy={state.loading}
       >
+        {visibleMessages.length === 0 && state.messages.length > 0 && (
+          <div className="mail-filter-empty" role="status">
+            <p>{filter === "unread" ? "当前列表没有未读邮件。" : "当前列表没有已缓存邮件。"}</p>
+            <Button type="button" variant="ghost" size="xs" onClick={() => setFilter("all")}>
+              显示全部
+            </Button>
+          </div>
+        )}
         {visibleMessages.map((message) => {
           const unread = !message.flags.some((flag) => flag.toLowerCase() === "\\seen");
           const sender = message.sender || "未知发件人";
@@ -206,7 +216,10 @@ function MailList({
               onClick={(event) => actions.open(message.id, event.detail === 0)}
             >
               <span className="row-top">
-                <strong title={sender}>{sender}</strong>
+                <strong title={sender}>
+                  {unread && <span className="unread-dot" aria-hidden="true" />}
+                  <span className="row-sender-text">{sender}</span>
+                </strong>
                 <time dateTime={validDate ? date.toISOString() : undefined} title={fullDate}>
                   {validDate
                     ? date.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })
@@ -217,12 +230,10 @@ function MailList({
                 {subject}
               </span>
               <span className="row-meta">
-                <span className="row-read-state">
-                  <span className="unread-dot" aria-hidden="true" />
-                  {unread ? "未读" : "已读"}
-                </span>
+                {unread && <span className="row-read-state">未读</span>}
                 <Badge
                   variant="outline"
+                  className={message.body_cached ? "row-cache-cached" : "row-cache-missing"}
                   title={
                     message.body_cached ? "正文已缓存，可离线阅读" : "正文未缓存；联网后打开可下载"
                   }

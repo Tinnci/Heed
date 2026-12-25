@@ -81,23 +81,28 @@ function ConversationPanelBody({ entry, client, allowed, openMember }: Conversat
     }
   }
   return (
-    <section aria-label="本地邮件会话">
-      <h3>本地会话</h3>
-      <p>
+    <section className="reader-section-card" aria-label="本地邮件会话">
+      <div className="reader-section-header">
+        <h3>本地会话</h3>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={busy}
+          onClick={() => {
+            void load();
+          }}
+        >
+          {busy ? "正在读取会话…" : page ? "重新读取会话" : "查看本地会话"}
+        </Button>
+      </div>
+      <p className="reader-section-note">
         根据已缓存邮件头中的 Message-ID
         与回复引用关联邮件；不按相同主题合并。远程邮件可能未包含。此处显示会话成员，不生成会话摘要。
       </p>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={busy}
-        onClick={() => {
-          void load();
-        }}
-      >
-        {busy ? "正在读取会话…" : page ? "重新读取会话" : "查看本地会话"}
-      </Button>
-      <p role="status">{error}</p>
+      <p className="reader-section-status" role="status">
+        {error}
+      </p>
       {page && (
         <>
           <p>

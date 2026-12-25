@@ -1,3 +1,4 @@
+import "@fontsource-variable/geist";
 import { mountDialogsRoot, type SetupFormValues } from "./dialogs-root";
 import { mountIntelligencePanel } from "./intelligence-panel";
 import { mountMailboxRail } from "./mailbox-rail";
@@ -102,6 +103,7 @@ const mail = createMailController(page, {
     renderMaintenance();
     if (!profile.account_id && !profile.setup_blocked) {
       element<HTMLElement>("workspace").hidden = true;
+      element<HTMLElement>("status-bar-root").hidden = true;
       dialogs.patch({ setupVisible: true });
     }
   },

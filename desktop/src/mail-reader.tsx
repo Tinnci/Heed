@@ -41,30 +41,37 @@ function ContentPanel({
   const content = controller.snapshot();
   if (content.entry !== entry) return null;
   return (
-    <section aria-label="本地内容与分析">
-      <Button
-        type="button"
-        variant="outline"
-        disabled={content.loading || !allowed("get_content_manifest")}
-        onClick={() => {
-          setAttachments([]);
-          controller.invalidateEvidence();
-          void controller.refresh();
-        }}
-      >
-        查看本地附件文本
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={!allowed("cancel_index_jobs")}
-        onClick={() => {
-          void controller.cancelJobs();
-        }}
-      >
-        停止全部本地索引任务
-      </Button>
-      <p role="status">
+    <section className="reader-section-card" aria-label="本地内容与分析">
+      <div className="reader-section-header">
+        <h3>本地附件与内容分析</h3>
+        <div className="reader-action-row">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={content.loading || !allowed("get_content_manifest")}
+            onClick={() => {
+              setAttachments([]);
+              controller.invalidateEvidence();
+              void controller.refresh();
+            }}
+          >
+            查看本地附件文本
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={!allowed("cancel_index_jobs")}
+            onClick={() => {
+              void controller.cancelJobs();
+            }}
+          >
+            停止全部本地索引任务
+          </Button>
+        </div>
+      </div>
+      <p className="reader-section-status" role="status">
         {content.loading
           ? "正在读取…"
           : content.error ||
@@ -72,45 +79,57 @@ function ContentPanel({
               ? `提取状态：${content.manifest.coverage.state} · 版本：${content.manifest.coverage.freshness} · 仅缓存内容，远程完整性未知`
               : "")}
       </p>
-      {content.manifest?.attachments.map((a) => (
-        <p key={a.id}>
-          {a.filename || "未命名附件"} · {a.extraction}{" "}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={
-              content.loading ||
-              Boolean(content.downloadingId) ||
-              !allowed("read_attachment") ||
-              content.manifest?.source_version === undefined
-            }
-            onClick={() => {
-              void controller.downloadAttachment(a.id, a.filename);
-            }}
-          >
-            {content.downloadingId === a.id ? "保存中…" : "保存"}
-          </Button>
-        </p>
-      ))}
-      {content.manifest?.documents
-        .filter((d) => d.kind === "attachment_text")
-        .map((d) => (
-          <Button
-            key={d.id}
-            type="button"
-            variant="outline"
-            disabled={content.loading}
-            onClick={() => {
-              void controller.read(d.id);
-            }}
-          >
-            {d.page_number ? `第 ${d.page_number} 页` : "附件文本"}
-            {d.section_label ? ` · ${d.section_label}` : ""} · {d.part_key}
-          </Button>
-        ))}
+      {content.manifest && content.manifest.attachments.length > 0 && (
+        <div className="reader-attachment-list">
+          {content.manifest.attachments.map((a) => (
+            <div key={a.id} className="reader-attachment-item">
+              <span className="reader-attachment-name">
+                {a.filename || "未命名附件"}
+                <span className="reader-attachment-meta"> · {a.extraction}</span>
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                disabled={
+                  content.loading ||
+                  Boolean(content.downloadingId) ||
+                  !allowed("read_attachment") ||
+                  content.manifest?.source_version === undefined
+                }
+                onClick={() => {
+                  void controller.downloadAttachment(a.id, a.filename);
+                }}
+              >
+                {content.downloadingId === a.id ? "保存中…" : "保存"}
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+      {content.manifest && content.manifest.documents.some((d) => d.kind === "attachment_text") && (
+        <div className="reader-action-row">
+          {content.manifest.documents
+            .filter((d) => d.kind === "attachment_text")
+            .map((d) => (
+              <Button
+                key={d.id}
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={content.loading}
+                onClick={() => {
+                  void controller.read(d.id);
+                }}
+              >
+                {d.page_number ? `第 ${d.page_number} 页` : "附件文本"}
+                {d.section_label ? ` · ${d.section_label}` : ""} · {d.part_key}
+              </Button>
+            ))}
+        </div>
+      )}
       {content.manifest && allowed("get_message_evidence") && (
-        <fieldset disabled={content.loading}>
+        <fieldset className="reader-evidence-box" disabled={content.loading}>
           <legend>分析证据预览</legend>
           <p>正文始终包含；仅包含勾选的附件文本。此预览不生成摘要。</p>
           {content.manifest.attachments.map((a) => {
@@ -449,12 +468,19 @@ function MailReader({
             </Button>
           </div>
           <h2 id="reader-subject">{subject}</h2>
-          <p id="reader-sender" className="reader-sender">
-            {sender}
-          </p>
-          <time id="reader-date" dateTime={validDate ? date.toISOString() : undefined}>
-            {dateText}
-          </time>
+          <div className="reader-sender-row">
+            <span className="reader-avatar" aria-hidden="true">
+              {sender.trim().slice(0, 1).toUpperCase() || "?"}
+            </span>
+            <div className="reader-sender-meta">
+              <p id="reader-sender" className="reader-sender">
+                {sender}
+              </p>
+              <time id="reader-date" dateTime={validDate ? date.toISOString() : undefined}>
+                {dateText}
+              </time>
+            </div>
+          </div>
         </header>
         <p id="operation-state" className="operation-state" role="status" hidden={!state.operation}>
           {state.operation}
