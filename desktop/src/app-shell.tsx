@@ -47,6 +47,47 @@ type Actions = {
 };
 type ShellHandle = { closeSync(): boolean };
 
+function SyncIcon({ spinning }: { spinning: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={spinning ? "size-3.5 shrink-0 animate-spin" : "size-3.5 shrink-0"}
+    >
+      <path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6" />
+      <path d="M13.5 3.5v2.8h-2.8" />
+    </svg>
+  );
+}
+
+function SlidersIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-3.5 shrink-0"
+    >
+      <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
+      <circle cx="5.5" cy="4.5" r="1.25" fill="currentColor" />
+      <circle cx="10.5" cy="8" r="1.25" fill="currentColor" />
+      <circle cx="6.5" cy="11.5" r="1.25" fill="currentColor" />
+    </svg>
+  );
+}
+
+const isMacOS =
+  typeof navigator !== "undefined" && /mac/i.test(navigator.platform || navigator.userAgent);
+
 function AppShell({
   state,
   actions,
@@ -91,91 +132,109 @@ function AppShell({
   useImperativeHandle(ref, () => ({ closeSync }), []);
   return (
     <>
-      <header className="topbar">
-        <div className="brand" aria-label="Heed 邮件">
-          <span className="brand-mark" aria-hidden="true">
-            H
-          </span>
-          <strong>Heed</strong>
-        </div>
-        <Collapsible open={syncOpen} onOpenChange={updateSyncOpen} className="sync-details">
-          <CollapsibleTrigger asChild>
-            <Button
-              ref={syncTrigger}
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="shell-sync-trigger justify-between gap-1.5"
-              aria-label={`同步详情：${state.sync.summary}`}
-              title={state.sync.summary}
+      <header
+        className="topbar"
+        data-platform={isMacOS ? "macos" : "default"}
+        data-tauri-drag-region=""
+      >
+        <div className="topbar-left" data-tauri-drag-region="">
+          <div className="brand" aria-label="Heed 邮件" data-tauri-drag-region="">
+            <span className="brand-mark" aria-hidden="true">
+              H
+            </span>
+            <strong>Heed</strong>
+          </div>
+          {state.mailboxes && state.mailboxes.length > 0 && actions.selectMailbox && (
+            <NativeSelect
+              id="mailbox-filter"
+              className="topbar-mailbox-select"
+              aria-label="邮箱文件夹"
+              value={state.selectedMailboxKey ?? ""}
+              onChange={(event) => actions.selectMailbox?.(event.currentTarget.value)}
             >
-              <span id="sync-state" className="sync-state" data-phase={state.sync.phase}>
-                {state.sync.summary}
-              </span>
-              <DisclosureChevron />
-            </Button>
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <div className="sync-panel" tabIndex={0}>
-              <p id="sync-summary">{state.sync.summary}</p>
-              <dl>
-                <dt>上次成功</dt>
-                <dd id="sync-success">{state.sync.lastSuccess}</dd>
-                <dt>上次失败</dt>
-                <dd id="sync-error-time">{state.sync.lastError}</dd>
-                <dt id="sync-error-label">{state.sync.errorLabel}</dt>
-                <dd id="sync-error">{state.sync.error}</dd>
-                <dt>下次尝试</dt>
-                <dd id="sync-next">{state.sync.nextAttempt}</dd>
-                <dt>上次扫描</dt>
-                <dd id="sync-last-report">{state.sync.lastReport}</dd>
-              </dl>
-              <p id="sync-guidance">{state.sync.guidance}</p>
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-        {state.mailboxes && state.mailboxes.length > 0 && actions.selectMailbox && (
-          <NativeSelect
-            id="mailbox-filter"
-            aria-label="邮箱文件夹"
-            value={state.selectedMailboxKey ?? ""}
-            onChange={(event) => actions.selectMailbox?.(event.currentTarget.value)}
+              <option value="">全部邮箱</option>
+              {state.mailboxes.map((item) => {
+                const value = `${item.account_id}\0${item.mailbox}`;
+                return (
+                  <option key={value} value={value}>
+                    {item.mailbox} ({item.unread_count})
+                  </option>
+                );
+              })}
+            </NativeSelect>
+          )}
+        </div>
+
+        <div className="topbar-drag-spacer" data-tauri-drag-region="" />
+
+        <div className="topbar-right">
+          <Collapsible open={syncOpen} onOpenChange={updateSyncOpen} className="sync-details">
+            <CollapsibleTrigger asChild>
+              <Button
+                ref={syncTrigger}
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="shell-sync-trigger justify-between gap-1.5"
+                aria-label={`同步详情：${state.sync.summary}`}
+                title={state.sync.summary}
+              >
+                <span id="sync-state" className="sync-state" data-phase={state.sync.phase}>
+                  {state.sync.summary}
+                </span>
+                <DisclosureChevron />
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="sync-panel" tabIndex={0}>
+                <p id="sync-summary">{state.sync.summary}</p>
+                <dl>
+                  <dt>上次成功</dt>
+                  <dd id="sync-success">{state.sync.lastSuccess}</dd>
+                  <dt>上次失败</dt>
+                  <dd id="sync-error-time">{state.sync.lastError}</dd>
+                  <dt id="sync-error-label">{state.sync.errorLabel}</dt>
+                  <dd id="sync-error">{state.sync.error}</dd>
+                  <dt>下次尝试</dt>
+                  <dd id="sync-next">{state.sync.nextAttempt}</dd>
+                  <dt>上次扫描</dt>
+                  <dd id="sync-last-report">{state.sync.lastReport}</dd>
+                </dl>
+                <p id="sync-guidance">{state.sync.guidance}</p>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+          <Button
+            id="sync-button"
+            variant="ghost"
+            size="sm"
+            type="button"
+            className="topbar-action"
+            disabled={
+              !state.canSync || !state.connected || Boolean(state.readOnly) || state.syncBusy
+            }
+            onClick={actions.sync}
           >
-            <option value="">全部邮箱</option>
-            {state.mailboxes.map((item) => {
-              const value = `${item.account_id}\0${item.mailbox}`;
-              return (
-                <option key={value} value={value}>
-                  {item.mailbox} ({item.unread_count})
-                </option>
-              );
-            })}
-          </NativeSelect>
-        )}
-        <Button
-          id="sync-button"
-          variant="outline"
-          size="sm"
-          type="button"
-          disabled={!state.canSync || !state.connected || Boolean(state.readOnly) || state.syncBusy}
-          onClick={actions.sync}
-        >
-          {state.readOnly ? "只读模式" : state.syncBusy ? "正在请求…" : "立即同步"}
-        </Button>
-        <Button
-          id="tools-button"
-          ref={toolsButton}
-          variant="outline"
-          size="sm"
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => {
-            updateSyncOpen(false);
-            setToolsOpen(true);
-          }}
-        >
-          工具与外观
-        </Button>
+            <SyncIcon spinning={state.syncBusy} />
+            <span>{state.readOnly ? "只读模式" : state.syncBusy ? "同步中…" : "同步"}</span>
+          </Button>
+          <Button
+            id="tools-button"
+            ref={toolsButton}
+            variant="ghost"
+            size="sm"
+            type="button"
+            className="topbar-action"
+            aria-haspopup="dialog"
+            onClick={() => {
+              updateSyncOpen(false);
+              setToolsOpen(true);
+            }}
+          >
+            <SlidersIcon />
+            <span>工具</span>
+          </Button>
+        </div>
       </header>
       <p id="theme-note" className="theme-note" role="status" hidden={!themeNote}>
         {themeNote}

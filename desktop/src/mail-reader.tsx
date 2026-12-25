@@ -384,7 +384,18 @@ function MailReader({
     <>
       <div id="reader-empty" className="reader-empty" role="status" hidden={Boolean(state.message)}>
         <div className="empty-symbol" aria-hidden="true">
-          ✉
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="mx-auto size-10 opacity-45"
+          >
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <path d="m4 7 8 6 8-6" />
+          </svg>
         </div>
         <h2>{state.emptyTitle}</h2>
         <p>{state.emptyText}</p>

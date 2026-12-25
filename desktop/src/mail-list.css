@@ -85,6 +85,7 @@
 }
 .heed-components .message-list {
   border-top: 1px solid var(--border);
+  padding: 6px 8px;
 }
 .heed-components .message-list:focus {
   outline: var(--focus-width) solid var(--ring);
@@ -94,17 +95,20 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: var(--heed-space-2);
-  row-gap: 2px;
+  row-gap: 3px;
   min-height: var(--heed-row-min-height);
   height: auto;
   width: 100%;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  padding: var(--heed-space-compact) var(--space-4);
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 9px 12px;
   background: transparent;
   color: var(--foreground);
   text-align: left;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
   transform: none;
 }
 .heed-components .message-row:hover:not(:disabled) {
@@ -112,7 +116,8 @@
 }
 .heed-components .message-row.selected {
   background: var(--secondary);
-  box-shadow: inset 3px 0 var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 26%, transparent);
+  box-shadow: inset 3px 0 0 var(--primary);
 }
 .heed-components .message-row:focus {
   outline-offset: calc(-1 * var(--focus-width));
@@ -165,7 +170,11 @@
   align-items: center;
 }
 .heed-components .unread-dot {
-  display: none;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--primary);
 }
 .heed-components .row-meta [data-slot="badge"] {
   color: var(--muted-foreground);
