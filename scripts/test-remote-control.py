@@ -362,9 +362,7 @@ def run(core):
                 "linux_bubblewrap_required",
                 "apple_foundation_models",
                 "unavailable",
-            ), (
-                status
-            )
+            ), status
             try:
                 control.call("cancel_analysis_job", dict(job_id=str(uuid.uuid4())))
                 raise AssertionError("missing analysis job cancellation accepted")

@@ -253,7 +253,7 @@ class Core:
                 return ""
             try:
                 data = stream.read()
-            except (OSError, ValueError):
+            except OSError, ValueError:
                 return ""
             return data.decode(errors="replace") if isinstance(data, bytes) else str(data)
         if wait_seconds > 0 and thread.is_alive():

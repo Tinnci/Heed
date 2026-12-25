@@ -310,6 +310,7 @@ mod tests {
                 chunks: 0
             }
         );
+        drop(rebuilt);
         fs::remove_dir_all(dir).unwrap();
     }
 }
