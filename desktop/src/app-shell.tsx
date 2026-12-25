@@ -35,6 +35,7 @@ export type ShellState = {
   recoveryBusy: boolean;
   mailboxes?: readonly MailboxSummary[];
   selectedMailboxKey?: string;
+  sidebarOpen?: boolean;
 };
 type Actions = {
   theme: (value: string) => void;
@@ -44,8 +45,27 @@ type Actions = {
   restart: () => void;
   intelligence?: () => void;
   selectMailbox?: (key: string) => void;
+  toggleSidebar?: () => void;
 };
 type ShellHandle = { closeSync(): boolean };
+
+function SidebarIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-3.5 shrink-0"
+    >
+      <rect x="2.25" y="3" width="11.5" height="10" rx="1.75" />
+      <path d="M6 3v10" />
+    </svg>
+  );
+}
 
 function SyncIcon({ spinning }: { spinning: boolean }) {
   return (
@@ -138,6 +158,21 @@ function AppShell({
         data-tauri-drag-region=""
       >
         <div className="topbar-left" data-tauri-drag-region="">
+          {state.mailboxes && state.mailboxes.length > 0 && actions.toggleSidebar && (
+            <Button
+              id="sidebar-toggle"
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className="topbar-icon-btn"
+              aria-label={state.sidebarOpen ? "隐藏邮箱侧栏" : "显示邮箱侧栏"}
+              aria-pressed={Boolean(state.sidebarOpen)}
+              title={state.sidebarOpen ? "隐藏邮箱侧栏" : "显示邮箱侧栏"}
+              onClick={actions.toggleSidebar}
+            >
+              <SidebarIcon />
+            </Button>
+          )}
           <div className="brand" aria-label="Heed 邮件" data-tauri-drag-region="">
             <span className="brand-mark" aria-hidden="true">
               H

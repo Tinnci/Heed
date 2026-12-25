@@ -5,11 +5,11 @@
   flex-shrink: 0;
 }
 .app-shell .topbar {
-  height: 48px;
-  padding: 0 12px 0 14px;
+  height: 42px;
+  padding: 0 10px 0 12px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--background) 92%, var(--muted));
   backdrop-filter: blur(12px);
@@ -20,6 +20,12 @@
 .app-shell .topbar[data-platform="macos"] {
   /* Reserve space for native macOS Overlay traffic-light window controls. */
   padding-left: 78px;
+}
+.app-shell .topbar-icon-btn {
+  color: var(--muted-foreground);
+}
+.app-shell .topbar-icon-btn:hover:not(:disabled) {
+  color: var(--foreground);
 }
 .app-shell .topbar-left {
   display: flex;

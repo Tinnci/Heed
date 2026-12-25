@@ -80,9 +80,107 @@ button:disabled {
 }
 .workspace {
   display: grid;
-  grid-template-columns: minmax(320px, 390px) minmax(0, 1fr);
+  grid-template-columns: auto minmax(310px, 380px) minmax(0, 1fr);
   flex: 1;
   min-height: 0;
+}
+.mailbox-rail {
+  width: 204px;
+  min-height: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: var(--canvas);
+  padding: 10px 8px;
+}
+.mailbox-rail-heading {
+  margin: 0 0 6px;
+  padding: 0 8px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mailbox-rail-list {
+  display: grid;
+  gap: 2px;
+}
+.mailbox-rail-item {
+  width: 100%;
+  justify-content: space-between;
+  padding-inline: 8px;
+  font-size: var(--heed-font-control);
+}
+.mailbox-rail-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.mailbox-rail-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mailbox-rail-count {
+  font-size: 11px;
+  padding: 0 6px;
+  height: 18px;
+}
+.status-bar-host {
+  flex-shrink: 0;
+}
+.status-bar {
+  height: 26px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  background: var(--canvas);
+  color: var(--text-secondary);
+  font-size: 11px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.status-bar-left,
+.status-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.status-bar-item {
+  height: 20px;
+  padding-inline: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.status-bar-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.status-bar-dot[data-phase="error"] {
+  background: var(--danger);
+}
+.status-bar-dot[data-phase="offline"] {
+  background: var(--text-secondary);
+}
+.status-bar-text,
+.status-bar-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status-bar-badge {
+  height: 18px;
+  padding: 0 6px;
+  font-size: 10px;
 }
 .list-pane {
   display: flex;
@@ -159,6 +257,11 @@ h1 {
   margin: 0;
   color: var(--text-secondary);
   font-size: 12px;
+}
+@media (max-width: 960px) {
+  .mailbox-rail {
+    display: none;
+  }
 }
 @media (max-width: 840px) {
   .workspace {

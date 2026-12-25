@@ -71,6 +71,16 @@
   font-size: var(--mail-list-meta);
   color: var(--muted-foreground);
 }
+.heed-components .mail-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 var(--space-4) var(--space-2);
+  flex-shrink: 0;
+}
+.heed-components .mail-filter-bar button {
+  font-size: var(--mail-list-meta);
+}
 .heed-components .mail-list-status {
   max-height: 4.5em;
   overflow-y: auto;

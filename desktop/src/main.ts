@@ -1,5 +1,7 @@
 import { mountDialogsRoot, type SetupFormValues } from "./dialogs-root";
 import { mountIntelligencePanel } from "./intelligence-panel";
+import { mountMailboxRail } from "./mailbox-rail";
+import { mountStatusBar } from "./status-bar";
 import { coreError, formatCoreError } from "./core-errors";
 import { invoke } from "@tauri-apps/api/core";
 import { relaunch } from "@tauri-apps/plugin-process";
@@ -70,9 +72,11 @@ if (!app) throw new Error("missing #app root element");
 app.innerHTML = `
   <div id="app-shell-root" class="app-shell heed-components"></div>
   <main id="workspace" class="workspace">
+    <aside id="mailbox-rail-root" class="mailbox-rail heed-components" hidden></aside>
     <section id="mail-list-root" class="list-pane heed-components" aria-label="邮件列表"></section>
     <section id="mail-reader-root" class="reader-pane heed-components" aria-label="邮件阅读"></section>
   </main>
+  <div id="status-bar-root" class="status-bar-host heed-components"></div>
   <div id="dialogs-root" class="heed-components"></div>
   <div id="banner" class="banner" role="alert" hidden></div>
 `;
@@ -135,7 +139,22 @@ let shellState: ShellState = {
   recoveryText: "本地邮件服务已断开。已显示的正文保留；请重新打开 Heed 恢复操作。",
   mailboxes: [],
   selectedMailboxKey: "",
+  sidebarOpen: true,
 };
+function selectMailboxKey(key: string) {
+  patchShell({ selectedMailboxKey: key });
+  if (!key) {
+    void mail.selectMailbox(null);
+    return;
+  }
+  const sep = key.indexOf("\0");
+  if (sep >= 0) {
+    void mail.selectMailbox({
+      account_id: key.slice(0, sep),
+      mailbox: key.slice(sep + 1),
+    });
+  }
+}
 const shell = mountAppShell(
   element("app-shell-root"),
   {
@@ -151,27 +170,54 @@ const shell = mountAppShell(
     restart: () => {
       void restartCore();
     },
-    selectMailbox: (key) => {
-      patchShell({ selectedMailboxKey: key });
-      if (!key) {
-        void mail.selectMailbox(null);
-        return;
-      }
-      const sep = key.indexOf("\0");
-      if (sep >= 0) {
-        void mail.selectMailbox({
-          account_id: key.slice(0, sep),
-          mailbox: key.slice(sep + 1),
-        });
-      }
+    selectMailbox: selectMailboxKey,
+    toggleSidebar: () => {
+      patchShell({ sidebarOpen: !shellState.sidebarOpen });
     },
   },
   shellState,
 );
+const mailboxRail = mountMailboxRail(
+  element("mailbox-rail-root"),
+  {
+    open: Boolean(shellState.sidebarOpen),
+    mailboxes: shellState.mailboxes ?? [],
+    selectedKey: shellState.selectedMailboxKey ?? "",
+  },
+  selectMailboxKey,
+);
+page.own(() => mailboxRail.dispose());
+const statusBar = mountStatusBar(
+  element("status-bar-root"),
+  {
+    sync: shellState.sync,
+    readOnly: Boolean(shellState.readOnly),
+    coreVersion: shellState.coreVersion ?? null,
+    updateStatus: shellState.updateStatus ?? "",
+  },
+  {
+    onSync: () => {
+      void mail.requestSync();
+    },
+    onShortcuts: () => showShortcuts(),
+  },
+);
+page.own(() => statusBar.dispose());
 function patchShell(patch: Partial<ShellState>) {
   if (!page.alive()) return;
   shellState = { ...shellState, ...patch };
   shell.update(shellState);
+  mailboxRail.update({
+    open: Boolean(shellState.sidebarOpen),
+    mailboxes: shellState.mailboxes ?? [],
+    selectedKey: shellState.selectedMailboxKey ?? "",
+  });
+  statusBar.update({
+    sync: shellState.sync,
+    readOnly: Boolean(shellState.readOnly),
+    coreVersion: shellState.coreVersion ?? null,
+    updateStatus: shellState.updateStatus ?? "",
+  });
 }
 renderShellTheme = (state) => patchShell({ theme: state });
 renderTheme(theme.state());

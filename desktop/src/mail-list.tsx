@@ -23,6 +23,8 @@ function revealControlFocus({ currentTarget }: { currentTarget: HTMLElement }) {
   currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
+type ListFilter = "all" | "unread" | "cached";
+
 function MailList({
   state,
   actions,
@@ -33,10 +35,23 @@ function MailList({
   ref: Ref<SearchHandle>;
 }) {
   const [draft, setDraft] = useState("");
+  const [filter, setFilter] = useState<ListFilter>("all");
   const composing = useRef(false);
   const compositionEndTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(compositionEndTimer.current), []);
   useImperativeHandle(ref, () => ({ clear: () => setDraft("") }), []);
+  const unreadCount = state.messages.filter(
+    (m) => !m.flags.some((flag) => flag.toLowerCase() === "\\seen"),
+  ).length;
+  const visibleMessages = state.messages.filter((message) => {
+    if (filter === "unread") {
+      return !message.flags.some((flag) => flag.toLowerCase() === "\\seen");
+    }
+    if (filter === "cached") {
+      return message.body_cached;
+    }
+    return true;
+  });
   return (
     <>
       <div className="mail-list-header">
@@ -124,6 +139,35 @@ function MailList({
       <p id="search-scope" className="mail-search-scope">
         本地发件人、主题与已缓存正文
       </p>
+      <div className="mail-filter-bar" role="group" aria-label="邮件筛选">
+        <Button
+          type="button"
+          variant={filter === "all" ? "secondary" : "ghost"}
+          size="xs"
+          aria-pressed={filter === "all"}
+          onClick={() => setFilter("all")}
+        >
+          全部
+        </Button>
+        <Button
+          type="button"
+          variant={filter === "unread" ? "secondary" : "ghost"}
+          size="xs"
+          aria-pressed={filter === "unread"}
+          onClick={() => setFilter("unread")}
+        >
+          未读{unreadCount > 0 ? ` (${unreadCount})` : ""}
+        </Button>
+        <Button
+          type="button"
+          variant={filter === "cached" ? "secondary" : "ghost"}
+          size="xs"
+          aria-pressed={filter === "cached"}
+          onClick={() => setFilter("cached")}
+        >
+          已缓存
+        </Button>
+      </div>
       <div
         id="list-message"
         className="mail-list-status"
@@ -140,7 +184,7 @@ function MailList({
         aria-label="邮件列表"
         aria-busy={state.loading}
       >
-        {state.messages.map((message) => {
+        {visibleMessages.map((message) => {
           const unread = !message.flags.some((flag) => flag.toLowerCase() === "\\seen");
           const sender = message.sender || "未知发件人";
           const subject = message.subject || "无主题";
