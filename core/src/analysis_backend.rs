@@ -6,15 +6,17 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{HashMap, HashSet},
     fs::File,
-    io::{Read, Write},
+    io::Read,
     path::{Path, PathBuf},
-    process::{Command, Stdio},
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-    },
-    thread,
+    sync::atomic::{AtomicBool, Ordering},
     time::{Duration, Instant},
+};
+#[cfg(target_os = "linux")]
+use std::{
+    io::Write,
+    process::{Command, Stdio},
+    sync::Arc,
+    thread,
 };
 
 pub const ENGINE_REVISION: &str = "23b0202a189c44a54625aadcb37a946dd1d6278d";
@@ -154,7 +156,7 @@ impl LocalAnalysisBackend {
         #[cfg(not(target_os = "linux"))]
         {
             let _ = cancelled;
-            return Err(AnalysisError::Unavailable);
+            Err(AnalysisError::Unavailable)
         }
         #[cfg(target_os = "linux")]
         {
@@ -541,6 +543,7 @@ impl LocalAnalysisBackend {
     }
 }
 
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 struct VerifiedAssets {
     engine: File,
     model: File,
@@ -789,6 +792,7 @@ fn hash_file(
     }
     Ok(format!("{:x}", hash.finalize()))
 }
+#[cfg(target_os = "linux")]
 fn read_bounded<R: Read + Send + 'static>(
     mut reader: R,
     limit: usize,

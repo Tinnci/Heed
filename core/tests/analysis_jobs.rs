@@ -577,7 +577,7 @@ fn schema_thirteen_migration_preserves_mail_sources_queue_and_pause() {
     assert_eq!(
         c.pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0))
             .unwrap(),
-        16
+        19
     );
 }
 

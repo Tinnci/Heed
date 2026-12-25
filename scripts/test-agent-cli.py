@@ -126,7 +126,8 @@ def main():
             assert result.returncode == 0, result.stderr
 
         discovery = invoke("commands", db=False)
-        assert len(discovery["commands"]) == len(CONTRACT["commands"])
+        discovered_names = {entry["name"] for entry in discovery["commands"]}
+        assert discovered_names == set(CONTRACT["commands"]) | {"message.batch-get"}
         for name in CONTRACT["commands"]:
             assert (
                 invoke("schema", name, db=False)["inputSchema"]

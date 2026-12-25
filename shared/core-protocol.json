@@ -2029,6 +2029,36 @@
             ],
             "additionalProperties": false
           },
+          "layout": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "blobs_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "blobs_files": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "index_db_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "blobs_bytes",
+                  "blobs_files",
+                  "index_db_bytes"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "timings": {
             "type": "object",
             "properties": {
@@ -2037,6 +2067,14 @@
               },
               "unit": {
                 "const": "microseconds"
+              },
+              "max_keys": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dropped_keys": {
+                "type": "integer",
+                "minimum": 0
               },
               "bucket_upper_bounds_us": {
                 "type": "array",
@@ -2060,6 +2098,38 @@
                     "count": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "errors": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "outcomes": {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "err": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "timeout": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "cancelled": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "ok",
+                        "err",
+                        "timeout",
+                        "cancelled"
+                      ],
+                      "additionalProperties": false
                     },
                     "total_us": {
                       "type": "integer",
@@ -2102,6 +2172,9 @@
             "type": "string"
           },
           "sandbox_confined": {
+            "type": "boolean"
+          },
+          "read_only": {
             "type": "boolean"
           },
           "health": {

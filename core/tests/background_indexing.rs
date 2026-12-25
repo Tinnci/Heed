@@ -298,6 +298,6 @@ fn schema_twelve_migration_preserves_mail_and_defaults_to_running() {
         connection
             .pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0))
             .unwrap(),
-        16
+        19
     );
 }

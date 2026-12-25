@@ -24,7 +24,7 @@ mod updater;
 #[cfg(all(test, target_os = "windows"))]
 mod windows_credentials_test;
 
-#[cfg(test)]
+#[cfg(all(test, any(target_os = "linux", target_os = "windows")))]
 const IMAP_CREDENTIAL_SERVICE: &str = "dev.heed.mail.imap";
 
 #[derive(Deserialize)]
@@ -807,7 +807,7 @@ fn validate_imap_fields(
     Ok(())
 }
 
-#[cfg(test)]
+#[cfg(all(test, any(target_os = "linux", target_os = "windows")))]
 fn save_account(profile_dir: PathBuf, setup: AccountSetup) -> Result<(), String> {
     save_account_with(profile_dir, setup, false, store_password)
 }
@@ -893,7 +893,7 @@ async fn configure_account(
     .map_err(|_| "account setup failed")?
 }
 
-#[cfg(test)]
+#[cfg(all(test, any(target_os = "linux", target_os = "windows")))]
 fn store_password(account: &str, password: &str) -> Result<(), String> {
     keyring::Entry::new(IMAP_CREDENTIAL_SERVICE, account)
         .map_err(|_| "credential manager is unavailable".to_owned())?

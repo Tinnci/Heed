@@ -1070,9 +1070,9 @@ fn handle_backfill_bodies(
         max_message_bytes: Option<usize>,
     }
     let result: crate::application::Result<Value> = (|| {
-        let worker = worker.ok_or(CoreError::OnlineRequired)?;
         let params: BackfillParams = serde_json::from_value(request.params.clone())
             .map_err(|_| CoreError::InvalidArgument("invalid backfill_bodies parameters".into()))?;
+        let worker = worker.ok_or(CoreError::OnlineRequired)?;
         let limit = params.limit.unwrap_or(20);
         let max_bytes = params.max_bytes.unwrap_or(20 * 1024 * 1024);
         let max_message_bytes = params.max_message_bytes.unwrap_or(512 * 1024);

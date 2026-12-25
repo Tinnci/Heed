@@ -246,8 +246,18 @@ class Core:
                 pass
 
     def _stderr_raw(self, wait_seconds: float = 0.0) -> str:
-        if wait_seconds > 0 and self._stderr_thread.is_alive():
-            self._stderr_thread.join(timeout=wait_seconds)
+        thread = getattr(self, "_stderr_thread", None)
+        if thread is None:
+            stream = getattr(self.process, "stderr", None)
+            if stream is None:
+                return ""
+            try:
+                data = stream.read()
+            except (OSError, ValueError):
+                return ""
+            return data.decode(errors="replace") if isinstance(data, bytes) else str(data)
+        if wait_seconds > 0 and thread.is_alive():
+            thread.join(timeout=wait_seconds)
         with self._stderr_lock:
             return self._stderr_tail.decode(errors="replace")
 
