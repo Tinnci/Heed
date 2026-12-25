@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./components/ui/button";
+import { Disclosure } from "./components/ui/collapsible";
 import type { ConversationDetail, DesktopClient } from "./generated/core-api";
 
 type ConversationPanelProps = {
@@ -124,13 +125,12 @@ function ConversationPanelBody({ entry, client, allowed, openMember }: Conversat
                     {member.entry_id === entry ? " · 当前邮件" : ""} ·{" "}
                     {member.source_id ? "有缓存来源" : "没有缓存来源"}
                   </p>
-                  <details>
-                    <summary>来源诊断</summary>
+                  <Disclosure label="来源诊断" variant="ghost" size="xs">
                     <p>
                       本地邮件 {member.entry_id} · 邮件头 {member.header_state} · 缓存来源版本{" "}
                       {member.source_version ?? "无"}
                     </p>
-                  </details>
+                  </Disclosure>
                   {openMember && (
                     <Button
                       type="button"
@@ -147,13 +147,12 @@ function ConversationPanelBody({ entry, client, allowed, openMember }: Conversat
               );
             })}
           </ul>
-          <details>
-            <summary>会话诊断</summary>
+          <Disclosure label="会话诊断" variant="ghost" size="xs">
             <p>
               账户 {page.account_id} · 资料库 {page.profile_id} · 会话 {page.conversation_id} · 版本{" "}
               {page.version}
             </p>
-          </details>
+          </Disclosure>
           {page.next_cursor &&
             (page.items.length < 500 ? (
               <Button

@@ -1,7 +1,20 @@
-import { useImperativeHandle, useRef, type Ref } from "react";
+import { useImperativeHandle, useRef, useState, type Ref } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { Button } from "./components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  DisclosureChevron,
+} from "./components/ui/collapsible";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "./components/ui/dialog";
 import { NativeSelect } from "./components/ui/native-select";
 import type { ThemeState } from "./theme";
 import type { describeSync } from "./sync-status";
@@ -43,9 +56,11 @@ function AppShell({
   actions: Actions;
   ref: Ref<ShellHandle>;
 }) {
-  const tools = useRef<HTMLDialogElement>(null);
   const toolsButton = useRef<HTMLButtonElement>(null);
-  const details = useRef<HTMLDetailsElement>(null);
+  const syncTrigger = useRef<HTMLButtonElement>(null);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [syncOpen, setSyncOpen] = useState(false);
+  const syncOpenRef = useRef(false);
   const themeNote = [
     state.theme.storageFailed ? "本次外观已应用，无法保存；重新打开后可能恢复旧设置。" : "",
     state.theme.systemUnavailable && state.theme.preference === "system"
@@ -54,14 +69,19 @@ function AppShell({
   ]
     .filter(Boolean)
     .join(" ");
+  function updateSyncOpen(next: boolean) {
+    syncOpenRef.current = next;
+    setSyncOpen(next);
+  }
   function closeSync() {
-    if (!details.current?.open) return false;
-    details.current.open = false;
-    details.current.querySelector("summary")?.focus();
+    if (!syncOpenRef.current) return false;
+    syncOpenRef.current = false;
+    flushSync(() => setSyncOpen(false));
+    syncTrigger.current?.focus();
     return true;
   }
   function closeTools() {
-    tools.current?.close();
+    setToolsOpen(false);
     toolsButton.current?.focus();
   }
   function toolAction(action: () => void) {
@@ -78,33 +98,42 @@ function AppShell({
           </span>
           <strong>Heed</strong>
         </div>
-        <details ref={details} className="sync-details">
-          <summary
-            className="shell-sync-trigger"
-            aria-label={`同步详情：${state.sync.summary}`}
-            title={state.sync.summary}
-          >
-            <span id="sync-state" className="sync-state" data-phase={state.sync.phase}>
-              {state.sync.summary}
-            </span>
-          </summary>
-          <div className="sync-panel" tabIndex={0}>
-            <p id="sync-summary">{state.sync.summary}</p>
-            <dl>
-              <dt>上次成功</dt>
-              <dd id="sync-success">{state.sync.lastSuccess}</dd>
-              <dt>上次失败</dt>
-              <dd id="sync-error-time">{state.sync.lastError}</dd>
-              <dt id="sync-error-label">{state.sync.errorLabel}</dt>
-              <dd id="sync-error">{state.sync.error}</dd>
-              <dt>下次尝试</dt>
-              <dd id="sync-next">{state.sync.nextAttempt}</dd>
-              <dt>上次扫描</dt>
-              <dd id="sync-last-report">{state.sync.lastReport}</dd>
-            </dl>
-            <p id="sync-guidance">{state.sync.guidance}</p>
-          </div>
-        </details>
+        <Collapsible open={syncOpen} onOpenChange={updateSyncOpen} className="sync-details">
+          <CollapsibleTrigger asChild>
+            <Button
+              ref={syncTrigger}
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="shell-sync-trigger justify-between gap-1.5"
+              aria-label={`同步详情：${state.sync.summary}`}
+              title={state.sync.summary}
+            >
+              <span id="sync-state" className="sync-state" data-phase={state.sync.phase}>
+                {state.sync.summary}
+              </span>
+              <DisclosureChevron />
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="sync-panel" tabIndex={0}>
+              <p id="sync-summary">{state.sync.summary}</p>
+              <dl>
+                <dt>上次成功</dt>
+                <dd id="sync-success">{state.sync.lastSuccess}</dd>
+                <dt>上次失败</dt>
+                <dd id="sync-error-time">{state.sync.lastError}</dd>
+                <dt id="sync-error-label">{state.sync.errorLabel}</dt>
+                <dd id="sync-error">{state.sync.error}</dd>
+                <dt>下次尝试</dt>
+                <dd id="sync-next">{state.sync.nextAttempt}</dd>
+                <dt>上次扫描</dt>
+                <dd id="sync-last-report">{state.sync.lastReport}</dd>
+              </dl>
+              <p id="sync-guidance">{state.sync.guidance}</p>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
         {state.mailboxes && state.mailboxes.length > 0 && actions.selectMailbox && (
           <NativeSelect
             id="mailbox-filter"
@@ -141,8 +170,8 @@ function AppShell({
           type="button"
           aria-haspopup="dialog"
           onClick={() => {
-            if (details.current) details.current.open = false;
-            tools.current?.showModal();
+            updateSyncOpen(false);
+            setToolsOpen(true);
           }}
         >
           工具与外观
@@ -171,80 +200,81 @@ function AppShell({
           重新打开 Heed
         </Button>
       </aside>
-      <dialog
-        ref={tools}
-        id="tools-dialog"
-        className="shell-tools"
-        aria-labelledby="tools-title"
-        onClose={() => {
-          // Native close is queued. An explicit hand-off or later user focus already
-          // owns its destination; only repair genuinely lost focus on the body.
-          if (document.activeElement === document.body && !document.querySelector("dialog[open]"))
+      <Dialog
+        open={toolsOpen}
+        onOpenChange={(open) => {
+          setToolsOpen(open);
+          if (
+            !open &&
+            document.activeElement === document.body &&
+            !document.querySelector('dialog[open], [data-slot="dialog-content"][data-state="open"]')
+          ) {
             toolsButton.current?.focus();
+          }
         }}
       >
-        <div className="shell-tools-heading">
-          <h2 id="tools-title">工具与外观</h2>
-          <Button
-            id="tools-close"
-            variant="ghost"
-            size="sm"
-            type="button"
-            autoFocus
-            onClick={closeTools}
-          >
-            关闭
-          </Button>
-        </div>
-        <label className="theme-control" htmlFor="theme-select">
-          外观
-          <NativeSelect
-            id="theme-select"
-            aria-describedby="theme-scope tools-theme-note"
-            value={state.theme.preference}
-            onChange={(event) => actions.theme(event.currentTarget.value)}
-          >
-            <option value="system">跟随系统</option>
-            <option value="light">浅色</option>
-            <option value="dark">深色</option>
-          </NativeSelect>
-        </label>
-        <p id="theme-scope">仅调整阅读界面；窗口外观仍由系统控制。</p>
-        <p id="tools-theme-note" role="status" hidden={!themeNote}>
-          {themeNote}
-        </p>
-        {actions.intelligence && (
-          <Button
-            id="intelligence-button"
-            variant="outline"
-            type="button"
-            onClick={() => {
-              if (actions.intelligence) toolAction(actions.intelligence);
-            }}
-          >
-            本地内容搜索与后台处理
-          </Button>
-        )}
-        <Button
-          id="export-button"
-          variant="outline"
-          type="button"
-          onClick={() => toolAction(actions.maintenance)}
-        >
-          数据维护
-        </Button>
-        <Button
-          id="password-button"
-          variant="outline"
-          type="button"
-          hidden={!state.configured}
-          onClick={() => toolAction(actions.password)}
-        >
-          更新登录密码
-        </Button>
-        {state.coreVersion && <p id="core-version">Core {state.coreVersion}</p>}
-        {state.updateStatus && <p id="update-status">{state.updateStatus}</p>}
-      </dialog>
+        <DialogContent id="tools-dialog" className="w-[min(360px,calc(100vw-32px))]">
+          <DialogHeader>
+            <DialogTitle id="tools-title">工具与外观</DialogTitle>
+            <Button id="tools-close" variant="ghost" size="sm" type="button" onClick={closeTools}>
+              关闭
+            </Button>
+          </DialogHeader>
+          <DialogBody className="grid gap-2">
+            <label className="theme-control" htmlFor="theme-select">
+              外观
+              <NativeSelect
+                id="theme-select"
+                aria-describedby="theme-scope tools-theme-note"
+                value={state.theme.preference}
+                onChange={(event) => actions.theme(event.currentTarget.value)}
+              >
+                <option value="system">跟随系统</option>
+                <option value="light">浅色</option>
+                <option value="dark">深色</option>
+              </NativeSelect>
+            </label>
+            <p id="theme-scope">仅调整阅读界面；窗口外观仍由系统控制。</p>
+            <p id="tools-theme-note" role="status" hidden={!themeNote}>
+              {themeNote}
+            </p>
+            {actions.intelligence && (
+              <Button
+                id="intelligence-button"
+                variant="outline"
+                type="button"
+                className="w-full"
+                onClick={() => {
+                  if (actions.intelligence) toolAction(actions.intelligence);
+                }}
+              >
+                本地内容搜索与后台处理
+              </Button>
+            )}
+            <Button
+              id="export-button"
+              variant="outline"
+              type="button"
+              className="w-full"
+              onClick={() => toolAction(actions.maintenance)}
+            >
+              数据维护
+            </Button>
+            <Button
+              id="password-button"
+              variant="outline"
+              type="button"
+              className="w-full"
+              hidden={!state.configured}
+              onClick={() => toolAction(actions.password)}
+            >
+              更新登录密码
+            </Button>
+            {state.coreVersion && <p id="core-version">Core {state.coreVersion}</p>}
+            {state.updateStatus && <p id="update-status">{state.updateStatus}</p>}
+          </DialogBody>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

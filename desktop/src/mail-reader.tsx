@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { Button } from "./components/ui/button";
 import { Checkbox } from "./components/ui/checkbox";
+import { Disclosure } from "./components/ui/collapsible";
 import type { ReaderState } from "./mail-workspace";
 export type { ReaderState } from "./mail-workspace";
 import "./mail-reader.css";
@@ -149,8 +150,12 @@ function ContentPanel({
         </fieldset>
       )}
       {content.manifest && (
-        <details className="reader-analysis-disclosure">
-          <summary>分析与洞察</summary>
+        <Disclosure
+          label="分析与洞察"
+          variant="outline"
+          size="sm"
+          className="reader-analysis-disclosure"
+        >
           <AnalysisPanel
             key={JSON.stringify([entry, content.manifest.source_version, [...attachments].sort()])}
             entry={entry}
@@ -195,7 +200,7 @@ function ContentPanel({
               void controller.read(document, offset, version);
             }}
           />
-        </details>
+        </Disclosure>
       )}
 
       {content.evidence && (
@@ -297,7 +302,10 @@ function MailReader({
   accountId?: string | null;
 }) {
   const article = useRef<HTMLElement>(null);
-  const details = useRef<HTMLDetailsElement>(null);
+  const detailsTrigger = useRef<HTMLButtonElement>(null);
+  const detailsPanel = useRef<HTMLDivElement>(null);
+  const [detailsOpenFor, setDetailsOpenFor] = useState<string | null>(null);
+  const detailsOpenRef = useRef<string | null>(null);
   const renderSeq = useRef(0);
   const [htmlPreview, setHtmlPreview] = useState<{
     entry: string;
@@ -319,14 +327,26 @@ function MailReader({
   const dateText = validDate
     ? date.toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })
     : "时间未知";
-  function closeDetails() {
-    if (!details.current?.open) return false;
-    details.current.open = false;
-    details.current.querySelector("summary")?.focus();
-    return true;
-  }
-  useImperativeHandle(ref, () => ({ closeDetails }), []);
   const messageId = state.message?.id;
+  const detailsOpen = Boolean(messageId && detailsOpenFor === messageId);
+  function updateDetailsOpen(next: boolean) {
+    const target = next && messageId ? messageId : null;
+    detailsOpenRef.current = target;
+    setDetailsOpenFor(target);
+  }
+  useImperativeHandle(
+    ref,
+    () => ({
+      closeDetails() {
+        if (!messageId || detailsOpenRef.current !== messageId) return false;
+        detailsOpenRef.current = null;
+        flushSync(() => setDetailsOpenFor(null));
+        detailsTrigger.current?.focus();
+        return true;
+      },
+    }),
+    [messageId],
+  );
   const canRenderHtml = Boolean(
     messageId && contentClient && contentAllowed("get_rendered_message"),
   );
@@ -357,9 +377,7 @@ function MailReader({
   }
   useLayoutEffect(() => {
     if (messageId === undefined) return;
-    if (details.current) details.current.open = false;
-    const panel = details.current?.querySelector<HTMLElement>(".reader-details-panel");
-    if (panel) panel.scrollTop = 0;
+    if (detailsPanel.current) detailsPanel.current.scrollTop = 0;
     if (article.current?.parentElement) article.current.parentElement.scrollTop = 0;
   }, [messageId]);
   return (
@@ -380,9 +398,18 @@ function MailReader({
       >
         <header className="reader-header">
           <div className="reader-tools">
-            <details ref={details} className="reader-details">
-              <summary id="reader-details-trigger">邮件详情</summary>
+            <Disclosure
+              open={detailsOpen}
+              onOpenChange={updateDetailsOpen}
+              className="reader-details"
+              variant="ghost"
+              size="sm"
+              triggerId="reader-details-trigger"
+              triggerRef={detailsTrigger}
+              label="邮件详情"
+            >
               <div
+                ref={detailsPanel}
                 className="reader-details-panel"
                 tabIndex={0}
                 role="region"
@@ -397,7 +424,7 @@ function MailReader({
                   <dd>{dateText}</dd>
                 </dl>
               </div>
-            </details>
+            </Disclosure>
             <Button
               id="seen-button"
               type="button"

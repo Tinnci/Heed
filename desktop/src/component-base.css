@@ -8,12 +8,22 @@
   font-family: inherit;
 }
 .heed-components [data-slot="button"],
-.heed-components [data-slot="input"] {
+.heed-components [data-slot="input"],
+.heed-components [data-slot="textarea"] {
   appearance: none;
+}
+.heed-components [data-state="open"] > [data-slot="disclosure-chevron"] {
+  transform: rotate(180deg);
 }
 .heed-components [data-variant="outline"],
 .heed-components [data-variant="ghost"] {
   color: var(--foreground);
+}
+.heed-components [data-variant="ghost"] {
+  background: transparent;
+}
+.heed-components [data-variant="ghost"]:hover:not(:disabled) {
+  background: var(--muted);
 }
 .heed-components [data-slot]:focus {
   outline: var(--focus-width) solid var(--ring);

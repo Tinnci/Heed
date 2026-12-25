@@ -69,12 +69,6 @@
   color: var(--muted-foreground);
   font-size: var(--heed-font-meta);
 }
-.reader-pane .reader-details summary {
-  cursor: pointer;
-  font-size: var(--heed-font-control);
-  padding: 6px 2px;
-  color: var(--muted-foreground);
-}
 .reader-pane .reader-details-panel {
   position: absolute;
   z-index: 4;
@@ -126,7 +120,6 @@
   outline: var(--focus-width) solid var(--ring);
   outline-offset: calc(-1 * var(--focus-width));
 }
-.reader-pane summary:focus-visible,
 .reader-pane .reader-details-panel:focus-visible {
   outline: var(--focus-width) solid var(--ring);
   outline-offset: 2px;
@@ -210,24 +203,6 @@
   color: var(--muted-foreground);
   font-size: var(--heed-font-meta);
   line-height: 1.5;
-}
-.reader-pane .reader-draft-textarea {
-  width: 100%;
-  min-height: 112px;
-  padding: var(--heed-space-2) var(--heed-space-3);
-  border: 1px solid var(--input);
-  border-radius: var(--heed-radius-control);
-  background: var(--background);
-  color: var(--foreground);
-  font: inherit;
-  font-size: var(--heed-font-control);
-  line-height: 1.6;
-  resize: vertical;
-  outline: none;
-}
-.reader-pane .reader-draft-textarea:focus-visible {
-  outline: var(--focus-width) solid var(--ring);
-  outline-offset: 2px;
 }
 .reader-pane .reader-draft-actions {
   display: flex;

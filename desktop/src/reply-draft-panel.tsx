@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "./components/ui/button";
 import { Checkbox } from "./components/ui/checkbox";
 import { Input } from "./components/ui/input";
+import { Textarea } from "./components/ui/textarea";
 import { formatCoreError } from "./core-errors.ts";
 import type { CoreClient, LocalSubmission } from "./generated/core-api";
 import {
@@ -299,9 +300,8 @@ function ReplyDraftPanelBody({
           </label>
           <label htmlFor={bodyId}>
             正文
-            <textarea
+            <Textarea
               id={bodyId}
-              className="reader-draft-textarea"
               rows={5}
               value={body}
               disabled={busy || Boolean(submission)}

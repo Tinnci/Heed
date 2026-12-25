@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Button } from "./components/ui/button";
+import { Textarea } from "./components/ui/textarea";
 import { createAnalysisController } from "./analysis-controller";
 import type { DesktopClient, EvidencePassage } from "./generated/core-api";
 
@@ -21,6 +22,7 @@ export function AnalysisPanel({
   openSource: (passage: EvidencePassage, version: number) => void;
 }) {
   const [question, setQuestion] = useState("");
+  const questionId = useId();
   const label = task === "question" ? "邮件问答" : "邮件摘要";
   const [, redraw] = useState(0);
   const [controller] = useState(() =>
@@ -87,9 +89,10 @@ export function AnalysisPanel({
             : "请先检查本地摘要功能。"}
       </p>
       {task === "question" && (
-        <label>
+        <label htmlFor={questionId}>
           问题
-          <textarea
+          <Textarea
+            id={questionId}
             value={question}
             maxLength={1024}
             disabled={Boolean(state.requestId) || state.requesting}

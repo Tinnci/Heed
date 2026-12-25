@@ -78,18 +78,6 @@ button:disabled {
   align-items: center;
   gap: 16px;
 }
-.quiet-button {
-  padding: var(--heed-space-2) var(--heed-space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--heed-radius-control);
-  background: var(--surface);
-  color: var(--accent);
-  font-size: var(--heed-font-control);
-  font-weight: 600;
-}
-.quiet-button:hover:not(:disabled) {
-  background: var(--hover);
-}
 .workspace {
   display: grid;
   grid-template-columns: minmax(320px, 390px) minmax(0, 1fr);
@@ -161,30 +149,10 @@ h1 {
   font-size: 12px;
   font-weight: 650;
 }
-.setup-form input,
-.setup-form select {
-  width: 100%;
-  padding: 10px var(--heed-space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--heed-radius-control);
-  background: var(--surface);
-  color: var(--text-primary);
-  font-size: var(--heed-font-control);
-  outline-color: var(--accent);
-}
 .setup-pair {
   display: grid;
   grid-template-columns: 1fr 2fr;
   gap: var(--heed-space-3);
-}
-.setup-form button {
-  margin-top: var(--heed-space-2);
-  padding: var(--heed-space-3);
-  border: 0;
-  border-radius: var(--heed-radius-control);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
 }
 #setup-message {
   min-height: 18px;
@@ -196,76 +164,6 @@ h1 {
   .workspace {
     grid-template-columns: 320px minmax(0, 1fr);
   }
-}
-
-.password-dialog {
-  max-height: 85vh;
-  overflow-y: auto;
-  width: min(460px, calc(100vw - 48px));
-  border: 1px solid var(--border);
-  border-radius: var(--heed-radius-dialog);
-  padding: var(--heed-space-6);
-  color: var(--text-primary);
-  background: var(--surface);
-}
-.password-dialog::backdrop {
-  background: var(--backdrop);
-}
-.password-dialog h2 {
-  margin: 0;
-}
-.password-dialog p {
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.maintenance-dialog {
-  padding: 0;
-  overflow: hidden;
-}
-.maintenance-dialog[open] {
-  display: flex;
-  flex-direction: column;
-}
-.maintenance-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-6);
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.maintenance-header h2 {
-  font-size: 20px;
-}
-.maintenance-content {
-  overflow-y: auto;
-  padding: var(--space-4) var(--space-6);
-  min-height: 0;
-}
-.maintenance-content > details {
-  border-bottom: 1px solid var(--border);
-  padding: var(--space-4) 0;
-}
-.maintenance-content > details:last-child {
-  border-bottom: 0;
-}
-.maintenance-content summary {
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 650;
-  color: var(--text-primary);
-}
-.maintenance-content .setup-form {
-  margin-top: var(--space-3);
-  gap: var(--space-3);
-}
-.maintenance-content p {
-  margin: 0;
-}
-#maintenance-status:empty {
-  display: none;
 }
 
 .setup-form .field-help {
