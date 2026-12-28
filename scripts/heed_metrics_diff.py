@@ -135,6 +135,20 @@ def diff_snapshots(baseline: dict[str, Any], current: dict[str, Any]) -> dict[st
             ),
         }
 
+    base_process = baseline.get("process") or {}
+    curr_process = current.get("process") or {}
+    process_diff = {
+        key: _num_delta(base_process.get(key), curr_process.get(key))
+        for key in (
+            "rss_bytes",
+            "peak_rss_bytes",
+            "user_cpu_us",
+            "sys_cpu_us",
+            "threads",
+            "open_fds",
+        )
+    }
+
     return {
         "health": {
             "baseline": base_health,
@@ -145,6 +159,7 @@ def diff_snapshots(baseline: dict[str, Any], current: dict[str, Any]) -> dict[st
         "anomalies_resolved": anomalies_resolved,
         "storage": storage_diff,
         "layout": layout_diff,
+        "process": process_diff,
         "timings": timings_diff,
     }
 

@@ -158,6 +158,90 @@ impl Timer {
     }
 }
 
+/// Returns a lightweight, lock-free snapshot of the current process resource
+/// usage (memory RSS, peak RSS, CPU time, thread count, and open FD count).
+pub fn process_snapshot() -> Value {
+    let mut rss_bytes: Option<u64> = None;
+    let mut peak_rss_bytes: Option<u64> = None;
+    let mut user_cpu_us: Option<u64> = None;
+    let mut sys_cpu_us: Option<u64> = None;
+    let mut threads: Option<u64> = None;
+    let mut open_fds: Option<u64> = None;
+
+    #[cfg(target_os = "linux")]
+    {
+        if let Ok(status) = std::fs::read_to_string("/proc/self/status") {
+            for line in status.lines() {
+                if let Some(rest) = line.strip_prefix("VmRSS:") {
+                    rss_bytes = rest
+                        .split_whitespace()
+                        .next()
+                        .and_then(|v| v.parse::<u64>().ok())
+                        .map(|kib| kib * 1024);
+                } else if let Some(rest) = line.strip_prefix("VmHWM:") {
+                    peak_rss_bytes = rest
+                        .split_whitespace()
+                        .next()
+                        .and_then(|v| v.parse::<u64>().ok())
+                        .map(|kib| kib * 1024);
+                } else if let Some(rest) = line.strip_prefix("Threads:") {
+                    threads = rest
+                        .split_whitespace()
+                        .next()
+                        .and_then(|v| v.parse::<u64>().ok());
+                }
+            }
+        }
+        if let Ok(entries) = std::fs::read_dir("/proc/self/fd") {
+            open_fds = Some(entries.count() as u64);
+        }
+    }
+
+    #[cfg(unix)]
+    {
+        let mut usage = std::mem::MaybeUninit::<libc::rusage>::zeroed();
+        // SAFETY: `getrusage` writes only into the provided valid `rusage` struct.
+        if unsafe { libc::getrusage(libc::RUSAGE_SELF, usage.as_mut_ptr()) } == 0 {
+            let usage = unsafe { usage.assume_init() };
+            let tv_to_us = |tv: libc::timeval| -> Option<u64> {
+                if tv.tv_sec < 0 || tv.tv_usec < 0 {
+                    None
+                } else {
+                    Some((tv.tv_sec as u64) * 1_000_000 + (tv.tv_usec as u64))
+                }
+            };
+            user_cpu_us = tv_to_us(usage.ru_utime);
+            sys_cpu_us = tv_to_us(usage.ru_stime);
+            if peak_rss_bytes.is_none() && usage.ru_maxrss > 0 {
+                // Linux reports KiB; macOS/BSD report bytes.
+                peak_rss_bytes = Some(if cfg!(target_os = "linux") {
+                    (usage.ru_maxrss as u64) * 1024
+                } else {
+                    usage.ru_maxrss as u64
+                });
+            }
+        }
+    }
+
+    let _ = (
+        &mut rss_bytes,
+        &mut peak_rss_bytes,
+        &mut user_cpu_us,
+        &mut sys_cpu_us,
+        &mut threads,
+        &mut open_fds,
+    );
+
+    json!({
+        "rss_bytes": rss_bytes,
+        "peak_rss_bytes": peak_rss_bytes,
+        "user_cpu_us": user_cpu_us,
+        "sys_cpu_us": sys_cpu_us,
+        "threads": threads,
+        "open_fds": open_fds,
+    })
+}
+
 impl Drop for Timer {
     fn drop(&mut self) {
         if !self.finished {
@@ -225,5 +309,22 @@ mod tests {
             .as_u64()
             .unwrap_or(0);
         assert_eq!(after_ok, before_ok + 1);
+    }
+
+    #[test]
+    fn process_snapshot_reports_live_metrics_on_unix() {
+        let snap = process_snapshot();
+        #[cfg(target_os = "linux")]
+        {
+            assert!(snap["rss_bytes"].as_u64().unwrap_or(0) > 0);
+            assert!(snap["peak_rss_bytes"].as_u64().unwrap_or(0) > 0);
+            assert!(snap["threads"].as_u64().unwrap_or(0) >= 1);
+            assert!(snap["open_fds"].as_u64().unwrap_or(0) >= 1);
+        }
+        #[cfg(unix)]
+        {
+            assert!(snap["user_cpu_us"].is_u64());
+            assert!(snap["sys_cpu_us"].is_u64());
+        }
     }
 }

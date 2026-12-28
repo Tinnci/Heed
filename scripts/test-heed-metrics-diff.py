@@ -32,6 +32,7 @@ class HeedMetricsDiffTests(unittest.TestCase):
         search_max_us: int,
         search_errors: int,
         search_buckets: list[int],
+        rss_bytes: int = 16_000_000,
     ) -> dict[str, object]:
         return {
             "health": health,
@@ -45,6 +46,14 @@ class HeedMetricsDiffTests(unittest.TestCase):
                 "blobs_bytes": blobs_bytes,
                 "blobs_files": 2,
                 "index_db_bytes": 4096,
+            },
+            "process": {
+                "rss_bytes": rss_bytes,
+                "peak_rss_bytes": rss_bytes + 4096,
+                "user_cpu_us": 12000,
+                "sys_cpu_us": 3000,
+                "threads": 4,
+                "open_fds": 18,
             },
             "timings": {
                 "bucket_upper_bounds_us": [100, 1000, 10000, None],
@@ -96,6 +105,7 @@ class HeedMetricsDiffTests(unittest.TestCase):
             search_max_us=5000,
             search_errors=2,
             search_buckets=[5, 10, 5, 0],
+            rss_bytes=20_000_000,
         )
 
         diff = heed_metrics_diff.diff_snapshots(base, curr)
@@ -106,6 +116,7 @@ class HeedMetricsDiffTests(unittest.TestCase):
         self.assertEqual([a["code"] for a in diff["anomalies_resolved"]], ["sqlite_fragmented"])
         self.assertEqual(diff["storage"]["sqlite_allocated_bytes"]["delta"], 4000)
         self.assertEqual(diff["layout"]["blobs_bytes"]["delta"], 1500)
+        self.assertEqual(diff["process"]["rss_bytes"]["delta"], 4_000_000)
 
         sl = diff["timings"]["search_local"]
         self.assertEqual(sl["count"]["delta"], 10)

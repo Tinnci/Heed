@@ -411,7 +411,7 @@ impl CoreRuntime {
                             })
                         });
                     Ok(
-                        json!({"health":health,"anomalies":anomalies,"storage":storage,"layout":layout,"timings":timings,"pdf_available":sandbox_confined,"sandbox_mode":crate::worker_sandbox::worker_mode_label(),"sandbox_confined":sandbox_confined,"read_only":crate::read_only::is_enabled()}),
+                        json!({"health":health,"anomalies":anomalies,"storage":storage,"layout":layout,"timings":timings,"process":crate::runtime_metrics::process_snapshot(),"pdf_available":sandbox_confined,"sandbox_mode":crate::worker_sandbox::worker_mode_label(),"sandbox_confined":sandbox_confined,"read_only":crate::read_only::is_enabled()}),
                     )
                 }
             })();

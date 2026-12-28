@@ -2174,6 +2174,87 @@
           "sandbox_confined": {
             "type": "boolean"
           },
+          "process": {
+            "type": "object",
+            "description": "Lightweight process resource snapshot (memory, CPU time, threads, and open file descriptors)",
+            "properties": {
+              "rss_bytes": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Current resident set size in bytes (Linux)"
+              },
+              "peak_rss_bytes": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Peak resident set size in bytes (Unix)"
+              },
+              "user_cpu_us": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Cumulative user CPU time in microseconds (Unix)"
+              },
+              "sys_cpu_us": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Cumulative system CPU time in microseconds (Unix)"
+              },
+              "threads": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Current OS thread count (Linux)"
+              },
+              "open_fds": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Current open file descriptor count (Linux)"
+              }
+            },
+            "required": [
+              "rss_bytes",
+              "peak_rss_bytes",
+              "user_cpu_us",
+              "sys_cpu_us",
+              "threads",
+              "open_fds"
+            ],
+            "additionalProperties": false
+          },
           "read_only": {
             "type": "boolean"
           },
