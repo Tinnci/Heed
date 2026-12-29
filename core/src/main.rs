@@ -326,6 +326,19 @@ fn run() -> Result<(), Box<dyn Error>> {
             emit_metrics_if_requested();
             Ok(())
         }
+        [_, command, db_path, config_path, rest @ ..] if command == "repair-headers" => {
+            println!(
+                "{}",
+                serde_json::to_string(&run_repair_headers(
+                    Path::new(db_path),
+                    Path::new(config_path),
+                    password_from_stdin,
+                    rest
+                )?)?
+            );
+            emit_metrics_if_requested();
+            Ok(())
+        }
         [_, command, db_path, config_path, entry_id] if command == "fetch-body" => {
             let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
             let password = read_imap_password(password_from_stdin)?;
@@ -536,6 +549,68 @@ fn run_backfill_headers(
         |entry_id, in_reply_to, references_json| {
             database.update_thread_headers(entry_id, in_reply_to, references_json)
         },
+    )?;
+    let remaining_missing = missing_before.saturating_sub(summary.updated);
+    Ok(json!({
+        "requested": summary.requested,
+        "updated": summary.updated,
+        "skipped": summary.skipped,
+        "remaining_missing": remaining_missing,
+    }))
+}
+
+fn run_repair_headers(
+    db_path: &Path,
+    config_path: &Path,
+    password_from_stdin: bool,
+    args: &[String],
+) -> Result<Value, Box<dyn Error>> {
+    let mut limit: Option<usize> = None;
+    let mut i = 0;
+    while i < args.len() {
+        let arg = &args[i];
+        if arg == "--limit" {
+            i += 1;
+            let val = args
+                .get(i)
+                .ok_or_else(|| CoreError::InvalidArgument("missing value for --limit".into()))?;
+            let n = val
+                .parse::<usize>()
+                .map_err(|_| CoreError::InvalidArgument("invalid --limit value".into()))?;
+            if n == 0 {
+                return Err(
+                    CoreError::InvalidArgument("--limit must be greater than 0".into()).into(),
+                );
+            }
+            limit = Some(n);
+        } else if let Some(val) = arg.strip_prefix("--limit=") {
+            let n = val
+                .parse::<usize>()
+                .map_err(|_| CoreError::InvalidArgument("invalid --limit value".into()))?;
+            if n == 0 {
+                return Err(
+                    CoreError::InvalidArgument("--limit must be greater than 0".into()).into(),
+                );
+            }
+            limit = Some(n);
+        } else {
+            return Err(CoreError::InvalidArgument(format!(
+                "unknown repair-headers option: {arg}"
+            ))
+            .into());
+        }
+        i += 1;
+    }
+    let config: ImapConfig = serde_json::from_slice(&std::fs::read(config_path)?)?;
+    let password = read_imap_password(password_from_stdin)?;
+    let mut database = Database::open(db_path)?;
+    let (items, missing_before) =
+        database.repair_header_candidates(&config.account_id, &config.mailbox, limit)?;
+    let summary = heed_core::imap_source::repair_headers_batch(
+        &config,
+        &password,
+        &items,
+        |entry_id, subject, sender| database.update_subject_sender(entry_id, subject, sender),
     )?;
     let remaining_missing = missing_before.saturating_sub(summary.updated);
     Ok(json!({

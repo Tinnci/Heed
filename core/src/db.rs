@@ -992,6 +992,75 @@ impl Database {
         Ok((items, missing_before.max(0) as usize))
     }
 
+    /// Returns newest-first active entries whose cached `subject` or `sender`
+    /// contains U+FFFD replacement characters from legacy non-UTF-8 headers.
+    pub fn repair_header_candidates(
+        &self,
+        account_id: &str,
+        mailbox: &str,
+        limit: Option<usize>,
+    ) -> Result<(Vec<(String, RemoteEntryRef)>, usize)> {
+        let missing_before: i64 = self.connection.query_row(
+            "SELECT COUNT(*) FROM mailbox_entries e
+             JOIN mailboxes m ON m.id = e.mailbox_id
+             WHERE m.account_id = ?1 AND m.server_name = ?2 AND e.active = 1
+               AND (instr(e.subject, char(65533)) > 0 OR instr(e.sender, char(65533)) > 0)",
+            params![account_id, mailbox],
+            |row| row.get(0),
+        )?;
+        let sql_limit = limit.map_or(i64::MAX, |n| n as i64);
+        let mut stmt = self.connection.prepare(
+            "SELECT e.id, m.server_name, e.uidvalidity, e.uid
+             FROM mailbox_entries e
+             JOIN mailboxes m ON m.id = e.mailbox_id
+             WHERE m.account_id = ?1 AND m.server_name = ?2 AND e.active = 1
+               AND (instr(e.subject, char(65533)) > 0 OR instr(e.sender, char(65533)) > 0)
+             ORDER BY e.internal_date DESC, e.uid DESC
+             LIMIT ?3",
+        )?;
+        let rows = stmt
+            .query_map(params![account_id, mailbox, sql_limit], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, i64>(2)?,
+                    row.get::<_, i64>(3)?,
+                ))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let items = rows
+            .into_iter()
+            .filter_map(|(entry_id, server_name, uidvalidity, uid)| {
+                Some((
+                    entry_id,
+                    RemoteEntryRef {
+                        mailbox: server_name,
+                        uidvalidity: u64::try_from(uidvalidity).ok()?,
+                        uid: u64::try_from(uid).ok()?,
+                    },
+                ))
+            })
+            .collect();
+        Ok((items, missing_before.max(0) as usize))
+    }
+
+    /// Replaces `subject` / `sender` after header decoding repair; triggers FTS5 upkeep.
+    pub fn update_subject_sender(
+        &mut self,
+        entry_id: &str,
+        subject: Option<&str>,
+        sender: Option<&str>,
+    ) -> Result<bool> {
+        let changed = self.connection.execute(
+            "UPDATE mailbox_entries
+             SET subject = COALESCE(?2, subject),
+                 sender = COALESCE(?3, sender)
+             WHERE id = ?1 AND active = 1",
+            params![entry_id, subject, sender],
+        )?;
+        Ok(changed > 0)
+    }
+
     pub fn sync_snapshot(&mut self, snapshot: &FixtureSnapshot) -> Result<SyncReport> {
         let mut seen = HashSet::new();
         for entry in &snapshot.entries {

@@ -1,6 +1,7 @@
 """Agent read command discovery and CLI adapter; business logic lives in Rust."""
 
 import argparse
+import datetime
 import json
 from pathlib import Path
 
@@ -62,6 +63,22 @@ def contract():
     return json.loads(CONTRACT.read_text())
 
 
+def _parse_timestamp_arg(raw: str) -> int:
+    text = raw.strip()
+    if text.lstrip("-").isdigit():
+        return int(text)
+    iso = text[:-1] + "+00:00" if text.endswith("Z") else text
+    try:
+        dt = datetime.datetime.fromisoformat(iso)
+    except ValueError as err:
+        raise argparse.ArgumentTypeError(
+            f"invalid date/timestamp '{raw}' (use Unix seconds, YYYY-MM-DD, or ISO-8601)"
+        ) from err
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.UTC)
+    return int(dt.timestamp())
+
+
 def add_commands(commands):
     catalog = commands.add_parser("commands", help="discover Agent commands (no database required)")
     catalog.add_argument(
@@ -103,7 +120,10 @@ def add_commands(commands):
                 options["nargs"] = "+"
                 options["type"] = json.loads if prop["items"].get("type") == "object" else str
             else:
-                options["type"] = int if prop["type"] == "integer" else str
+                if key in ("since", "before"):
+                    options["type"] = _parse_timestamp_arg
+                else:
+                    options["type"] = int if prop["type"] == "integer" else str
                 if "enum" in prop:
                     options["choices"] = prop["enum"]
             if "default" in prop:
@@ -489,6 +509,18 @@ def run(args, core_type, emit, run_core_fn=None):
             result["fetched_from_remote"] = fetched_from_remote
         if getattr(args, "fetch_latest", 0) > 0:
             result["fetched_ids"] = fetched_ids
+    if (
+        isinstance(result, dict)
+        and (fields is not None or getattr(args, "compact", False))
+        and isinstance(result.get("meta"), dict)
+        and isinstance(result["meta"].get("coverage"), dict)
+    ):
+        cov = result["meta"]["coverage"]
+        result["meta"]["coverage"] = {
+            k: cov[k]
+            for k in ("messages", "bodies_indexed", "bodies_missing", "source_revision")
+            if k in cov
+        }
     if fields is not None:
         # IDs and evidence remain usable even with a minimal projection.
         required = set(PROVENANCE_KEYS)

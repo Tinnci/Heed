@@ -16,7 +16,7 @@ fastembed = { version = "=7.1.1", optional = true, default-features = false, fea
 imap = "3.0.0-alpha.15"
 imap-proto = "=0.16.7"
 lettre = { version = "=0.11.23", default-features = false, features = ["smtp-transport", "native-tls", "builder"] }
-mail-parser = "0.11"
+mail-parser = { version = "0.11", features = ["full_encoding"] }
 quick-xml = "=0.42.0"
 zip = { version = "=9.0.1", default-features = false, features = ["deflate"] }
 native-tls = "0.2"

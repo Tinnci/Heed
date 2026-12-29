@@ -508,7 +508,8 @@ fn extract_header_id_list(value: &mail_parser::HeaderValue<'_>) -> Vec<String> {
 }
 
 /// Recovers raw unencoded GBK/GB18030 MIME header bytes when `mail-parser`
-/// emits replacement characters (`\u{FFFD}`) for missing RFC 2047 labels.
+/// (with `full_encoding`) still emits replacement characters (`\u{FFFD}`) for
+/// missing RFC 2047 labels.
 pub fn decode_header_fallback(parsed_value: &str, raw_header: &[u8], header_name: &[u8]) -> String {
     if !parsed_value.contains('\u{FFFD}') {
         return parsed_value.to_owned();
@@ -1168,6 +1169,120 @@ pub fn fetch_thread_headers_batch(
     finish_imap_timer(timer, &control, result)
 }
 
+const REPAIR_HEADER_FETCH_QUERY: &str = "(UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT)])";
+
+/// Re-fetches `FROM`/`SUBJECT` headers in chunks of 100 over one read-only
+/// `EXAMINE` session and applies GB18030 fallback decoding to repair legacy
+/// U+FFFD replacement characters without touching bodies or `\Seen`.
+pub fn repair_headers_batch(
+    config: &ImapConfig,
+    password: &str,
+    items: &[(String, RemoteEntryRef)],
+    mut on_repaired: impl FnMut(&str, Option<&str>, Option<&str>) -> Result<bool>,
+) -> Result<ThreadHeaderBackfillSummary> {
+    let mut summary = ThreadHeaderBackfillSummary {
+        requested: items.len(),
+        updated: 0,
+        skipped: 0,
+    };
+    if items.is_empty() {
+        return Ok(summary);
+    }
+    let timer = crate::runtime_metrics::Timer::track("imap_repair_headers");
+    let control = default_control(300)?;
+    let result = control.result((|| {
+        if config.account_id.is_empty() || config.username.is_empty() || config.mailbox.is_empty() {
+            return Err(
+                io::Error::new(io::ErrorKind::InvalidInput, "missing IMAP config field").into(),
+            );
+        }
+        let mode = connection_mode(config)?;
+        let client = connect_for_commands(config, mode, &control)?;
+        let mut session = client
+            .login(&config.username, password)
+            .map_err(|(error, _)| crate::sync_error::login_failure(error))?;
+        let mailbox = session.examine(&config.mailbox)?;
+        let live_validity = mailbox.uid_validity.map(u64::from);
+        let parser = MessageParser::default();
+
+        let mut by_uid = std::collections::HashMap::<u32, &str>::new();
+        let mut uids = Vec::with_capacity(items.len());
+        for (entry_id, reference) in items {
+            if config.mailbox != reference.mailbox || live_validity != Some(reference.uidvalidity) {
+                summary.skipped += 1;
+                continue;
+            }
+            let Ok(uid) = u32::try_from(reference.uid) else {
+                summary.skipped += 1;
+                continue;
+            };
+            if by_uid.insert(uid, entry_id.as_str()).is_none() {
+                uids.push(uid);
+            }
+        }
+        uids.sort_unstable();
+        for chunk in uids.chunks(100) {
+            if control.check().is_err() {
+                break;
+            }
+            let set = crate::imap_sync_proto::format_uid_set(chunk)
+                .map_err(|msg| io::Error::new(io::ErrorKind::InvalidInput, msg))?;
+            let fetches = session.uid_fetch(set, REPAIR_HEADER_FETCH_QUERY)?;
+            let mut seen = HashSet::with_capacity(chunk.len());
+            for fetched in fetches.iter() {
+                let Some(uid) = fetched.uid else {
+                    continue;
+                };
+                if chunk.binary_search(&uid).is_err() || !seen.insert(uid) {
+                    continue;
+                }
+                let Some(entry_id) = by_uid.get(&uid) else {
+                    continue;
+                };
+                let Some(raw_header) = fetched.header() else {
+                    summary.skipped += 1;
+                    continue;
+                };
+                let Some(parsed) = parser.parse(raw_header) else {
+                    summary.skipped += 1;
+                    continue;
+                };
+                let raw_subject = parsed.subject().unwrap_or_default();
+                let subject = decode_header_fallback(raw_subject, raw_header, b"subject:");
+                let subject_opt =
+                    (!subject.is_empty() && subject != raw_subject).then_some(subject.as_str());
+                let raw_sender = parsed
+                    .from()
+                    .and_then(|address| address.first())
+                    .map(|address| match (address.name(), address.address()) {
+                        (Some(name), Some(email)) => format!("{name} <{email}>"),
+                        (_, Some(email)) => email.to_owned(),
+                        _ => String::new(),
+                    })
+                    .unwrap_or_default();
+                let sender = decode_header_fallback(&raw_sender, raw_header, b"from:");
+                let sender_opt =
+                    (!sender.is_empty() && sender != raw_sender).then_some(sender.as_str());
+                if subject_opt.is_none() && sender_opt.is_none() {
+                    summary.skipped += 1;
+                    continue;
+                }
+                if on_repaired(entry_id, subject_opt, sender_opt)? {
+                    summary.updated += 1;
+                }
+            }
+            for uid in chunk {
+                if !seen.contains(uid) {
+                    summary.skipped += 1;
+                }
+            }
+        }
+        let _ = session.logout();
+        Ok(summary)
+    })());
+    finish_imap_timer(timer, &control, result)
+}
+
 #[derive(Debug, Clone)]
 pub struct BodyBackfillSummary {
     pub requested: usize,
@@ -1736,6 +1851,28 @@ mod text_backfill_tests {
         assert_eq!(
             super::decode_header_fallback("正常中文主题", b"Subject: ok\r\n", b"subject:"),
             "正常中文主题"
+        );
+        // RFC 2047 GB2312 B/Q encoded words from real Outlook/Aliyun headers.
+        let rfc2047 =
+            b"Subject: =?GB2312?B?u9i4tDogob5QNjkwMEFJob8gUHJlMS1PVEE2IFNXIHJlbGVhc2U=?=\r\n";
+        let parsed2 = parser.parse(rfc2047).unwrap();
+        assert_eq!(
+            super::decode_header_fallback(
+                parsed2.subject().unwrap_or_default(),
+                rfc2047,
+                b"subject:"
+            ),
+            "回复: 【P6900AI】 Pre1-OTA6 SW release"
+        );
+        let rfc2047_split = b"Subject: =?gb2312?B?UmU6IFtFWFRFUk5BTF06ICC72Li0o7pGWTI3IKhDIFBsYW5uZWQgU01SIFNj?= =?gb2312?Q?hedule?=\r\n";
+        let parsed3 = parser.parse(rfc2047_split).unwrap();
+        assert_eq!(
+            super::decode_header_fallback(
+                parsed3.subject().unwrap_or_default(),
+                rfc2047_split,
+                b"subject:"
+            ),
+            "Re: [EXTERNAL]:  回复：FY27 – Planned SMR Schedule"
         );
     }
 

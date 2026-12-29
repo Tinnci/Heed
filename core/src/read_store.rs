@@ -151,7 +151,8 @@ impl ReadStore for Database {
             object.insert("mailbox".into(),r.get::<_,String>(10)?.into());
             object.insert("rfc_message_id".into(),r.get::<_,Option<String>>(11)?.into());
             let rank: f64 = r.get(12)?;
-            object.insert("relevance".into(),json!({"method":if ranked {"bm25"} else {"chronological"},"score":if ranked {Some(-rank)} else {None}}));
+            let sort_date = input.sort == "date_desc";
+            object.insert("relevance".into(),json!({"method":if ranked && !sort_date {"bm25"} else {"chronological"},"sort":input.sort,"score":if ranked {Some(-rank)} else {None}}));
             let matched: String = r.get(13)?;
             let mut matched: Value = serde_json::from_str(&matched).expect("SQLite JSON");
             // FTS snippets can be long for an unbroken token; keep the wire bounded.

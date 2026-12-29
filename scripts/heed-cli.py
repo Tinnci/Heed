@@ -744,6 +744,13 @@ def main():
     backfill_headers.add_argument(
         "--limit", type=int, default=None, help="optional max messages to update"
     )
+    repair_headers = commands.add_parser(
+        "repair-headers",
+        help="re-fetch and repair garbled GBK/GB18030 Subject/From headers over one read-only IMAP session",
+    )
+    repair_headers.add_argument(
+        "--limit", type=int, default=None, help="optional max messages to repair"
+    )
     sweep_blobs = commands.add_parser(
         "sweep-blobs",
         help="preview or delete unreferenced external blobs under <profile>/blobs",
@@ -1073,6 +1080,26 @@ def main():
                 args.db,
                 args.config,
                 *extra_headers,
+                config_path=args.config,
+            )[0],
+            args.pretty,
+            compact=args.compact,
+        )
+        return
+    if args.command == "repair-headers":
+        load_config(args.config)
+        extra_repair: list[object] = []
+        if args.limit is not None:
+            if args.limit <= 0:
+                raise CoreError("limit must be > 0", "INVALID_ARGUMENT")
+            extra_repair.extend(["--limit", args.limit])
+        emit(
+            run_core_command(
+                args.core,
+                "repair-headers",
+                args.db,
+                args.config,
+                *extra_repair,
                 config_path=args.config,
             )[0],
             args.pretty,
