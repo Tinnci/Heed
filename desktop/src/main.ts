@@ -585,9 +585,7 @@ let shortcutReturnFocus: HTMLElement | null = null;
 let shortcutReturnMessage: string | null = null;
 
 function isAnyModalOpen() {
-  return Boolean(
-    document.querySelector('dialog[open], [data-slot="dialog-content"][data-state="open"]'),
-  );
+  return Boolean(document.querySelector('dialog[open], [data-slot="dialog-content"][data-open]'));
 }
 
 const maintenanceFlow = createMaintenanceFlow(page, {

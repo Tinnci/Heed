@@ -1,5 +1,5 @@
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "cn";
-import { Dialog as DialogPrimitive } from "radix-ui";
 import type * as React from "react";
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -21,11 +21,14 @@ function DialogClose({ ...props }: React.ComponentProps<typeof DialogPrimitive.C
 function DialogOverlay({
   className,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
+}: React.ComponentProps<typeof DialogPrimitive.Backdrop>) {
   return (
-    <DialogPrimitive.Overlay
+    <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      className={cn("fixed inset-0 z-50 bg-[var(--heed-backdrop)] backdrop-blur-[1px]", className)}
+      className={cn(
+        "fixed inset-0 z-50 bg-[var(--heed-backdrop)] backdrop-blur-[1px] data-open:motion-opacity-in-0 data-open:motion-duration-150 data-closed:motion-opacity-out-0 data-closed:motion-duration-100",
+        className,
+      )}
       {...props}
     />
   );
@@ -35,20 +38,20 @@ function DialogContent({
   className,
   children,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content>) {
+}: React.ComponentProps<typeof DialogPrimitive.Popup>) {
   return (
     <DialogPortal>
       <DialogOverlay />
-      <DialogPrimitive.Content
+      <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "heed-components fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[var(--heed-radius-dialog)] border border-border bg-popover text-popover-foreground shadow-[0_18px_55px_var(--heed-shadow-ink)] outline-none",
+          "heed-components fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[var(--heed-radius-dialog)] border border-border bg-popover text-popover-foreground shadow-[0_18px_55px_var(--heed-shadow-ink)] outline-none data-open:motion-opacity-in-0 data-open:motion-scale-in-[0.985] data-open:motion-translate-y-in-[6px] data-open:motion-duration-150 data-closed:motion-opacity-out-0 data-closed:motion-duration-100",
           className,
         )}
         {...props}
       >
         {children}
-      </DialogPrimitive.Content>
+      </DialogPrimitive.Popup>
     </DialogPortal>
   );
 }

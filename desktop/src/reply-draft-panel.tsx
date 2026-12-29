@@ -319,7 +319,7 @@ function ReplyDraftPanelBody({
                 id={confirmId}
                 checked={confirmed}
                 disabled={busy}
-                onCheckedChange={(checked) => setConfirmed(checked === true)}
+                onCheckedChange={(checked) => setConfirmed(checked)}
               />
               <span>我已核对收件人、主题与正文，同意冻结此待发送草稿。</span>
             </label>

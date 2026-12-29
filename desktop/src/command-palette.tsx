@@ -165,7 +165,7 @@ export function mountCommandPalette(
     render();
     if (
       returnFocus?.isConnected &&
-      !document.querySelector('dialog[open], [data-slot="dialog-content"][data-state="open"]')
+      !document.querySelector('dialog[open], [data-slot="dialog-content"][data-open]')
     ) {
       returnFocus.focus();
     }
@@ -175,7 +175,7 @@ export function mountCommandPalette(
     if (
       disposed ||
       open ||
-      document.querySelector('dialog[open], [data-slot="dialog-content"][data-state="open"]')
+      document.querySelector('dialog[open], [data-slot="dialog-content"][data-open]')
     ) {
       return;
     }

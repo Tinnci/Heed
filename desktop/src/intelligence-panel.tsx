@@ -369,9 +369,7 @@ function IntelligencePanel({
                               const region = sourceRegion.current;
                               const current = controller.content.snapshot();
                               if (
-                                region?.closest(
-                                  '[data-slot="dialog-content"][data-state="open"]',
-                                ) &&
+                                region?.closest('[data-slot="dialog-content"][data-open]') &&
                                 current.entry === hit.entry_id &&
                                 current.document?.source_version === hit.source_version
                               ) {
@@ -477,7 +475,7 @@ export function mountIntelligencePanel(container: HTMLElement, client: DesktopCl
     render();
     if (
       returnFocus?.isConnected &&
-      !document.querySelector('dialog[open], [data-slot="dialog-content"][data-state="open"]')
+      !document.querySelector('dialog[open], [data-slot="dialog-content"][data-open]')
     ) {
       returnFocus.focus();
     }
@@ -496,7 +494,7 @@ export function mountIntelligencePanel(container: HTMLElement, client: DesktopCl
       if (
         disposed ||
         open ||
-        document.querySelector('dialog[open], [data-slot="dialog-content"][data-state="open"]')
+        document.querySelector('dialog[open], [data-slot="dialog-content"][data-open]')
       ) {
         return;
       }

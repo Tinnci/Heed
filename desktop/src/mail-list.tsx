@@ -209,9 +209,9 @@ function MailList({
           <div className="mail-list-skeleton" aria-hidden="true">
             {[0, 1, 2, 3, 4].map((index) => (
               <div key={index} className="mail-skeleton-row">
-                <span className="mail-skeleton-line mail-skeleton-sender" />
-                <span className="mail-skeleton-line mail-skeleton-date" />
-                <span className="mail-skeleton-line mail-skeleton-subject" />
+                <span className="mail-skeleton-line mail-skeleton-sender animate-pulse" />
+                <span className="mail-skeleton-line mail-skeleton-date animate-pulse" />
+                <span className="mail-skeleton-line mail-skeleton-subject animate-pulse" />
               </div>
             ))}
           </div>

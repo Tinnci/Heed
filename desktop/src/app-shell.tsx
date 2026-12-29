@@ -1,7 +1,8 @@
 import { useImperativeHandle, useRef, useState, type Ref } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
-import { Button } from "./components/ui/button";
+import { cn } from "cn";
+import { Button, buttonVariants } from "./components/ui/button";
 import {
   Collapsible,
   CollapsibleContent,
@@ -255,21 +256,23 @@ function AppShell({
             </Button>
           )}
           <Collapsible open={syncOpen} onOpenChange={updateSyncOpen} className="sync-details">
-            <CollapsibleTrigger asChild>
-              <Button
-                ref={syncTrigger}
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="shell-sync-trigger justify-between gap-1.5"
-                aria-label={`同步详情：${state.sync.summary}`}
-                title={state.sync.summary}
-              >
-                <span id="sync-state" className="sync-state" data-phase={state.sync.phase}>
-                  {state.sync.summary}
-                </span>
-                <DisclosureChevron />
-              </Button>
+            <CollapsibleTrigger
+              ref={syncTrigger}
+              type="button"
+              data-slot="button"
+              data-variant="ghost"
+              data-size="sm"
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "shell-sync-trigger justify-between gap-1.5",
+              )}
+              aria-label={`同步详情：${state.sync.summary}`}
+              title={state.sync.summary}
+            >
+              <span id="sync-state" className="sync-state" data-phase={state.sync.phase}>
+                {state.sync.summary}
+              </span>
+              <DisclosureChevron />
             </CollapsibleTrigger>
             <CollapsibleContent>
               <div className="sync-panel" tabIndex={0}>
@@ -352,7 +355,7 @@ function AppShell({
           if (
             !open &&
             document.activeElement === document.body &&
-            !document.querySelector('dialog[open], [data-slot="dialog-content"][data-state="open"]')
+            !document.querySelector('dialog[open], [data-slot="dialog-content"][data-open]')
           ) {
             toolsButton.current?.focus();
           }

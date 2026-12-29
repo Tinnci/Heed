@@ -1,6 +1,7 @@
 /* Shared production component foundation; no global Tailwind preflight. */
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+@plugin "tailwindcss-motion";
 @import "./component-tokens.css";
 .heed-components [data-slot] {
   border-style: solid;
@@ -12,7 +13,7 @@
 .heed-components [data-slot="textarea"] {
   appearance: none;
 }
-.heed-components [data-state="open"] > [data-slot="disclosure-chevron"] {
+.heed-components [data-panel-open] > [data-slot="disclosure-chevron"] {
   transform: rotate(180deg);
 }
 .heed-components [data-variant="outline"],

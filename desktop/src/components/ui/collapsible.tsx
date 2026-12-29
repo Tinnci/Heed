@@ -1,8 +1,8 @@
-import { cn } from "cn";
-import { Collapsible as CollapsiblePrimitive } from "radix-ui";
-import type * as React from "react";
-import { Button, type buttonVariants } from "./button";
+import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 import type { VariantProps } from "class-variance-authority";
+import { cn } from "cn";
+import type * as React from "react";
+import { buttonVariants } from "./button";
 
 function Collapsible({ ...props }: React.ComponentProps<typeof CollapsiblePrimitive.Root>) {
   return <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />;
@@ -17,11 +17,14 @@ function CollapsibleTrigger({
 function CollapsibleContent({
   className,
   ...props
-}: React.ComponentProps<typeof CollapsiblePrimitive.Content>) {
+}: React.ComponentProps<typeof CollapsiblePrimitive.Panel>) {
   return (
-    <CollapsiblePrimitive.Content
+    <CollapsiblePrimitive.Panel
       data-slot="collapsible-content"
-      className={cn("mt-2", className)}
+      className={cn(
+        "mt-2 data-open:motion-preset-fade data-open:motion-translate-y-in-[-4px] data-open:motion-duration-150",
+        className,
+      )}
       {...props}
     />
   );
@@ -83,20 +86,23 @@ function Disclosure({
       onOpenChange={onOpenChange}
       className={className}
     >
-      <CollapsibleTrigger asChild>
-        <Button
-          ref={triggerRef}
-          id={triggerId}
-          type="button"
-          variant={variant}
-          size={size}
-          aria-label={triggerAriaLabel}
-          title={triggerTitle}
-          className={cn("justify-between gap-1.5", triggerClassName)}
-        >
-          {label}
-          <DisclosureChevron />
-        </Button>
+      <CollapsibleTrigger
+        ref={triggerRef}
+        id={triggerId}
+        type="button"
+        data-slot="button"
+        data-variant={variant}
+        data-size={size}
+        aria-label={triggerAriaLabel}
+        title={triggerTitle}
+        className={cn(
+          buttonVariants({ variant, size }),
+          "justify-between gap-1.5",
+          triggerClassName,
+        )}
+      >
+        {label}
+        <DisclosureChevron />
       </CollapsibleTrigger>
       <CollapsibleContent className={contentClassName}>{children}</CollapsibleContent>
     </Collapsible>

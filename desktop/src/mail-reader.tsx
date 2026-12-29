@@ -141,7 +141,7 @@ function ContentPanel({
                   id={checkboxId}
                   checked={attachments.includes(a.id)}
                   onCheckedChange={(checked) => {
-                    const isChecked = checked === true;
+                    const isChecked = checked;
                     setAttachments((previous) =>
                       isChecked ? [...previous, a.id] : previous.filter((id) => id !== a.id),
                     );
