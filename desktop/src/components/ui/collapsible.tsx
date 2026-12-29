@@ -22,7 +22,7 @@ function CollapsibleContent({
     <CollapsiblePrimitive.Panel
       data-slot="collapsible-content"
       className={cn(
-        "mt-2 data-open:motion-preset-fade data-open:motion-translate-y-in-[-4px] data-open:motion-duration-150",
+        "mt-2 data-open:motion-opacity-in-0 data-open:motion-scale-in-[0.98] data-open:motion-translate-y-in-[-4px] data-open:motion-duration-150 data-open:motion-ease-out data-closed:motion-opacity-out-0 data-closed:motion-duration-100",
         className,
       )}
       {...props}
@@ -41,7 +41,7 @@ function DisclosureChevron() {
       strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="size-3.5 shrink-0 transition-transform duration-150"
+      className="size-3.5 shrink-0 transition-transform duration-150 ease-out"
     >
       <path d="M4 6l4 4 4-4" />
     </svg>

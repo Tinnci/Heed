@@ -35,7 +35,9 @@
   flex-shrink: 0;
   background: transparent;
   color: var(--muted-foreground);
-  transition: background-color 120ms ease, color 120ms ease;
+  transition:
+    background-color var(--heed-duration-fast) var(--heed-ease-out),
+    color var(--heed-duration-fast) var(--heed-ease-out);
 }
 .heed-components .mail-filter-bar button {
   font-size: var(--mail-list-meta);
@@ -97,7 +99,9 @@
   color: var(--muted-foreground);
   font-size: var(--mail-list-meta);
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition:
+    background-color var(--heed-duration-fast) var(--heed-ease-out),
+    color var(--heed-duration-fast) var(--heed-ease-out);
 }
 .heed-components .mail-group-select select:hover {
   background: var(--muted);
@@ -207,7 +211,7 @@
   background: transparent;
   color: var(--foreground);
   text-align: left;
-  transition: background-color 120ms ease;
+  transition: background-color var(--heed-duration-fast) var(--heed-ease-out);
   transform: none;
 }
 .heed-components .message-row:focus-visible {
@@ -296,7 +300,7 @@
   font-size: 11px;
   color: var(--muted-foreground);
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity var(--heed-duration-fast) var(--heed-ease-out);
 }
 .heed-components .message-row:is(:hover, :focus-visible, .selected) .row-cache-indicator {
   opacity: 0.72;

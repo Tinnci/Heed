@@ -36,6 +36,9 @@
   --heed-radius-dialog: 12px;
   --heed-focus-width: 2px;
   --heed-row-min-height: 52px;
+  --heed-duration-fast: 120ms;
+  --heed-duration-normal: 160ms;
+  --heed-ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 :root[data-theme="dark"] {
   --heed-text: #e0e0de;

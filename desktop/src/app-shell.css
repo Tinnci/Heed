@@ -93,7 +93,9 @@
   color: var(--muted-foreground);
   font-size: var(--heed-font-meta);
   font-weight: 500;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition:
+    background-color var(--heed-duration-fast) var(--heed-ease-out),
+    color var(--heed-duration-fast) var(--heed-ease-out);
 }
 .app-shell .shell-sync-trigger:hover:not(:disabled) {
   background: var(--muted);
@@ -121,7 +123,9 @@
   font-size: var(--heed-font-meta);
   font-weight: 500;
   color: var(--muted-foreground);
-  transition: background-color 120ms ease, color 120ms ease;
+  transition:
+    background-color var(--heed-duration-fast) var(--heed-ease-out),
+    color var(--heed-duration-fast) var(--heed-ease-out);
 }
 .app-shell .topbar-action:hover:not(:disabled) {
   color: var(--foreground);
@@ -136,7 +140,10 @@
   color: var(--muted-foreground);
   font-size: var(--heed-font-meta);
   gap: 6px;
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition:
+    background-color var(--heed-duration-fast) var(--heed-ease-out),
+    color var(--heed-duration-fast) var(--heed-ease-out),
+    border-color var(--heed-duration-fast) var(--heed-ease-out);
 }
 .app-shell .topbar-cmd-trigger:hover:not(:disabled) {
   color: var(--foreground);

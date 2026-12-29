@@ -291,7 +291,7 @@
   border-radius: var(--heed-radius-control);
   background: var(--background);
   font-size: var(--heed-font-control);
-  transition: background-color 120ms ease;
+  transition: background-color var(--heed-duration-fast) var(--heed-ease-out);
 }
 .reader-pane .reader-attachment-item:hover {
   background: var(--accent);

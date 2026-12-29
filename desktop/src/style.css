@@ -90,7 +90,7 @@ button:disabled {
   cursor: col-resize;
   background: var(--list-surface);
   border-right: 1px solid var(--border);
-  transition: background-color 120ms ease;
+  transition: background-color var(--heed-duration-fast) var(--heed-ease-out);
 }
 .workspace-splitter::after {
   content: "";
@@ -133,7 +133,9 @@ button:disabled {
   font-size: var(--heed-font-control);
   font-weight: 500;
   color: var(--text-secondary);
-  transition: background-color 120ms ease, color 120ms ease;
+  transition:
+    background-color var(--heed-duration-fast) var(--heed-ease-out),
+    color var(--heed-duration-fast) var(--heed-ease-out);
 }
 .mailbox-rail-item:hover:not(:disabled) {
   background: var(--hover);
@@ -199,6 +201,9 @@ button:disabled {
   border-radius: 50%;
   background: var(--heed-primary);
   flex-shrink: 0;
+}
+.status-bar-dot[data-phase="interrupted"] {
+  background: var(--heed-warning);
 }
 .status-bar-dot[data-phase="error"] {
   background: var(--danger);
