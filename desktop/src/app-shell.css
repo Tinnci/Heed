@@ -3,6 +3,8 @@
 /* Uses the same scoped component tokens as the mail list; no second theme source. */
 .app-shell {
   flex-shrink: 0;
+  position: relative;
+  z-index: 40;
 }
 .app-shell .topbar {
   height: 42px;
@@ -11,9 +13,7 @@
   align-items: center;
   gap: 8px;
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--background) 92%, var(--muted));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--background);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -51,7 +51,7 @@
   gap: 7px;
   align-items: center;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--foreground);
 }
@@ -60,19 +60,18 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 6px;
+  border-radius: var(--heed-radius-control);
   background: var(--primary);
   color: var(--primary-foreground);
   font-size: 12px;
-  font-weight: 750;
-  box-shadow: 0 1px 2px var(--heed-shadow-ink);
+  font-weight: 600;
 }
 .app-shell .topbar-mailbox-select {
   height: 28px;
   max-width: 190px;
   padding-inline: 8px;
   font-size: var(--heed-font-meta);
-  border-radius: 7px;
+  border-radius: var(--heed-radius-control);
 }
 @media (min-width: 961px) {
   .app-shell .topbar-mailbox-select[data-sidebar-open="true"] {
@@ -88,9 +87,9 @@
   height: 28px;
   max-width: 100%;
   padding-inline: 9px;
-  border-radius: 999px;
+  border-radius: var(--heed-radius-control);
   border: 1px solid var(--border);
-  background: var(--background);
+  background: transparent;
   color: var(--muted-foreground);
   font-size: var(--heed-font-meta);
   font-weight: 500;
@@ -102,17 +101,17 @@
 .app-shell .topbar-action {
   height: 28px;
   padding-inline: 9px;
-  border-radius: 7px;
+  border-radius: var(--heed-radius-control);
   font-size: var(--heed-font-meta);
-  font-weight: 550;
+  font-weight: 500;
   color: var(--foreground);
 }
 .app-shell .topbar-cmd-trigger {
   height: 28px;
   padding-inline: 8px;
   border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--background);
+  border-radius: var(--heed-radius-control);
+  background: transparent;
   color: var(--muted-foreground);
   font-size: var(--heed-font-meta);
   gap: 6px;
@@ -164,8 +163,8 @@
   overflow: auto;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px var(--shadow-ink);
+  border-radius: var(--heed-radius-panel);
+  box-shadow: 0 8px 24px var(--shadow-soft);
   color: var(--foreground);
   background: var(--popover);
   font-size: var(--heed-font-control);
@@ -237,12 +236,12 @@
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--heed-radius-panel);
   background: color-mix(in srgb, var(--muted) 45%, var(--popover));
 }
 .tools-section-label {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -253,7 +252,7 @@
   gap: 4px;
   padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--heed-radius-control);
   background: var(--background);
 }
 .tools-meta {
@@ -273,8 +272,8 @@
   color: var(--muted-foreground);
 }
 .app-shell .sync-panel:focus-visible {
-  outline: var(--focus-width) solid var(--ring);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid color-mix(in srgb, var(--ring) 45%, transparent);
+  outline-offset: 1px;
 }
 
 #tools-theme-note {

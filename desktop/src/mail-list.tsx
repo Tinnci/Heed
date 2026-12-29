@@ -268,10 +268,9 @@ function MailList({
                     {subject}
                   </span>
                   <span className="row-meta">
-                    {unread && <span className="row-read-state">未读</span>}
-                    <Badge
-                      variant="outline"
-                      className={message.body_cached ? "row-cache-cached" : "row-cache-missing"}
+                    <span className="sr-only">{unread ? "未读" : "已读"}</span>
+                    <span
+                      className={`row-cache-indicator ${message.body_cached ? "row-cache-cached" : "row-cache-missing"}`}
                       title={
                         message.body_cached
                           ? "正文已缓存，可离线阅读"
@@ -279,7 +278,7 @@ function MailList({
                       }
                     >
                       {message.body_cached ? "已缓存" : "未缓存"}
-                    </Badge>
+                    </span>
                   </span>
                 </Button>
               );

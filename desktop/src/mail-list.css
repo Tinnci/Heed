@@ -89,7 +89,7 @@
 .heed-components .mail-group-select select {
   height: 22px;
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: var(--heed-radius-control);
   border: 1px solid var(--border);
   background: transparent;
   color: var(--muted-foreground);
@@ -142,7 +142,7 @@
   grid-template-columns: 1fr 48px;
   gap: 8px;
   padding: 11px 12px;
-  border-radius: 9px;
+  border-radius: var(--heed-radius-control);
   background: color-mix(in srgb, var(--muted) 70%, transparent);
 }
 .heed-components .mail-skeleton-line {
@@ -177,8 +177,8 @@
   border-top: 1px solid var(--border);
   padding: 6px 8px;
 }
-.heed-components .message-list:focus {
-  outline: var(--focus-width) solid var(--ring);
+.heed-components .message-list:focus-visible {
+  outline: var(--focus-width) solid color-mix(in srgb, var(--ring) 45%, transparent);
   outline-offset: calc(-1 * var(--focus-width));
 }
 .heed-components .message-row {
@@ -189,16 +189,15 @@
   min-height: var(--heed-row-min-height);
   height: auto;
   width: 100%;
-  margin-bottom: 2px;
-  border: 1px solid transparent;
-  border-radius: 9px;
+  margin-bottom: 1px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  border-radius: var(--heed-radius-control);
   padding: 9px 12px;
   background: transparent;
   color: var(--foreground);
   text-align: left;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+  transition: background-color 120ms ease;
   transform: none;
 }
 .heed-components .message-row:hover:not(:disabled) {
@@ -206,10 +205,9 @@
 }
 .heed-components .message-row.selected {
   background: var(--secondary);
-  border-color: color-mix(in srgb, var(--primary) 26%, transparent);
-  box-shadow: inset 3px 0 0 var(--primary);
+  border-bottom-color: transparent;
 }
-.heed-components .message-row:focus {
+.heed-components .message-row:focus-visible {
   outline-offset: calc(-1 * var(--focus-width));
 }
 .heed-components .message-row:disabled {
@@ -234,7 +232,7 @@
   white-space: nowrap;
 }
 .heed-components .unread .row-top strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 .heed-components .row-top time {
   grid-column: 2;
@@ -253,7 +251,7 @@
   font-weight: 400;
 }
 .heed-components .unread .row-subject {
-  font-weight: 650;
+  font-weight: 600;
 }
 .heed-components .row-meta {
   grid-column: 2;
@@ -263,18 +261,12 @@
   gap: var(--heed-space-compact);
   margin: 0;
   color: var(--muted-foreground);
-  font-size: var(--mail-list-meta);
-}
-.heed-components .row-read-state {
-  display: inline-flex;
-  align-items: center;
-  color: var(--primary);
-  font-weight: 600;
+  font-size: 11px;
 }
 .heed-components .unread-dot {
   display: inline-block;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
   background: var(--primary);
   flex-shrink: 0;
@@ -282,15 +274,14 @@
 .heed-components .message-row:not(.unread) .unread-dot {
   display: none;
 }
-.heed-components .row-meta [data-slot="badge"] {
-  color: var(--muted-foreground);
+.heed-components .row-cache-indicator {
   font-size: 11px;
-  border-width: 0;
-  padding: 0;
-  border-radius: 0;
+  color: var(--muted-foreground);
+  opacity: 0;
+  transition: opacity 120ms ease;
 }
-.heed-components .row-meta .row-cache-cached {
-  opacity: 0.7;
+.heed-components .message-row:is(:hover, :focus-visible, .selected) .row-cache-indicator {
+  opacity: 0.72;
 }
 .heed-components .mail-more {
   flex-shrink: 0;
@@ -318,15 +309,12 @@
   scroll-margin: 6px;
 }
 .heed-components :is(#search-input, #more-button):focus-visible {
-  --mail-control-stroke: var(--ring);
-}
-.heed-components :is(#search-input, #more-button):focus {
   /* Both rounded controls' outlines can hit the same WebKit drawing defect. */
+  --mail-control-stroke: var(--ring);
   outline-color: transparent;
   box-shadow:
-    inset 0 0 0 1px var(--mail-control-stroke),
-    0 0 0 2px var(--heed-list),
-    0 0 0 4px var(--ring);
+    inset 0 0 0 1px color-mix(in srgb, var(--ring) 70%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--ring) 18%, transparent);
 }
 @media (forced-colors: active) {
   /* Shadows are removed by high-contrast rendering; retain a real boundary. */

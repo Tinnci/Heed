@@ -26,9 +26,14 @@
 .heed-components [data-variant="ghost"]:hover:not(:disabled) {
   background: var(--muted);
 }
-.heed-components [data-slot]:focus {
-  outline: var(--focus-width) solid var(--ring);
-  outline-offset: 2px;
+.heed-components [data-slot]:focus-visible {
+  outline: var(--focus-width) solid color-mix(in srgb, var(--ring) 45%, transparent);
+  outline-offset: 1px;
+}
+@media (forced-colors: active) {
+  .heed-components [data-slot]:focus-visible {
+    outline: var(--focus-width) solid Highlight;
+  }
 }
 .heed-components button {
   font-size: var(--heed-font-control);

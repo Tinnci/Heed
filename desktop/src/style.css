@@ -98,10 +98,10 @@ button:disabled {
 }
 .workspace-splitter:hover,
 .workspace-splitter[data-dragging="true"] {
-  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  background: color-mix(in srgb, var(--heed-primary) 28%, transparent);
 }
 .workspace-splitter:focus-visible {
-  outline: var(--focus-width) solid var(--accent);
+  outline: var(--focus-width) solid var(--heed-primary);
   outline-offset: -2px;
 }
 .mailbox-rail {
@@ -117,8 +117,8 @@ button:disabled {
   padding: 0 8px;
   color: var(--text-secondary);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .mailbox-rail-list {
@@ -134,7 +134,7 @@ button:disabled {
 }
 .mailbox-rail-item[aria-current="page"] {
   font-weight: 600;
-  color: var(--accent);
+  color: var(--heed-primary);
 }
 .mailbox-rail-label {
   display: inline-flex;
@@ -189,7 +189,7 @@ button:disabled {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--heed-primary);
   flex-shrink: 0;
 }
 .status-bar-dot[data-phase="error"] {
@@ -218,8 +218,8 @@ button:disabled {
 .eyebrow {
   color: var(--text-secondary);
   font-size: 11px;
-  letter-spacing: 0.13em;
-  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-weight: 600;
   text-transform: uppercase;
   margin: 0 0 5px;
 }
@@ -252,29 +252,22 @@ h1 {
   display: grid;
   place-items: center;
   padding: 28px 24px;
-  background:
-    radial-gradient(
-      680px 420px at 14% 10%,
-      color-mix(in srgb, var(--accent) 8%, transparent),
-      transparent 70%
-    ),
-    var(--canvas);
+  background: var(--canvas);
 }
 .setup-shell {
   width: min(100%, 920px);
   display: grid;
   grid-template-columns: minmax(260px, 0.92fr) minmax(0, 1.28fr);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--heed-radius-dialog);
   background: var(--surface);
-  box-shadow: 0 20px 60px var(--shadow-soft);
   overflow: hidden;
 }
 .setup-intro {
   display: flex;
   flex-direction: column;
   padding: 32px 28px;
-  background: color-mix(in srgb, var(--canvas) 70%, var(--surface));
+  background: var(--list-surface);
   border-right: 1px solid var(--border);
 }
 .setup-brand {
@@ -288,12 +281,11 @@ h1 {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
-  background: var(--accent);
+  border-radius: var(--heed-radius-panel);
+  background: var(--heed-primary);
   color: var(--on-accent);
   font-size: 15px;
-  font-weight: 750;
-  box-shadow: 0 2px 6px var(--shadow-ink);
+  font-weight: 600;
 }
 .setup-brand-copy {
   display: flex;
@@ -304,7 +296,7 @@ h1 {
 }
 .setup-brand-badge {
   font-size: 11px;
-  font-weight: 550;
+  font-weight: 500;
 }
 .setup-lead {
   margin: 10px 0 0;
@@ -327,12 +319,11 @@ h1 {
 .setup-pillar-icon {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--accent);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--heed-radius-control);
+  background: var(--selected);
+  color: var(--heed-primary);
   flex-shrink: 0;
   margin-top: 1px;
 }
@@ -366,7 +357,7 @@ h1 {
 }
 .setup-section-label {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -389,17 +380,15 @@ h1 {
   gap: 11px;
 }
 .setup-group-server {
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--canvas) 55%, var(--surface));
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 .setup-form label {
   display: grid;
   gap: 5px;
   color: var(--text-secondary);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .setup-password-wrap {
   position: relative;
@@ -449,7 +438,7 @@ h1 {
 }
 #setup-message[data-tone="success"] {
   padding: 9px 12px;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--heed-primary) 35%, transparent);
   border-radius: 9px;
   background: var(--selected);
   color: var(--text-primary);
@@ -530,8 +519,16 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 summary:focus-visible {
-  outline: var(--focus-width) solid var(--accent);
-  outline-offset: var(--focus-width);
+  outline: var(--focus-width) solid color-mix(in srgb, var(--heed-primary) 45%, transparent);
+  outline-offset: 1px;
+}
+@media (forced-colors: active) {
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  summary:focus-visible {
+    outline: var(--focus-width) solid Highlight;
+  }
 }
 
 /* Native page zoom can make the CSS viewport narrower than the OS window minimum.
