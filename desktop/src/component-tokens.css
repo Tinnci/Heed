@@ -58,7 +58,7 @@
   --accent-foreground: var(--heed-text);
   --destructive: var(--heed-danger);
   --border: var(--heed-border);
-  --input: var(--heed-text-muted);
+  --input: var(--heed-border-strong);
   --ring: var(--heed-primary);
   --radius: var(--heed-radius-panel);
   --sidebar: var(--background);

@@ -173,6 +173,10 @@
 .app-shell .sync-state::before {
   margin-right: 7px;
 }
+.app-shell .sync-state[data-phase="interrupted"]::before,
+.app-shell .sync-status-dot[data-phase="interrupted"] {
+  background: var(--heed-warning);
+}
 .app-shell .sync-state[data-phase="error"]::before,
 .app-shell .sync-status-dot[data-phase="error"] {
   background: var(--destructive);
