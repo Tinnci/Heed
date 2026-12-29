@@ -42,6 +42,9 @@ fn lexical() -> String {
 fn overview() -> String {
     "overview".into()
 }
+fn default_sort() -> String {
+    "relevance".into()
+}
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -50,12 +53,16 @@ pub struct LocalSearchParams {
     pub query: String,
     #[serde(default = "lexical")]
     pub mode: String,
+    #[serde(default = "default_sort")]
+    pub sort: String,
     #[serde(default)]
     pub account_id: Option<String>,
     #[serde(default)]
     pub mailbox: Option<String>,
     #[serde(default)]
     pub sender: Option<String>,
+    #[serde(default)]
+    pub subject: Option<String>,
     #[serde(default)]
     pub since: Option<i64>,
     #[serde(default)]
@@ -223,12 +230,20 @@ pub(crate) fn validate_search(input: &LocalSearchParams) -> Result<()> {
             "mode must be lexical or substring; limit must be 1..100",
         ));
     }
+    if !matches!(input.sort.as_str(), "relevance" | "date_desc") {
+        return Err(invalid("sort must be relevance or date_desc"));
+    }
     if input.since.zip(input.before).is_some_and(|(a, b)| a >= b) {
         return Err(invalid("since must be earlier than before"));
     }
-    for field in [&input.account_id, &input.mailbox, &input.sender]
-        .into_iter()
-        .flatten()
+    for field in [
+        &input.account_id,
+        &input.mailbox,
+        &input.sender,
+        &input.subject,
+    ]
+    .into_iter()
+    .flatten()
     {
         if field.len() > 1024 || field.contains('\0') {
             return Err(invalid(

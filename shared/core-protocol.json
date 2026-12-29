@@ -213,6 +213,15 @@
             "default": "lexical",
             "description": "Substring supports Chinese and short identifiers, ordered chronologically."
           },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "date_desc"
+            ],
+            "default": "relevance",
+            "description": "Sort order: relevance (BM25 first) or date_desc (newest INTERNALDATE first)."
+          },
           "account_id": {
             "type": "string",
             "maxLength": 1024,
@@ -227,6 +236,11 @@
             "type": "string",
             "maxLength": 1024,
             "description": "Sender substring; SQLite ASCII case folding."
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Subject substring; SQLite ASCII case folding."
           },
           "since": {
             "type": "integer",

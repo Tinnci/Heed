@@ -7,6 +7,7 @@ import { Badge } from "./components/ui/badge";
 import "./mail-list.css";
 
 import type { MailListState as Snapshot } from "./mail-workspace";
+import { groupMessages, isGroupBy, type GroupBy } from "./mail-views";
 export type { MessageSummary } from "./mail-workspace";
 
 type Actions = {
@@ -36,6 +37,7 @@ function MailList({
 }) {
   const [draft, setDraft] = useState("");
   const [filter, setFilter] = useState<ListFilter>("all");
+  const [groupBy, setGroupBy] = useState<GroupBy>("none");
   const composing = useRef(false);
   const compositionEndTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(compositionEndTimer.current), []);
@@ -52,6 +54,7 @@ function MailList({
     }
     return true;
   });
+  const grouped = groupMessages(visibleMessages, groupBy);
   return (
     <>
       <div className="mail-list-header">
@@ -169,6 +172,22 @@ function MailList({
         >
           已缓存
         </Button>
+        <label className="mail-group-select" title="列表分组方式">
+          <span className="sr-only">分组方式</span>
+          <select
+            aria-label="分组方式"
+            value={groupBy}
+            onChange={(event) => {
+              const next = event.currentTarget.value;
+              if (isGroupBy(next)) setGroupBy(next);
+            }}
+          >
+            <option value="none">不分组</option>
+            <option value="project_tag">按项目</option>
+            <option value="sender">按发件人</option>
+            <option value="date">按日期</option>
+          </select>
+        </label>
       </div>
       <div
         id="list-message"
@@ -205,56 +224,68 @@ function MailList({
             </Button>
           </div>
         )}
-        {visibleMessages.map((message) => {
-          const unread = !message.flags.some((flag) => flag.toLowerCase() === "\\seen");
-          const sender = message.sender || "未知发件人";
-          const subject = message.subject || "无主题";
-          const date = new Date(message.internal_date * 1000);
-          const validDate = Number.isFinite(date.getTime());
-          const fullDate = validDate
-            ? date.toLocaleString("zh-CN", { dateStyle: "full", timeStyle: "short" })
-            : "时间未知";
-          return (
-            <Button
-              key={message.id}
-              type="button"
-              variant="ghost"
-              data-message-id={message.id}
-              disabled={!state.available}
-              aria-current={state.selectedId === message.id ? "true" : undefined}
-              aria-label={`${unread ? "未读" : "已读"}，${sender}，${subject}，${fullDate}，${message.body_cached ? "正文已缓存" : "正文未缓存"}`}
-              className={`message-row${unread ? " unread" : ""}${state.selectedId === message.id ? " selected" : ""}`}
-              onClick={(event) => actions.open(message.id, event.detail === 0)}
-            >
-              <span className="row-top">
-                <strong title={sender}>
-                  {unread && <span className="unread-dot" aria-hidden="true" />}
-                  <span className="row-sender-text">{sender}</span>
-                </strong>
-                <time dateTime={validDate ? date.toISOString() : undefined} title={fullDate}>
-                  {validDate
-                    ? date.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })
-                    : "时间未知"}
-                </time>
-              </span>
-              <span className="row-subject" title={subject}>
-                {subject}
-              </span>
-              <span className="row-meta">
-                {unread && <span className="row-read-state">未读</span>}
-                <Badge
-                  variant="outline"
-                  className={message.body_cached ? "row-cache-cached" : "row-cache-missing"}
-                  title={
-                    message.body_cached ? "正文已缓存，可离线阅读" : "正文未缓存；联网后打开可下载"
-                  }
+        {grouped.map((group) => (
+          <div key={group.key} className="mail-group-section">
+            {groupBy !== "none" && (
+              <div className="mail-group-header">
+                <span className="mail-group-pill">{group.label}</span>
+                <span className="mail-group-count">{group.items.length}</span>
+              </div>
+            )}
+            {group.items.map((message) => {
+              const unread = !message.flags.some((flag) => flag.toLowerCase() === "\\seen");
+              const sender = message.sender || "未知发件人";
+              const subject = message.subject || "无主题";
+              const date = new Date(message.internal_date * 1000);
+              const validDate = Number.isFinite(date.getTime());
+              const fullDate = validDate
+                ? date.toLocaleString("zh-CN", { dateStyle: "full", timeStyle: "short" })
+                : "时间未知";
+              return (
+                <Button
+                  key={message.id}
+                  type="button"
+                  variant="ghost"
+                  data-message-id={message.id}
+                  disabled={!state.available}
+                  aria-current={state.selectedId === message.id ? "true" : undefined}
+                  aria-label={`${unread ? "未读" : "已读"}，${sender}，${subject}，${fullDate}，${message.body_cached ? "正文已缓存" : "正文未缓存"}`}
+                  className={`message-row${unread ? " unread" : ""}${state.selectedId === message.id ? " selected" : ""}`}
+                  onClick={(event) => actions.open(message.id, event.detail === 0)}
                 >
-                  {message.body_cached ? "已缓存" : "未缓存"}
-                </Badge>
-              </span>
-            </Button>
-          );
-        })}
+                  <span className="row-top">
+                    <strong title={sender}>
+                      {unread && <span className="unread-dot" aria-hidden="true" />}
+                      <span className="row-sender-text">{sender}</span>
+                    </strong>
+                    <time dateTime={validDate ? date.toISOString() : undefined} title={fullDate}>
+                      {validDate
+                        ? date.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })
+                        : "时间未知"}
+                    </time>
+                  </span>
+                  <span className="row-subject" title={subject}>
+                    {subject}
+                  </span>
+                  <span className="row-meta">
+                    {unread && <span className="row-read-state">未读</span>}
+                    <Badge
+                      variant="outline"
+                      className={message.body_cached ? "row-cache-cached" : "row-cache-missing"}
+                      title={
+                        message.body_cached
+                          ? "正文已缓存，可离线阅读"
+                          : "正文未缓存；联网后打开可下载"
+                      }
+                    >
+                      {message.body_cached ? "已缓存" : "未缓存"}
+                    </Badge>
+                  </span>
+                </Button>
+              );
+            })}
+          </div>
+        ))}
       </div>
       <Button
         id="more-button"

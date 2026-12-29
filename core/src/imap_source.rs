@@ -507,6 +507,51 @@ fn extract_header_id_list(value: &mail_parser::HeaderValue<'_>) -> Vec<String> {
     }
 }
 
+/// Recovers raw unencoded GBK/GB18030 MIME header bytes when `mail-parser`
+/// emits replacement characters (`\u{FFFD}`) for missing RFC 2047 labels.
+pub fn decode_header_fallback(parsed_value: &str, raw_header: &[u8], header_name: &[u8]) -> String {
+    if !parsed_value.contains('\u{FFFD}') {
+        return parsed_value.to_owned();
+    }
+    let Some(raw_bytes) = extract_raw_header_bytes(raw_header, header_name) else {
+        return parsed_value.to_owned();
+    };
+    if raw_bytes.is_ascii() || raw_bytes.windows(2).any(|w| w == b"=?") {
+        return parsed_value.to_owned();
+    }
+    let (decoded, _, had_errors) = encoding_rs::GB18030.decode(&raw_bytes);
+    let cleaned = decoded.trim_end_matches(&['\r', '\n'][..]).to_owned();
+    let orig_bad = parsed_value.chars().filter(|c| *c == '\u{FFFD}').count();
+    let new_bad = cleaned.chars().filter(|c| *c == '\u{FFFD}').count();
+    if !cleaned.is_empty() && (!had_errors || new_bad < orig_bad) {
+        return cleaned;
+    }
+    parsed_value.to_owned()
+}
+
+fn extract_raw_header_bytes(raw_header: &[u8], header_name: &[u8]) -> Option<Vec<u8>> {
+    let mut lines = raw_header.split(|b| *b == b'\n');
+    while let Some(line) = lines.next() {
+        let line = line.strip_suffix(b"\r").unwrap_or(line);
+        if line.len() >= header_name.len()
+            && line[..header_name.len()].eq_ignore_ascii_case(header_name)
+        {
+            let mut value = line[header_name.len()..].trim_ascii_start().to_vec();
+            for cont in lines.by_ref() {
+                let cont = cont.strip_suffix(b"\r").unwrap_or(cont);
+                if cont.starts_with(b" ") || cont.starts_with(b"\t") {
+                    value.push(b' ');
+                    value.extend_from_slice(cont.trim_ascii());
+                } else {
+                    break;
+                }
+            }
+            return Some(value);
+        }
+    }
+    None
+}
+
 fn extract_thread_headers(parsed: &mail_parser::Message<'_>) -> (Option<String>, Option<String>) {
     let in_reply_to = extract_header_id_list(parsed.in_reply_to())
         .into_iter()
@@ -573,9 +618,11 @@ fn fetch_headers_into<T: Read + Write>(
                     })
                     .unwrap_or_default();
                 let (in_reply_to, references_json) = extract_thread_headers(&parsed);
+                let raw_subject = parsed.subject().unwrap_or_default();
+                let subject = decode_header_fallback(raw_subject, header, b"subject:");
                 (
                     sender,
-                    parsed.subject().unwrap_or_default().to_owned(),
+                    subject,
                     parsed.message_id().map(str::to_owned),
                     in_reply_to,
                     references_json,
@@ -1669,6 +1716,27 @@ mod text_backfill_tests {
             charset: Some("utf-8".into()),
         };
         assert_eq!(decode_text_part_bytes(b"<p>OLR=20ok</p>", &html), "OLR ok");
+    }
+
+    #[test]
+    fn decode_header_fallback_recovers_raw_gbk_subject() {
+        // Raw GBK bytes for "回复: 【P6900AI】 Pre1-OTA6 SW release"
+        let mut raw = b"Subject: ".to_vec();
+        raw.extend_from_slice(&[
+            0xBB, 0xD8, 0xB8, 0xB4, b':', b' ', 0xA1, 0xBE, b'P', b'6', b'9', b'0', b'0', b'A',
+            b'I', 0xA1, 0xBF, b' ', b'P', b'r', b'e', b'1', b'-', b'O', b'T', b'A', b'6', b' ',
+            b'S', b'W', b' ', b'r', b'e', b'l', b'e', b'a', b's', b'e', b'\r', b'\n',
+        ]);
+        let parser = mail_parser::MessageParser::default();
+        let parsed = parser.parse(&raw).unwrap();
+        let recovered =
+            super::decode_header_fallback(parsed.subject().unwrap_or_default(), &raw, b"subject:");
+        assert_eq!(recovered, "回复: 【P6900AI】 Pre1-OTA6 SW release");
+        // Clean UTF-8 passes through unchanged.
+        assert_eq!(
+            super::decode_header_fallback("正常中文主题", b"Subject: ok\r\n", b"subject:"),
+            "正常中文主题"
+        );
     }
 
     #[test]

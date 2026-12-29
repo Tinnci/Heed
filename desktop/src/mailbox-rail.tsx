@@ -3,11 +3,14 @@ import { createRoot } from "react-dom/client";
 import { Badge } from "./components/ui/badge";
 import { Button } from "./components/ui/button";
 import type { MailboxSummary } from "./mail-controller";
+import { loadSavedViews, type MailView } from "./mail-views";
 
 export type MailboxRailState = {
   open: boolean;
   mailboxes: readonly MailboxSummary[];
   selectedKey: string;
+  views?: readonly MailView[];
+  selectedViewId?: string;
 };
 
 function InboxIcon() {
@@ -48,14 +51,47 @@ function FolderIcon() {
 function MailboxRail({
   state,
   onSelect,
+  onSelectView,
 }: {
   state: MailboxRailState;
   onSelect: (key: string) => void;
+  onSelectView?: (view: MailView) => void;
 }) {
   if (!state.open || state.mailboxes.length === 0) return null;
   const totalUnread = state.mailboxes.reduce((sum, item) => sum + item.unread_count, 0);
+  const views = state.views ?? loadSavedViews();
   return (
-    <nav className="mailbox-rail-nav" aria-label="邮箱文件夹">
+    <nav className="mailbox-rail-nav" aria-label="视图与邮箱文件夹">
+      {onSelectView && views.length > 0 && (
+        <>
+          <p className="mailbox-rail-heading">视图</p>
+          <div className="mailbox-rail-list">
+            {views.map((view) => {
+              const active = state.selectedViewId === view.id;
+              return (
+                <Button
+                  key={view.id}
+                  type="button"
+                  variant={active ? "secondary" : "ghost"}
+                  size="sm"
+                  className="mailbox-rail-item"
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => onSelectView(view)}
+                >
+                  <span className="mailbox-rail-label">
+                    <span
+                      aria-hidden="true"
+                      className="size-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: view.color }}
+                    />
+                    <span className="mailbox-rail-name">{view.name}</span>
+                  </span>
+                </Button>
+              );
+            })}
+          </div>
+        </>
+      )}
       <p className="mailbox-rail-heading">邮箱</p>
       <div className="mailbox-rail-list">
         <Button
@@ -112,6 +148,7 @@ export function mountMailboxRail(
   container: HTMLElement,
   initial: MailboxRailState,
   onSelect: (key: string) => void,
+  onSelectView?: (view: MailView) => void,
 ) {
   const root = createRoot(container);
   let state = initial;
@@ -119,7 +156,9 @@ export function mountMailboxRail(
   function render() {
     if (disposed) return;
     container.hidden = !state.open || state.mailboxes.length === 0;
-    flushSync(() => root.render(<MailboxRail state={state} onSelect={onSelect} />));
+    flushSync(() =>
+      root.render(<MailboxRail state={state} onSelect={onSelect} onSelectView={onSelectView} />),
+    );
   }
   render();
   return {

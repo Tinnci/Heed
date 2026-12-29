@@ -122,6 +122,26 @@ def add_commands(commands):
                     parser.add_argument(key, **options)
             else:
                 parser.add_argument("--" + key.replace("_", "-"), **options)
+                if name == "mail.search" and key == "sender":
+                    parser.add_argument(
+                        "--from",
+                        dest="opt_sender",
+                        default=None,
+                        help="Alias for --sender",
+                    )
+        if name == "message.get":
+            parser.add_argument(
+                "--fetch",
+                action="store_true",
+                help="Fetch body from IMAP (BODY.PEEK, does not mark Seen) if not cached locally",
+            )
+        if name == "conversation.get":
+            parser.add_argument(
+                "--fetch-latest",
+                type=int,
+                default=0,
+                help="Fetch missing bodies for the newest N messages in this thread (BODY.PEEK, does not mark Seen)",
+            )
         if "fields" in spec:
             parser.add_argument(
                 "--fields",
@@ -207,7 +227,7 @@ def validate(params, schema):
         raise AgentError("INVALID_ARGUMENT", "offset requires --view text")
 
 
-def run(args, core_type, emit):
+def run(args, core_type, emit, run_core_fn=None):
     registry = contract()
     if args.command == "commands":
         command_entries = [
@@ -372,7 +392,33 @@ def run(args, core_type, emit):
         raise AgentError(
             "CORE_NOT_FOUND", "heed-core binary is missing", "Run cargo build -p heed-core."
         )
+    if args.agent_command == "message.get" and getattr(args, "fetch", False):
+        if not args.config or not args.config.is_file():
+            raise AgentError(
+                "INVALID_ARGUMENT",
+                "message get --fetch requires an IMAP config (--profile or --config)",
+                "Run `heed profiles` to see available profiles.",
+            )
+        if not args.db or not args.db.is_file():
+            raise AgentError(
+                "PROFILE_NOT_FOUND",
+                "an existing --db profile is required",
+                "Run `heed profiles` to see available profiles.",
+            )
+        if not args.core.is_file():
+            raise AgentError(
+                "CORE_NOT_FOUND", "heed-core binary is missing", "Run cargo build -p heed-core."
+            )
+    if args.agent_command == "conversation.get" and getattr(args, "fetch_latest", 0) > 0:
+        if not args.config or not args.config.is_file():
+            raise AgentError(
+                "INVALID_ARGUMENT",
+                "conversation get --fetch-latest requires an IMAP config (--profile or --config)",
+                "Run `heed profiles` to see available profiles.",
+            )
     core = core_type(args.core, args.db, None)
+    fetched_from_remote = False
+    fetched_ids: list[str] = []
     try:
         if (
             spec.get("requires_shared_owner")
@@ -386,6 +432,63 @@ def run(args, core_type, emit):
         result = core.call(spec["rpc_method"], params)
     finally:
         core.close()
+    if (
+        args.agent_command == "message.get"
+        and getattr(args, "fetch", False)
+        and isinstance(result, dict)
+        and isinstance(result.get("message"), dict)
+        and not result["message"].get("body", {}).get("cached", True)
+        and run_core_fn is not None
+    ):
+        run_core_fn(
+            args.core, "fetch-body", args.db, args.config, params["id"], config_path=args.config
+        )
+        fetched_from_remote = True
+        core = core_type(args.core, args.db, None)
+        try:
+            result = core.call(spec["rpc_method"], params)
+        finally:
+            core.close()
+    if (
+        args.agent_command == "conversation.get"
+        and getattr(args, "fetch_latest", 0) > 0
+        and isinstance(result, dict)
+        and run_core_fn is not None
+    ):
+        members = (
+            result.get("messages")
+            or result.get("items")
+            or (result.get("conversation") or {}).get("messages")
+            or []
+        )
+        missing_members = [
+            m
+            for m in sorted(
+                (m for m in members if isinstance(m, dict)),
+                key=lambda x: x.get("internal_date") or 0,
+                reverse=True,
+            )
+            if not m.get("body_cached", True) and m.get("id")
+        ][: args.fetch_latest]
+        for member in missing_members:
+            run_core_fn(
+                args.core, "fetch-body", args.db, args.config, member["id"], config_path=args.config
+            )
+            fetched_ids.append(member["id"])
+        if fetched_ids:
+            core = core_type(args.core, args.db, None)
+            try:
+                result = core.call(spec["rpc_method"], params)
+            finally:
+                core.close()
+    if isinstance(result, dict) and (
+        getattr(args, "fetch", False) or getattr(args, "fetch_latest", 0) > 0
+    ):
+        result["seen_modified"] = False
+        if getattr(args, "fetch", False):
+            result["fetched_from_remote"] = fetched_from_remote
+        if getattr(args, "fetch_latest", 0) > 0:
+            result["fetched_ids"] = fetched_ids
     if fields is not None:
         # IDs and evidence remain usable even with a minimal projection.
         required = set(PROVENANCE_KEYS)

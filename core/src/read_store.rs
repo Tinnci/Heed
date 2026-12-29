@@ -125,16 +125,26 @@ impl ReadStore for Database {
                 WHEN instr(lower(e.sender),lower(?1))>0 THEN substr(e.sender,1,240)
                 ELSE substr(e.body,max(1,instr(lower(e.body),lower(?1))-80),240) END)")
         };
+        let order_by = if input.sort == "date_desc" {
+            "e.internal_date DESC,e.id DESC"
+        } else {
+            "rank ASC,e.internal_date DESC,e.id DESC"
+        };
+        let subject_filter = if input.subject.is_some() {
+            " AND instr(lower(e.subject),lower(?10))>0"
+        } else {
+            " AND ?10 IS NULL"
+        };
         let sql = format!("SELECT e.id,e.mailbox_id,e.uid,e.internal_date,e.sender,e.subject,e.flags,e.body IS NOT NULL,
                 (SELECT desired_state FROM operation_outbox o WHERE o.entry_id=e.id
                  AND o.status IN ('pending','in_flight','outcome_unknown') ORDER BY o.queue_sequence DESC LIMIT 1),
                 m.account_id,m.server_name,e.rfc_message_id,{ranking} AS rank,{excerpt}
              FROM mailbox_entries e JOIN mailboxes m ON m.id=e.mailbox_id {join}
-             WHERE {filters} AND {condition}
-             ORDER BY rank ASC,e.internal_date DESC,e.id DESC LIMIT ?8 OFFSET ?9",filters=SEARCH_FILTERS);
+             WHERE {filters}{subject_filter} AND {condition}
+             ORDER BY {order_by} LIMIT ?8 OFFSET ?9",filters=SEARCH_FILTERS);
         let mut statement = self.connection.prepare(&sql)?;
         let items: Vec<Value> = statement.query_map(params![query,input.account_id,input.mailbox,
-                input.sender,input.since,input.before,input.unread,(input.limit+1) as i64,offset as i64], |r| {
+                input.sender,input.since,input.before,input.unread,(input.limit+1) as i64,offset as i64,input.subject], |r| {
             let mut item = json!(summary_from_row(r)?);
             let object = item.as_object_mut().unwrap();
             object.insert("account_id".into(),r.get::<_,String>(9)?.into());

@@ -11,6 +11,7 @@ local-embeddings = ["dep:fastembed"]
 
 [dependencies]
 base64 = "0.22"
+encoding_rs = "0.8"
 fastembed = { version = "=7.1.1", optional = true, default-features = false, features = ["ort-download-binaries-native-tls"] }
 imap = "3.0.0-alpha.15"
 imap-proto = "=0.16.7"

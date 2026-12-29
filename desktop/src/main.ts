@@ -359,7 +359,14 @@ const mailboxRail = mountMailboxRail(
     mailboxes: shellState.mailboxes ?? [],
     selectedKey: shellState.selectedMailboxKey ?? "",
   },
-  selectMailboxKey,
+  (key) => {
+    mailboxRail.update({ selectedViewId: "" });
+    selectMailboxKey(key);
+  },
+  (view) => {
+    mailboxRail.update({ selectedViewId: view.id });
+    void mail.search(view.query);
+  },
 );
 page.own(() => mailboxRail.dispose());
 const statusBar = mountStatusBar(

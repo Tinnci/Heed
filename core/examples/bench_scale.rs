@@ -132,9 +132,11 @@ fn search_params(query: &str, mode: &str) -> LocalSearchParams {
     LocalSearchParams {
         query: query.to_owned(),
         mode: mode.to_owned(),
+        sort: "relevance".to_owned(),
         account_id: None,
         mailbox: None,
         sender: None,
+        subject: None,
         since: None,
         before: None,
         unread: false,
