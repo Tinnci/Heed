@@ -1,17 +1,28 @@
 /* Shared production component foundation; no global Tailwind preflight. */
+@layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
-@plugin "tailwindcss-motion";
 @import "./component-tokens.css";
-.heed-components [data-slot] {
-  border-style: solid;
-  line-height: 1.4;
-  font-family: inherit;
-}
-.heed-components [data-slot="button"],
-.heed-components [data-slot="input"],
-.heed-components [data-slot="textarea"] {
-  appearance: none;
+@plugin "tailwindcss-motion";
+@layer base {
+  .heed-components [data-slot] {
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--border);
+    line-height: 1.4;
+    font-family: inherit;
+  }
+  .heed-components [data-slot="button"],
+  .heed-components [data-slot="input"],
+  .heed-components [data-slot="textarea"] {
+    appearance: none;
+  }
+  .heed-components button {
+    font-size: var(--heed-font-control);
+  }
+  .heed-components button:disabled {
+    opacity: 0.55;
+  }
 }
 .heed-components [data-panel-open] > [data-slot="disclosure-chevron"] {
   transform: rotate(180deg);
@@ -27,17 +38,11 @@
   background: var(--muted);
 }
 .heed-components [data-slot]:focus-visible {
-  outline: var(--focus-width) solid color-mix(in srgb, var(--ring) 45%, transparent);
+  outline: var(--focus-width, 2px) solid color-mix(in srgb, var(--ring) 40%, transparent);
   outline-offset: 1px;
 }
 @media (forced-colors: active) {
   .heed-components [data-slot]:focus-visible {
-    outline: var(--focus-width) solid Highlight;
+    outline: var(--focus-width, 2px) solid Highlight;
   }
-}
-.heed-components button {
-  font-size: var(--heed-font-control);
-}
-.heed-components button:disabled {
-  opacity: 0.55;
 }

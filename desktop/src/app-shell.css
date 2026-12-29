@@ -86,39 +86,62 @@
 .app-shell .shell-sync-trigger {
   height: 28px;
   max-width: 100%;
-  padding-inline: 9px;
+  padding-inline: 8px;
   border-radius: var(--heed-radius-control);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   background: transparent;
   color: var(--muted-foreground);
   font-size: var(--heed-font-meta);
   font-weight: 500;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 .app-shell .shell-sync-trigger:hover:not(:disabled) {
   background: var(--muted);
   color: var(--foreground);
 }
+.app-shell .shell-sync-trigger[data-panel-open],
+.app-shell .shell-sync-trigger[aria-expanded="true"] {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.app-shell .shell-sync-trigger [data-slot="disclosure-chevron"] {
+  color: var(--muted-foreground);
+  stroke-width: 1.5;
+  border-width: 0;
+}
+.app-shell .shell-sync-trigger[data-panel-open] [data-slot="disclosure-chevron"],
+.app-shell .shell-sync-trigger[aria-expanded="true"] [data-slot="disclosure-chevron"],
+.app-shell .shell-sync-trigger:hover:not(:disabled) [data-slot="disclosure-chevron"] {
+  color: var(--foreground);
+}
 .app-shell .topbar-action {
   height: 28px;
-  padding-inline: 9px;
+  padding-inline: 8px;
   border-radius: var(--heed-radius-control);
   font-size: var(--heed-font-meta);
   font-weight: 500;
+  color: var(--muted-foreground);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.app-shell .topbar-action:hover:not(:disabled) {
   color: var(--foreground);
+  background: var(--muted);
 }
 .app-shell .topbar-cmd-trigger {
   height: 28px;
   padding-inline: 8px;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
   border-radius: var(--heed-radius-control);
   background: transparent;
   color: var(--muted-foreground);
   font-size: var(--heed-font-meta);
   gap: 6px;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 .app-shell .topbar-cmd-trigger:hover:not(:disabled) {
   color: var(--foreground);
   background: var(--muted);
+  border-color: var(--border);
 }
 .app-shell .topbar-cmd-trigger kbd {
   padding: 0 5px;
@@ -137,59 +160,100 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.app-shell .sync-state::before {
+.app-shell .sync-state::before,
+.app-shell .sync-status-dot {
   content: "";
   display: inline-block;
   flex-shrink: 0;
   width: 6px;
   height: 6px;
-  margin-right: 7px;
   border-radius: 50%;
   background: var(--primary);
 }
-.app-shell .sync-state[data-phase="error"]::before {
+.app-shell .sync-state::before {
+  margin-right: 7px;
+}
+.app-shell .sync-state[data-phase="error"]::before,
+.app-shell .sync-status-dot[data-phase="error"] {
   background: var(--destructive);
 }
-.app-shell .sync-state[data-phase="offline"]::before {
+.app-shell .sync-state[data-phase="offline"]::before,
+.app-shell .sync-status-dot[data-phase="offline"] {
   background: var(--muted-foreground);
+}
+.app-shell .sync-panel-wrap {
+  margin-top: 0;
 }
 .app-shell .sync-panel {
   position: absolute;
   z-index: 30;
   top: calc(100% + 6px);
   right: 0;
-  width: min(350px, calc(100vw - 32px));
+  width: min(340px, calc(100vw - 32px));
   max-height: calc(100vh - 90px);
   overflow: auto;
-  padding: 16px;
+  padding: 0;
   border: 1px solid var(--border);
-  border-radius: var(--heed-radius-panel);
-  box-shadow: 0 8px 24px var(--shadow-soft);
+  border-radius: 10px;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--foreground) 4%, transparent),
+    0 8px 24px -4px color-mix(in srgb, var(--foreground) 10%, transparent),
+    0 20px 48px -12px color-mix(in srgb, var(--foreground) 8%, transparent);
   color: var(--foreground);
   background: var(--popover);
   font-size: var(--heed-font-control);
   user-select: text;
   -webkit-user-select: text;
+  transform-origin: top right;
 }
+.app-shell .sync-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.app-shell .sync-panel-props,
 .app-shell .sync-panel dl {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 12px;
   margin: 0;
+  padding: 12px 14px;
 }
 .app-shell .sync-panel dt {
+  margin: 0;
   color: var(--muted-foreground);
-  font-size: var(--heed-font-meta);
-  margin-top: 10px;
-}
-.app-shell .sync-panel dt:first-child {
-  margin-top: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: nowrap;
 }
 .app-shell .sync-panel dd {
-  margin: 3px 0 0;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+.app-shell .sync-panel dd[data-muted="true"] {
+  color: var(--muted-foreground);
+}
+.app-shell .sync-panel-footer {
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--muted) 65%, var(--popover));
+}
 .app-shell .sync-panel p {
-  margin-bottom: 0;
-  line-height: 1.6;
+  margin: 0;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+.app-shell #sync-guidance {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
 }
 .app-shell .core-recovery {
   display: flex;
@@ -235,9 +299,9 @@
   display: grid;
   gap: 8px;
   padding: 12px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--heed-radius-panel);
-  background: color-mix(in srgb, var(--muted) 45%, var(--popover));
+  background: color-mix(in srgb, var(--muted) 72%, var(--popover));
 }
 .tools-section-label {
   font-size: 11px;
@@ -249,11 +313,11 @@
 .tools-theme-pills {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
+  gap: 3px;
   padding: 3px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--heed-radius-control);
-  background: var(--background);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
 }
 .tools-meta {
   display: flex;
@@ -263,7 +327,7 @@
   font-size: var(--heed-font-meta);
   color: var(--muted-foreground);
 }
-.tools-meta p {
+.app-shell .tools-meta p {
   margin: 0;
 }
 #theme-scope {
@@ -272,7 +336,7 @@
   color: var(--muted-foreground);
 }
 .app-shell .sync-panel:focus-visible {
-  outline: var(--focus-width) solid color-mix(in srgb, var(--ring) 45%, transparent);
+  outline: var(--focus-width, 2px) solid color-mix(in srgb, var(--ring) 40%, transparent);
   outline-offset: 1px;
 }
 
@@ -283,8 +347,11 @@
   overflow-wrap: anywhere;
 }
 .app-shell #sync-summary {
-  margin-top: 0;
+  margin: 0;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.35;
+  min-width: 0;
 }
 
 @media (max-width: 719px) {

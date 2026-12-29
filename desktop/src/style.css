@@ -42,6 +42,7 @@
   font-synthesis: none;
 }
 [hidden] {
+  /* stylelint-disable-next-line declaration-no-important -- native hidden attribute must override layout display rules */
   display: none !important;
 }
 * {
@@ -101,7 +102,7 @@ button:disabled {
   background: color-mix(in srgb, var(--heed-primary) 28%, transparent);
 }
 .workspace-splitter:focus-visible {
-  outline: var(--focus-width) solid var(--heed-primary);
+  outline: var(--focus-width) solid color-mix(in srgb, var(--heed-primary) 45%, transparent);
   outline-offset: -2px;
 }
 .mailbox-rail {
@@ -131,10 +132,17 @@ button:disabled {
   padding-inline: 9px;
   font-size: var(--heed-font-control);
   font-weight: 500;
+  color: var(--text-secondary);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.mailbox-rail-item:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text-primary);
 }
 .mailbox-rail-item[aria-current="page"] {
   font-weight: 600;
-  color: var(--heed-primary);
+  color: var(--text-primary);
+  background: var(--selected);
 }
 .mailbox-rail-label {
   display: inline-flex;
@@ -163,7 +171,7 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   background: var(--canvas);
   color: var(--text-secondary);
   font-size: 11px;
@@ -234,10 +242,10 @@ h1 {
   right: 20px;
   max-width: min(500px, calc(100vw - 40px));
   padding: 13px 17px;
-  border-radius: 9px;
+  border-radius: var(--heed-radius-panel);
   background: var(--danger);
   color: var(--on-danger);
-  box-shadow: 0 8px 25px var(--shadow-ink);
+  box-shadow: 0 8px 24px var(--shadow-soft);
   font-size: 13px;
 }
 #dialogs-root:has(#setup-pane) {
@@ -258,9 +266,12 @@ h1 {
   width: min(100%, 920px);
   display: grid;
   grid-template-columns: minmax(260px, 0.92fr) minmax(0, 1.28fr);
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: var(--heed-radius-dialog);
   background: var(--surface);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--text-primary) 4%, transparent),
+    0 8px 28px -8px color-mix(in srgb, var(--text-primary) 8%, transparent);
   overflow: hidden;
 }
 .setup-intro {
@@ -431,15 +442,15 @@ h1 {
 }
 #setup-message[data-tone="error"] {
   padding: 9px 12px;
-  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
-  border-radius: 9px;
+  border: 0;
+  border-radius: var(--heed-radius-control);
   background: color-mix(in srgb, var(--danger) 10%, var(--surface));
   color: var(--danger);
 }
 #setup-message[data-tone="success"] {
   padding: 9px 12px;
-  border: 1px solid color-mix(in srgb, var(--heed-primary) 35%, transparent);
-  border-radius: 9px;
+  border: 0;
+  border-radius: var(--heed-radius-control);
   background: var(--selected);
   color: var(--text-primary);
 }
@@ -503,11 +514,13 @@ h1 {
   margin: 0;
 }
 .shortcuts-list kbd {
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: 5px;
   background: var(--canvas);
   color: var(--text-primary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The preference remains available before setup and during core recovery. */
@@ -519,7 +532,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 summary:focus-visible {
-  outline: var(--focus-width) solid color-mix(in srgb, var(--heed-primary) 45%, transparent);
+  outline: var(--focus-width) solid color-mix(in srgb, var(--heed-primary) 40%, transparent);
   outline-offset: 1px;
 }
 @media (forced-colors: active) {
@@ -569,8 +582,10 @@ summary:focus-visible {
   *,
   *::before,
   *::after {
+    /* stylelint-disable declaration-no-important -- accessibility preference must override component motion */
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    /* stylelint-enable declaration-no-important */
   }
 }

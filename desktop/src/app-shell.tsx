@@ -274,22 +274,61 @@ function AppShell({
               </span>
               <DisclosureChevron />
             </CollapsibleTrigger>
-            <CollapsibleContent>
+            <CollapsibleContent className="sync-panel-wrap">
               <div className="sync-panel" tabIndex={0}>
-                <p id="sync-summary">{state.sync.summary}</p>
-                <dl>
+                <div className="sync-panel-header">
+                  <span
+                    className="sync-status-dot"
+                    data-phase={state.sync.phase}
+                    aria-hidden="true"
+                  />
+                  <p id="sync-summary">{state.sync.summary}</p>
+                </div>
+                <dl className="sync-panel-props">
                   <dt>上次成功</dt>
-                  <dd id="sync-success">{state.sync.lastSuccess}</dd>
+                  <dd
+                    id="sync-success"
+                    data-muted={state.sync.lastSuccess === "暂无记录" ? "true" : undefined}
+                  >
+                    {state.sync.lastSuccess}
+                  </dd>
                   <dt>上次失败</dt>
-                  <dd id="sync-error-time">{state.sync.lastError}</dd>
+                  <dd
+                    id="sync-error-time"
+                    data-muted={state.sync.lastError === "暂无记录" ? "true" : undefined}
+                  >
+                    {state.sync.lastError}
+                  </dd>
                   <dt id="sync-error-label">{state.sync.errorLabel}</dt>
-                  <dd id="sync-error">{state.sync.error}</dd>
+                  <dd
+                    id="sync-error"
+                    data-muted={state.sync.error === "无当前错误" ? "true" : undefined}
+                  >
+                    {state.sync.error}
+                  </dd>
                   <dt>下次尝试</dt>
-                  <dd id="sync-next">{state.sync.nextAttempt}</dd>
+                  <dd
+                    id="sync-next"
+                    data-muted={
+                      state.sync.nextAttempt === "暂无计划" ||
+                      state.sync.nextAttempt === "离线，未运行后台同步"
+                        ? "true"
+                        : undefined
+                    }
+                  >
+                    {state.sync.nextAttempt}
+                  </dd>
                   <dt>上次扫描</dt>
-                  <dd id="sync-last-report">{state.sync.lastReport}</dd>
+                  <dd
+                    id="sync-last-report"
+                    data-muted={state.sync.lastReport === "暂无记录" ? "true" : undefined}
+                  >
+                    {state.sync.lastReport}
+                  </dd>
                 </dl>
-                <p id="sync-guidance">{state.sync.guidance}</p>
+                <div className="sync-panel-footer">
+                  <p id="sync-guidance">{state.sync.guidance}</p>
+                </div>
               </div>
             </CollapsibleContent>
           </Collapsible>

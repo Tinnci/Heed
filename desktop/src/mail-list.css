@@ -25,14 +25,24 @@
   color: var(--muted-foreground);
   font-size: var(--mail-list-font);
 }
+.heed-components .mail-search button {
+  height: 30px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
 .heed-components .mail-list-context button {
   height: 24px;
   flex-shrink: 0;
   background: transparent;
   color: var(--muted-foreground);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.heed-components .mail-filter-bar button {
+  font-size: var(--mail-list-meta);
 }
 .heed-components .mail-list-context button:hover {
   background: var(--muted);
+  color: var(--foreground);
 }
 .heed-components .mail-list-title {
   margin-top: 4px;
@@ -61,11 +71,6 @@
   height: 30px;
   border-width: 1px;
 }
-.heed-components .mail-search button {
-  height: 30px;
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
 .heed-components .mail-search-scope {
   margin: 4px 14px 6px;
   font-size: 11px;
@@ -78,23 +83,25 @@
   padding: 0 14px 8px;
   flex-shrink: 0;
 }
-.heed-components .mail-filter-bar button {
-  font-size: var(--mail-list-meta);
-}
 .heed-components .mail-group-select {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
 }
 .heed-components .mail-group-select select {
-  height: 22px;
+  height: 24px;
   padding: 0 6px;
   border-radius: var(--heed-radius-control);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   background: transparent;
   color: var(--muted-foreground);
   font-size: var(--mail-list-meta);
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.heed-components .mail-group-select select:hover {
+  background: var(--muted);
+  color: var(--foreground);
 }
 .heed-components .mail-group-section {
   display: grid;
@@ -174,6 +181,9 @@
   padding-bottom: 4px;
 }
 .heed-components .message-list {
+  min-height: 0;
+  overflow-y: auto;
+  flex: 1;
   border-top: 1px solid var(--border);
   padding: 6px 8px;
 }
@@ -200,18 +210,18 @@
   transition: background-color 120ms ease;
   transform: none;
 }
+.heed-components .message-row:focus-visible {
+  outline-offset: calc(-1 * var(--focus-width));
+}
+.heed-components .message-row:disabled {
+  opacity: 1;
+}
 .heed-components .message-row:hover:not(:disabled) {
   background: var(--accent);
 }
 .heed-components .message-row.selected {
   background: var(--secondary);
   border-bottom-color: transparent;
-}
-.heed-components .message-row:focus-visible {
-  outline-offset: calc(-1 * var(--focus-width));
-}
-.heed-components .message-row:disabled {
-  opacity: 1;
 }
 .heed-components .row-top {
   display: contents;
@@ -222,6 +232,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--mail-list-font);
   font-weight: 500;
 }
@@ -243,6 +257,10 @@
   color: var(--muted-foreground);
 }
 .heed-components .row-subject {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   grid-column: 1;
   grid-row: 2;
   min-width: 0;
@@ -334,25 +352,8 @@
 .heed-components .mail-search-scope {
   flex-shrink: 0;
 }
-.heed-components .message-list {
-  min-height: 0;
-  overflow-y: auto;
-  flex: 1;
-}
-.heed-components .row-top strong {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .heed-components .row-top time {
   flex-shrink: 0;
-}
-.heed-components .row-subject {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .heed-components .message-row:not(.unread) .row-top strong,

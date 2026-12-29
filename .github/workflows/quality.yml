@@ -99,6 +99,7 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run format:check
       - run: npm run lint
+      - run: npm run lint:css
       - run: npm run lint:oxlint
       - run: npm run build
       - run: npm test

@@ -7,6 +7,7 @@
     "dev": "vite --host 127.0.0.1 --port 1420",
     "build": "tsc --noEmit && vite build",
     "lint": "biome lint src tests",
+    "lint:css": "stylelint \"src/**/*.css\"",
     "lint:oxlint": "oxlint --deny-warnings src tests scripts vite.config.ts",
     "format": "biome format --write src tests",
     "format:check": "biome format src tests",
@@ -33,6 +34,8 @@
     "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",
     "shadcn": "^4.21.0",
+    "stylelint": "18.3.0",
+    "stylelint-plugin-tailwindcss": "3.2.9",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
     "vite": "^8.3.1"

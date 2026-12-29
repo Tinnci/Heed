@@ -8,10 +8,10 @@
 .intelligence-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 0;
+  border-radius: var(--heed-radius-control);
   background: var(--muted);
   width: fit-content;
 }
@@ -23,14 +23,14 @@
   display: grid;
   gap: 0.65rem;
   padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--muted) 45%, var(--popover));
+  border: 0;
+  border-radius: var(--heed-radius-panel);
+  background: color-mix(in srgb, var(--muted) 72%, var(--popover));
 }
 .intelligence-card h3 {
   margin: 0;
   font-size: var(--heed-font-control);
-  font-weight: 650;
+  font-weight: 600;
   color: var(--foreground);
 }
 .intelligence-card-header {
@@ -66,8 +66,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
-  border-radius: 10px;
+  border: 0;
+  border-radius: var(--heed-radius-panel);
   background: var(--secondary);
 }
 .intelligence-afm-spotlight strong {
@@ -96,10 +96,18 @@
   display: grid;
   gap: 4px;
   padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--background);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--heed-radius-control);
+  background: transparent;
   overflow-wrap: anywhere;
+  transition: background-color 120ms ease;
+}
+.intelligence-hit-card:hover {
+  background: var(--accent);
+}
+.intelligence-hit-card:last-child {
+  border-bottom-color: transparent;
 }
 .intelligence-hit-title {
   white-space: normal;
@@ -125,16 +133,16 @@
   display: grid;
   gap: 8px;
   padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--background);
+  border: 0;
+  border-radius: var(--heed-radius-panel);
+  background: color-mix(in srgb, var(--muted) 65%, var(--popover));
 }
 .intelligence-source-pre {
   margin: 0;
   padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--muted);
+  border: 0;
+  border-radius: var(--heed-radius-control);
+  background: var(--background);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font: inherit;

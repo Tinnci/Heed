@@ -5,17 +5,23 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--border);
+    outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
   }
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--background);
+    color: var(--foreground);
   }
   html {
-    @apply font-sans;
+    font-family: var(--font-sans);
   }
 }
-/* Full-opacity focus outline preserves the 3:1 focus role. */
-[data-slot]:focus {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+[data-slot]:focus-visible {
+  outline: var(--focus-width, 2px) solid color-mix(in srgb, var(--ring) 40%, transparent);
+  outline-offset: 1px;
+}
+@media (forced-colors: active) {
+  [data-slot]:focus-visible {
+    outline: var(--focus-width, 2px) solid Highlight;
+  }
 }

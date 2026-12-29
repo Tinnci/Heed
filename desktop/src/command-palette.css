@@ -23,7 +23,7 @@
 .command-palette-group {
   margin: 8px 8px 4px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -39,7 +39,7 @@
   gap: 12px;
   padding: 8px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--heed-radius-control);
   background: transparent;
   color: var(--foreground);
   font-size: var(--heed-font-control);
@@ -71,12 +71,13 @@
 }
 .command-palette-kbd {
   padding: 1px 6px;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: 5px;
   background: var(--muted);
   color: var(--muted-foreground);
   font-family: inherit;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 .command-palette-empty {
   margin: 0;
