@@ -31,6 +31,7 @@ function CommandPalette({
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -49,6 +50,13 @@ function CommandPalette({
       queueMicrotask(() => inputRef.current?.focus());
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!open || safeIndex < 0) return;
+    listRef.current
+      ?.querySelector('[aria-selected="true"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [open, safeIndex]);
 
   function handleClose() {
     setQuery("");
@@ -100,7 +108,7 @@ function CommandPalette({
             }}
           />
         </div>
-        <div className="command-palette-list" role="listbox" aria-label="可用命令">
+        <div ref={listRef} className="command-palette-list" role="listbox" aria-label="可用命令">
           {filtered.length === 0 ? (
             <p className="command-palette-empty">没有匹配的命令。</p>
           ) : (

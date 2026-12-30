@@ -39,12 +39,13 @@
   display: inline-block;
   padding: 1px 6px;
   margin-right: 3px;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: 5px;
   background: var(--muted);
   color: var(--foreground);
   font-family: inherit;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 .reader-pane .reader {
   --reader-pad-x: 28px;
@@ -67,8 +68,9 @@
   gap: 8px;
   margin: 0 calc(-1 * var(--reader-pad-x)) 16px;
   padding: 10px var(--reader-pad-x);
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+  backdrop-filter: blur(8px);
 }
 .reader-pane .reader-tools button {
   flex-shrink: 0;
@@ -130,23 +132,34 @@
   width: min(440px, calc(100% - 56px));
   max-height: min(360px, calc(100vh - 220px));
   overflow: auto;
-  padding: 16px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: var(--heed-radius-panel);
-  box-shadow: 0 8px 24px var(--shadow-soft);
+  border-radius: 10px;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--foreground) 4%, transparent),
+    0 8px 24px -4px color-mix(in srgb, var(--foreground) 10%, transparent),
+    0 20px 48px -12px color-mix(in srgb, var(--foreground) 8%, transparent);
   background: var(--popover);
   color: var(--popover-foreground);
   font-size: var(--heed-font-control);
-  line-height: 1.6;
+  line-height: 1.5;
 }
 .reader-pane .reader-details-panel dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 14px;
   margin: 0;
 }
 .reader-pane .reader-details-panel dt {
   color: var(--muted-foreground);
+  font-size: var(--heed-font-meta);
+  white-space: nowrap;
 }
 .reader-pane .reader-details-panel dd {
-  margin: 4px 0 12px;
+  margin: 0;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -167,11 +180,11 @@
   color: var(--foreground);
 }
 .reader-pane .reader-body:focus-visible {
-  outline: var(--focus-width) solid color-mix(in srgb, var(--ring) 45%, transparent);
+  outline: var(--focus-width) solid color-mix(in srgb, var(--ring) 40%, transparent);
   outline-offset: calc(-1 * var(--focus-width));
 }
 .reader-pane .reader-details-panel:focus-visible {
-  outline: var(--focus-width) solid color-mix(in srgb, var(--ring) 45%, transparent);
+  outline: var(--focus-width) solid color-mix(in srgb, var(--ring) 40%, transparent);
   outline-offset: 1px;
 }
 @media (max-width: 840px) {

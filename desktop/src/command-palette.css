@@ -45,6 +45,9 @@
   font-size: var(--heed-font-control);
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--heed-duration-fast) var(--heed-ease-out),
+    color var(--heed-duration-fast) var(--heed-ease-out);
 }
 .command-palette-item.active,
 .command-palette-item:hover {
